@@ -707,12 +707,23 @@ def delete_card(fid: int):
 @bp.post("/prior-exams/extract")
 @admin_required
 def extract_prior_exam():
-    if "prova" not in request.files and not request.form.get("prova_text"):
-        raise ApiError(400, "Envie o PDF da prova.")
-    prova = read_upload_text(request.files["prova"]) if "prova" in request.files else request.form["prova_text"]
+    prova_url = request.form.get("prova_url", "").strip()
+    gabarito_url = request.form.get("gabarito_url", "").strip()
+    if "prova" not in request.files and not request.form.get("prova_text") and not prova_url:
+        raise ApiError(400, "Envie o PDF ou informe o link HTTPS público do caderno.")
+    if prova_url or gabarito_url:
+        rate_limit(f"prova-publica:{g.user['id']}", limit=6, window=3600)
+    if "prova" in request.files:
+        prova = read_upload_text(request.files["prova"])
+    elif prova_url:
+        prova = pdf_text(download_public_pdf(prova_url), max_pages=160)
+    else:
+        prova = request.form["prova_text"]
     gab = ""
     if "gabarito" in request.files:
         gab = read_upload_text(request.files["gabarito"])
+    elif gabarito_url:
+        gab = pdf_text(download_public_pdf(gabarito_url), max_pages=120)
     gab = gab or request.form.get("gabarito_text", "")
     style = request.form.get("style", "multipla")
     use_ai = request.form.get("use_ai", "1") == "1" and ai.status()["enabled"]
@@ -736,7 +747,7 @@ def extract_prior_exam():
             n = norm(it.get("subject", ""))
             it["subject_id"] = next((sid for k, sid in by_norm.items() if n and (n in k or k in n)), None)
     missing = sum(1 for it in items if not it["answer"])
-    return {"method": method, "questions": items, "without_answer": missing, "subjects": subjects}
+    return {"method": method, "questions": items, "without_answer": missing, "subjects": subjects,\n            "sources": {"prova": prova_url, "gabarito": gabarito_url}}
 
 
 @bp.post("/prior-exams")
