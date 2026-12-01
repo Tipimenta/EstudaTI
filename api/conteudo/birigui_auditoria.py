@@ -1,0 +1,143 @@
+"""Auditoria prudente por subitem do Anexo II de Birigui.
+
+O pareamento de títulos é heurístico: sugere material e lacunas sem
+declarar que uma aula cobre integralmente o edital ou que a ACCESS cobrou
+determinado subitem. Só considera tópicos VINCULADOS ao cargo.
+"""
+from __future__ import annotations
+
+import unicodedata
+
+from .birigui_access_spec import OFFICIAL_SECTIONS, TI_SUBJECTS
+
+# Termos indicativos selecionados manualmente a partir dos subitens do edital.
+# Deliberadamente exigimos termos específicos (evita marcar qualquer aula de TI).
+MATCH = {
+    "P1": ["interpretacao", "inferencia", "semantica", "regencia", "crase",
+           "coesao", "figuras", "tipologia", "genero textual", "sintaxe",
+           "pontuacao", "concordancia", "morfologia"],
+    "P2": ["ortografia"],
+    "P3": ["acentuacao"],
+    "M1": ["equacoes do 1", "equacoes do 2", "equacoes, progress", "equacao"],
+    "M2": ["inequacoes"],
+    "M3": ["funcao do 1", "funcao do 2"],
+    "M4": ["geometria analitica"],
+    "M5": ["combinatoria", "probabilidade", "permutacao", "arranjos"],
+    "M6": ["regressao ou reversao"],
+    "M7": ["logica dedutiva", "proposicoes", "argumentativa"],
+    "M8": ["logica matematica", "tabelas-verdade", "de morgan"],
+    "M9": ["regra de tres"],
+    "M10": ["sequencias logicas", "progress oes", "sequencias"],
+    "M11": ["conjuntos numericos"],
+    "M12": ["matrizes", "determinantes", "sistemas lineares"],
+    "M13": ["polinomios"],
+    "M14": ["razoes especiais"],
+    "M15": ["progressoes aritmetica", "progressoes e sequencias", "progressao"],
+    "M16": ["conjuntos: pertinencia", "conjuntos e inclusao", "conjuntos e inclusao-exclusao"],
+    "M17": ["geometria plana", "geometria espacial"],
+    "M18": ["trigonometria"],
+    "G1": ["birigui", "politica", "economia", "sociedade", "tecnologia",
+           "energia", "meio ambiente", "relacoes internacionais",
+           "seguranca publica", "arte", "noticias"],
+    "1.1": ["governanca", "planejamento estrategico"],
+    "1.2": ["pdti", "plano diretor"],
+    "1.3": ["itil", "sla", "slo", "sli", "incidente", "nivel de servico"],
+    "1.4": ["scrum", "kanban", "agilidade", "projeto", "agil"],
+    "2.1": ["arquitetura de computadores", "servidores fisicos", "processadores", "hardware"],
+    "2.2": ["virtualizacao", "nuvem", "docker", "conteineres", "hipervisor"],
+    "2.3": ["windows", "linux", "active directory", "gpo", "systemd"],
+    "2.4": ["armazenamento", "raid", "backup", "disponibilidade", "recuperacao"],
+    "3.1": ["osi", "tcp/ip", "encapsulamento"],
+    "3.2": ["ipv4", "ipv6", "cidr", "sub-redes", "subnetting", "roteamento"],
+    "3.3": ["lan", "wlan", "wan", "vlan", "vpn", "redes locais"],
+    "3.4": ["dns", "dhcp", "http", "https", "tcp", "udp"],
+    "3.5": ["equipamentos", "monitoramento de redes", "diagnostico de rede", "switch"],
+    "4.1": ["engenharia", "requisitos", "historias de usuario"],
+    "4.2": ["ciclo de vida", "modelagem", "testes", "implantacao", "documentacao",
+           "uml", "git", "ci/cd"],
+    "4.3": ["orientada a objetos", "api", "rest", "integracao"],
+    "4.4": ["sql", "banco", "relacional", "join", "transac", "normalizacao", "indice"],
+    "5.1": ["cia", "confidencialidade", "integridade", "autenticidade"],
+    "5.2": ["identidades", "controle de acesso", "autenticacao", "mfa", "zero trust"],
+    "5.3": ["criptografia", "certificados", "pki", "tls"],
+    "5.4": ["vulnerabilidade", "ameacas", "ransomware", "maliciosos", "incidentes"],
+    "5.5": ["firewall", "endpoint", "logs", "continuidade", "rto", "rpo", "backup"],
+    "6.1": ["contratacao", "licitacao", "planejamento"],
+    "6.2": ["etp", "termo de referencia", "especificacao tecnica"],
+    "6.3": ["fiscalizacao", "gestao de contratos", "contratos de ti"],
+    "6.4": ["14.133", "licitacao"],
+    "7.1": ["lgpd", "13.709"],
+    "7.2": ["poder publico", "setor publico", "governanca de dados", "titulares"],
+    "7.3": ["lai", "acesso a informacao", "transparencia"],
+    "7.4": ["governo digital", "14.129"],
+}
+TI_NAMES = {name for name, _ in TI_SUBJECTS}
+AREA_SUBJECTS = {
+    "Português": {"Língua Portuguesa"},
+    "Raciocínio Lógico e Matemático": {"Raciocínio Lógico"},
+    "Conhecimentos Gerais": {"Conhecimentos Gerais"},
+    "Conhecimentos Específicos - TI": TI_NAMES,
+}
+
+
+def norm(value: str) -> str:
+    s = unicodedata.normalize("NFKD", value or "")
+    return "".join(c for c in s if not unicodedata.combining(c)).lower()
+
+
+def audit_items(db, role_id: int) -> dict:
+    rows = db.q("""
+        SELECT t.id, t.name AS topic, s.name AS subject,
+               LENGTH(COALESCE(l.body,'')) AS content_chars,
+               (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id
+                  AND q.kind='multipla' AND q.status='publicada') AS questions,
+               (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id
+                  AND q.status='publicada' AND q.rationales NOT IN ('','[]')) AS reasoned,
+               (SELECT COUNT(*) FROM flashcards f WHERE f.topic_id=t.id
+                  AND f.status='publicada') AS cards
+        FROM role_topics rt
+        JOIN topics t ON t.id=rt.topic_id
+        JOIN subjects s ON s.id=t.subject_id
+        LEFT JOIN lessons l ON l.topic_id=t.id AND l.status='publicado'
+        WHERE rt.role_id=?
+        ORDER BY t.position,t.id
+    """, (role_id,))
+    sections = []
+    for area, items in OFFICIAL_SECTIONS.items():
+        section = {"name": area, "items": []}
+        allowed = AREA_SUBJECTS[area]
+        for code, title in items:
+            terms = MATCH.get(code, [])
+            matched = [r for r in rows if r["subject"] in allowed
+                       and any(term in norm(r["topic"]) for term in terms)]
+            q_count = sum(r["questions"] or 0 for r in matched)
+            f_count = sum(r["cards"] or 0 for r in matched)
+            if not matched or not any(r["content_chars"] for r in matched):
+                label = "sem material identificado"
+                urgency = "alta"
+            elif q_count < 3:
+                label = "reforçar questões"
+                urgency = "media"
+            else:
+                label = "avaliar qualidade e praticar"
+                urgency = "revisao"
+            section["items"].append({
+                "code": code, "title": title, "status": label,
+                "urgency": urgency, "lessons": sum(bool(r["content_chars"]) for r in matched),
+                "questions": q_count, "cards": f_count,
+                "explained": sum(r["reasoned"] or 0 for r in matched),
+                "examples": [{"id": r["id"], "name": r["topic"],
+                              "subject": r["subject"]} for r in matched[:4]],
+                "match_method": "heurístico por título, exige revisão do conteúdo",
+            })
+        section["missing"] = sum(it["urgency"] == "alta" for it in section["items"])
+        section["weak"] = sum(it["urgency"] == "media" for it in section["items"])
+        sections.append(section)
+    all_items = [item for section in sections for item in section["items"]]
+    return {
+        "sections": sections, "total": len(all_items),
+        "without_material": sum(it["urgency"] == "alta" for it in all_items),
+        "needs_questions": sum(it["urgency"] == "media" for it in all_items),
+        "notice": "Diagnóstico preliminar de títulos e contagens. Não atesta cobertura "
+                  "integral do edital, atualização legal, correção ou profundidade.",
+    }
