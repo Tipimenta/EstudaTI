@@ -447,7 +447,13 @@ export function AdminProva() {
   const [busy, setBusy] = useState(false)
   const [items, setItems] = useState<Extracted[] | null>(null)
   const [subjects, setSubjects] = useState<{ id: number; name: string }[]>([])
-  const [meta, setMeta] = useState({ title: '', banca: '', year: new Date().getFullYear() - 1, duration_min: 240, source_note: '' })
+  const [meta, setMeta] = useState(() => ({
+    title: queryParam('titulo') || '',
+    banca: queryParam('banca') || '',
+    year: Number(queryParam('ano')) || new Date().getFullYear() - 1,
+    duration_min: Number(queryParam('tempo')) || 240,
+    source_note: '',
+  }))
 
   async function extract() {
     setBusy(true)
@@ -500,6 +506,12 @@ export function AdminProva() {
               <small>Link público direto; servidor bloqueia rede privada e limita cada PDF a 8 MiB.</small>
             </label>
             <label className="field"><span>Ou envie o PDF da prova</span><input className="input" type="file" accept=".pdf,.txt" onChange={e => setProva(e.target.files?.[0] || null)} /></label>
+            <div className="notice">
+              <strong>Atenção a cadernos e tipos diferentes.</strong> PDFs oficiais podem conter
+              vários cargos, locais e cadernos no mesmo gabarito. O extrator pode selecionar
+              respostas de outro tipo. Confira manualmente cada número, alternativa, questões anuladas
+              e retificações antes de publicar o simulado.
+            </div>
             <label className="field"><span>Link HTTPS do gabarito definitivo</span>
               <input className="input" type="url" value={gabaritoUrl} onChange={e => setGabaritoUrl(e.target.value)}
                 placeholder="https://banca.example/gabarito-definitivo.pdf" />
