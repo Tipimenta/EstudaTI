@@ -11,10 +11,10 @@ from .birigui_access_casos import QUESTIONS
 KEY = "content_birigui_access_casos_v1"
 
 
-def build_pack() -> dict:
+def build_pack(rows=QUESTIONS) -> dict:
     grouped: dict[str, list[dict]] = {}
     seen = set()
-    for subject, topic, prompt, options, answer, explanation, rationales in QUESTIONS:
+    for subject, topic, prompt, options, answer, explanation, rationales in rows:
         if not isinstance(options, list) or len(options) != 4 or answer not in "ABCD":
             raise ValueError(f"Questão inválida: {subject}/{topic}")
         if len(rationales) != 4 or len(set(options)) != 4:
