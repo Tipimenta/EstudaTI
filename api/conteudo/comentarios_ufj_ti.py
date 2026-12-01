@@ -5,7 +5,7 @@ EXPLANATIONS = {
     "lesson": "Em discos magnéticos, seek é o deslocamento da cabeça até a trilha. Latência rotacional é a espera pelo setor correto; tempo de transferência depende da quantidade de dados e da taxa efetiva.",
     "options": [
       "Seek mede deslocamento da cabeça, não a espera pela rotação; latência não mede a transferência.",
-      "Tempo de acesso inclui componentes de espera e posicionamento, e não corresponde ao primeiro parâmetro isolado.",
+      "Tempo de acesso abrange posicionamento e espera, enquanto latência não designa a transferência de dados.",
       "Latência é adequada para o primeiro parâmetro, mas acesso não é sinônimo de transferência dos bits.",
       "Transferência está correta, mas seek diz respeito à busca da trilha, não à rotação.",
       "Identifica corretamente a espera rotacional e o tempo de movimentação dos dados."
@@ -36,7 +36,7 @@ EXPLANATIONS = {
       "Ambas as representações são equivalentes a 223: 11011111 e DF.",
       "11011011 representa 219, enquanto BF representa 191, não 223.",
       "DF representa 223, mas 10111101 representa 189 em decimal.",
-      "10111101 vale 189 e BC vale 188; nenhuma representação equivale a 223."
+      "10111101 representa 189 e BC representa 188; nenhuma representação equivale a 223."
     ],
     "notes": "",
     "editorial": "Comentário didático autoral, conferido no caderno e gabarito definitivo.",
@@ -47,8 +47,8 @@ EXPLANATIONS = {
     "lesson": "Teclados enviam dados ao computador, impressoras produzem saída e unidades flash permitem leitura e escrita. Classifique cada dispositivo pela direção de fluxo de informação, não apenas pelo tipo de conexão.",
     "options": [
       "Roteador e multifuncional podem receber e enviar dados; scanner é predominantemente entrada.",
-      "Disco SATA permite leitura e escrita; joystick é entrada, não dispositivo bidirecional típico.",
-      "Bluetooth é tecnologia de comunicação; webcam é predominantemente entrada e não atende ao terceiro tipo.",
+      "Disco SATA opera em leitura e escrita, não exclusivamente na entrada; o monitor HDMI é dispositivo de saída.",
+      "Bluetooth é tecnologia de comunicação e a webcam é predominantemente de entrada, não de entrada e saída.",
       "Teclado é entrada, impressora a laser é saída e pendrive permite leitura e gravação.",
       "Plotter é saída e mouse é entrada; a ordem inicial está invertida."
     ],
