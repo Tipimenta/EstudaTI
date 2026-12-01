@@ -133,7 +133,7 @@ export function ChooseExam({ me, onDone }: { me: Me; onDone: () => void }) {
       </div>
       <div className="row wrap" style={{ marginBottom: 16, gap: 10 }}>
         <a className="btn btn-primary" href="#/descobrir"><Icon name="questoes" /> Buscar publicações na internet</a>
-        {me.user.is_admin && <a className="btn" href="#/admin/edital"><Icon name="book"/> Importar edital PDF</a>}
+        <a className="btn" href={me.user.is_admin ? "#/admin/edital" : "#/importar-edital"}><Icon name="book"/> Importar edital PDF</a>
         <span className="small muted">Ou escolha uma trilha disponível abaixo.</span>
       </div>
       <input className="input" placeholder="Busque por órgão, cargo ou banca" value={q} onChange={e => setQ(e.target.value)} aria-label="Buscar concurso" style={{ marginBottom: 16 }} />
@@ -164,6 +164,51 @@ export function ChooseExam({ me, onDone }: { me: Me; onDone: () => void }) {
       </p>
     </div>
   )
+}
+
+type EdictProposal = {org:string; role:string; banca:string; subjects:{name:string;topics:string[];existing_topics?:number}[];warning?:string}
+export function ImportEdict() {
+  const [file,setFile] = useState<File|null>(null)
+  const [text,setText] = useState('')
+  const [hint,setHint] = useState('')
+  const [proposal,setProposal] = useState<EdictProposal|null>(null)
+  const [source,setSource] = useState('')
+  const [busy,setBusy] = useState(false)
+  const toast = useToast()
+  const requests = useApi<{items:{id:number;org:string;role:string;status:string;role_id:number|null}[]}>('/edital/requests')
+  async function preview() {
+    setBusy(true)
+    try {
+      const form = new FormData()
+      if (file) form.append('file',file)
+      form.append('text',text)
+      form.append('role_hint',hint)
+      setProposal(await api<EdictProposal>('/edital/preview',{form}))
+      if (file) setSource(file.name)
+    } catch(e) {toast((e as Error).message,true)} finally {setBusy(false)}
+  }
+  async function submit() {
+    if (!proposal) return
+    setBusy(true)
+    try {await api('/edital/requests',{body:{proposal,source_note:source}});setProposal(null);setFile(null);setText('');setSource('');toast('Pedido enviado para conferência.');void requests.reload()}
+    catch(e){toast((e as Error).message,true)} finally{setBusy(false)}
+  }
+  return <div className="page narrow stack-lg">
+    <header className="page-head"><div><h1>Importar meu edital</h1><p>Extraia os assuntos sem custo e envie a trilha para revisão. Nada é publicado automaticamente.</p></div><a className="btn" href="#/concurso">Voltar</a></header>
+    {!proposal ? <section className="panel pad-lg stack">
+      <label className="field"><span>PDF do edital (até 8 MB)</span><input className="input" type="file" accept=".pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/></label>
+      <label className="field"><span>Ou cole o conteúdo programático</span><textarea className="textarea" value={text} onChange={e=>setText(e.target.value)}/></label>
+      <label className="field"><span>Cargo</span><input className="input" value={hint} onChange={e=>setHint(e.target.value)}/></label>
+      <button className="btn btn-primary" disabled={busy||(!file&&text.trim().length<60)} onClick={preview}>{busy?'Lendo…':'Analisar edital'}</button>
+    </section> : <section className="panel pad-lg stack">
+      <h2>Confira a prévia</h2><p className="small muted">{proposal.warning} A geração de conteúdos novos depende de revisão e elaboração; este passo não cria aulas.</p>
+      {(['org','role','banca'] as const).map(k=><label key={k} className="field"><span>{k==='org'?'Órgão':k==='role'?'Cargo':'Banca'}</span><input className="input" value={proposal[k]} onChange={e=>setProposal({...proposal,[k]:e.target.value})}/></label>)}
+      <label className="field"><span>Referência do edital (link oficial ou nome do arquivo)</span><input className="input" value={source} onChange={e=>setSource(e.target.value)}/></label>
+      {proposal.subjects.map((s,i)=><details key={i} className="panel pad disclosure"><summary>{s.name} — {s.topics.length} tópicos; {s.existing_topics||0} possíveis reaproveitamentos</summary><textarea className="textarea" value={s.topics.join('\n')} onChange={e=>setProposal({...proposal,subjects:proposal.subjects.map((x,j)=>j===i?{...x,topics:e.target.value.split('\n')}:x)})}/></details>)}
+      <button className="btn btn-primary" disabled={busy||!proposal.org.trim()||!proposal.role.trim()} onClick={submit}>Enviar para revisão</button><button className="btn" onClick={()=>setProposal(null)}>Recomeçar</button>
+    </section>}
+    <section className="panel pad-lg stack"><h2>Meus pedidos</h2>{requests.data?.items.length?requests.data.items.map(r=><div key={r.id} className="row spread wrap"><span>{r.org} · {r.role}</span><span className="chip">{r.status==='publicado'?'Publicado':r.status==='recusado'?'Recusado':'Em revisão'}</span>{r.status==='publicado'&&<a href="#/concurso">Escolher concurso</a>}</div>):<p className="small muted">Nenhum pedido enviado.</p>}</section>
+  </div>
 }
 
 // ---------------------------------------------------------------------------

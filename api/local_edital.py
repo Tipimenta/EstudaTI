@@ -106,6 +106,8 @@ def parse_edital_local(text: str, role_hint: str = "") -> dict:
         if not line or re.fullmatch(r"(?:fl\\.\\s*)?\\d+", line, re.I):
             continue
         candidate = _heading(line)
+        if current and current["name"] == "Conhecimentos Gerais" and candidate and candidate[0] == "Atualidades" and re.match(r"^\d+[.\-)]", line):
+            candidate = None
         if candidate:
             finish()
             name, same_line = candidate

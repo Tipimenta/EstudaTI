@@ -1440,6 +1440,23 @@ def test_pmsp_catalogo_reuso_simulado_e_isolamento():
     assert len(c.get("/api/discursivas",headers=h).get_json()["items"])==3
 
 
+def test_edital_aluno_previa_pedido_e_revisao():
+    r = c.post("/api/edital/preview",data={"text":"CONTEÚDO PROGRAMÁTICO\nLÍNGUA PORTUGUESA\n1. Texto verbal, não verbal e multimodal.\nMATEMÁTICA\n1. Equações do primeiro grau.\nCONHECIMENTOS GERAIS\n1. História geral.\n5. ATUALIDADES\nFatos nacionais e internacionais.\nNOÇÕES BÁSICAS DE INFORMÁTICA\n1. Windows 10.\nNOÇÕES DE ADMINISTRAÇÃO PÚBLICA\n1. Constituição Federal.\nANEXO C\nOutro texto.", "role_hint":"Cargo Teste"},headers=ALUNO)
+    assert r.status_code==200, r.get_json()
+    p=r.get_json()
+    assert len(p["subjects"])==5
+    assert p["subjects"][0]["existing_topics"]==1
+    p["org"]="Órgão teste de pedido";p["role"]="Cargo de pedido"
+    result=c.post("/api/edital/requests",json={"proposal":p,"source_note":"Edital teste"},headers=ALUNO)
+    assert result.status_code==200, result.get_json()
+    rid=result.get_json()["id"]
+    assert c.get("/api/admin/edital/requests",headers=ALUNO).status_code==403
+    assert c.get(f"/api/admin/edital/requests/{rid}",headers=ADMIN).get_json()["proposal"]["org"]==p["org"]
+    assert any(i["id"]==rid for i in c.get("/api/edital/requests",headers=ALUNO).get_json()["items"])
+    assert c.post(f"/api/admin/edital/requests/{rid}/reject",json={},headers=ADMIN).status_code==200
+    assert any(i["id"]==rid and i["status"]=="recusado" for i in c.get("/api/edital/requests",headers=ALUNO).get_json()["items"])
+
+
 if __name__ == "__main__":
     import inspect
 

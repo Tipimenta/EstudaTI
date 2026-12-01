@@ -65,6 +65,7 @@ def create_app() -> Flask:
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 
     from api_admin import bp as admin_bp
+    from api_edital import bp as edital_bp
     from api_study import bp as study_bp
     from api_discovery import bp as discovery_bp
     from api_birigui import bp as birigui_bp
@@ -73,6 +74,7 @@ def create_app() -> Flask:
 
     app.register_blueprint(study_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(edital_bp)
     app.register_blueprint(discovery_bp)
     app.register_blueprint(birigui_bp)
     app.register_blueprint(associacoes_bp)

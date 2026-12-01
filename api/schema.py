@@ -158,9 +158,21 @@ CREATE TABLE IF NOT EXISTS access_paper_attempts (
 CREATE INDEX IF NOT EXISTS ix_access_paper_user ON access_paper_attempts(user_id, paper_slug, started_at);
 """
 
+V4_EDITAL_REQUESTS = """
+CREATE TABLE IF NOT EXISTS edital_requests (
+  id {pk}, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  proposal TEXT NOT NULL, source_note TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT 'pendente',
+  role_id INTEGER REFERENCES roles(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL, reviewed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_edital_requests_user ON edital_requests(user_id,id);
+"""
+
 MIGRATIONS = [
     ("v1", V1), ("v2_associacoes_access", V2_ASSOCIATION),
     ("v3_access_papers", V3_ACCESS_PAPERS),
+    ("v4_edital_requests", V4_EDITAL_REQUESTS),
 ]
 
 

@@ -316,6 +316,10 @@ export function AdminEdital() {
   const [pdfUrl, setPdfUrl] = useState(() => queryParam('pdf'))
   const [busy, setBusy] = useState(false)
   const [p, setP] = useState<Proposal | null>(null)
+  const [requestId,setRequestId] = useState(0)
+  const [sourceNote,setSourceNote] = useState('')
+  const [localOnly,setLocalOnly] = useState(true)
+  const pending = useApi<{items:{id:number;org:string;role:string;name:string;source_note:string}[]}>('/admin/edital/requests')
   const [target, setTarget] = useState<'novo' | 'existente'>('novo')
   const [roleId, setRoleId] = useState('')
   const exams = useApi<{ exams: { id: number; org: string; roles: { id: number; name: string }[] }[] }>('/admin/exams')
@@ -327,16 +331,18 @@ export function AdminEdital() {
       let result: Proposal
       if (pdfUrl.trim() && !file && text.trim().length < 100) {
         result = await api<Proposal>('/admin/edital/parse-url', {
-          body: { url: pdfUrl.trim(), role_hint: hint.trim() },
+          body: { url: pdfUrl.trim(), role_hint: hint.trim(), local_only:localOnly },
         })
       } else {
         const form = new FormData()
         if (file) form.append('file', file)
         form.append('text', text)
         form.append('role_hint', hint)
+        form.append('local_only',localOnly?'1':'0')
         result = await api<Proposal>('/admin/edital/parse', { form })
       }
       setP(result)
+      setRequestId(0);setSourceNote('')
       toast('Conteúdo programático extraído. Revise todas as matérias antes de criar a trilha.')
     } catch (e) { toast((e as Error).message, true) } finally { setBusy(false) }
   }
@@ -346,7 +352,7 @@ export function AdminEdital() {
     try {
       const body = target === 'existente' ? { role_id: Number(roleId), subjects: p.subjects }
         : { exam: { org: p.org, banca: p.banca, name: p.org, edital_url: p.source_url || '' }, role: { name: p.role, exam_date: p.exam_date || null, question_style: p.style }, subjects: p.subjects }
-      const r = await api<{ role_id: number; topics: number }>('/admin/edital/apply', { body })
+      const r = await api<{ role_id: number; topics: number }>('/admin/edital/apply', { body:{...body,request_id:requestId||undefined} })
       toast(`Edital aplicado: ${r.topics} tópicos.`)
       go(`/admin/cargo/${r.role_id}`)
     } catch (e) { toast((e as Error).message, true) } finally { setBusy(false) }
@@ -355,9 +361,10 @@ export function AdminEdital() {
 
   return (
     <div className="page">
-      <div className="page-head"><div><h1>Importar edital</h1><p>Envie o PDF. A IA lê o conteúdo programático e monta matérias e tópicos para você conferir.</p></div></div>
+      <div className="page-head"><div><h1>Importar edital</h1><p>Envie o PDF ou revise um pedido de aluno. O modo local gratuito extrai os tópicos, sem gerar conteúdo automaticamente.</p></div></div>
       <AdminNav here="/admin/edital" />
       {ov.data && !ov.data.ai.enabled && <div className="notice" style={{ marginBottom: 20 }}>A IA não está configurada. O Estuda tentará identificar as matérias localmente, sem custo, mas você precisará conferir a estrutura com especial atenção. Para análise generativa, configure um provedor de IA no Render.</div>}
+      {!p && !!pending.data?.items.length && <section className="panel pad-lg stack"><h2>Pedidos de alunos</h2>{pending.data.items.map(r=><div key={r.id} className="row spread wrap"><span>{r.org} · {r.role} — {r.name}</span><button className="btn btn-sm" onClick={async()=>{try{const v=await api<{proposal:Proposal;source_note:string}>(`/admin/edital/requests/${r.id}`);setP(v.proposal);setRequestId(r.id);setSourceNote(v.source_note);setTarget("novo")}catch(e){toast((e as Error).message,true)}}}>Revisar</button><button className="btn btn-sm" onClick={async()=>{if(!window.confirm("Recusar este pedido?"))return;try{await api(`/admin/edital/requests/${r.id}/reject`,{body:{}});void pending.reload()}catch(e){toast((e as Error).message,true)}}}>Recusar</button></div>)}</section>}
       {!p ? (
         <div className="panel pad-lg stack-lg" style={{ maxWidth: 720 }}>
           <label className="field"><span>Link HTTPS direto do PDF do edital (órgão ou banca)</span>
@@ -369,12 +376,14 @@ export function AdminEdital() {
             <small>Editais grandes funcionam melhor enviando só as páginas do cargo e do conteúdo programático.</small></label>
           <label className="field"><span>Ou cole o texto do conteúdo programático</span><textarea className="textarea" value={text} onChange={e => setText(e.target.value)} /></label>
           <label className="field"><span>Cargo de interesse</span><input className="input" placeholder="Ex.: Escrivão de Polícia" value={hint} onChange={e => setHint(e.target.value)} /><small>Ajuda quando o edital tem vários cargos.</small></label>
+          <label className="row small"><input type="checkbox" checked={localOnly} onChange={e=>setLocalOnly(e.target.checked)}/> Usar análise local gratuita (sem chamadas de IA)</label>
           <button className="btn btn-primary btn-lg" disabled={busy || (!file && !pdfUrl.trim() && text.trim().length < 100)} onClick={parse}>{busy ? <Spinner label="Lendo o edital…" /> : 'Ler edital'}</button>
         </div>
       ) : (
         <div className="stack-lg">
           <div className="notice">
             <strong>Prévia para conferência:</strong> nada foi cadastrado ainda.
+            {requestId>0&&<p className="small">Pedido #{requestId}. Referência informada: {sourceNote||"não informada"}. Confira o documento original antes de publicar.</p>}
             {p.analysis_method === 'local_sem_ia' && <p className="small" style={{ marginTop: 8 }}>Esta análise foi feita sem IA. Confira cada tópico no PDF oficial.</p>}
             {p.warning && <p className="small" style={{ marginTop: 8 }}>{p.warning}</p>}
             Confirme órgão, cargo, banca, matérias, pesos e assuntos diretamente no edital

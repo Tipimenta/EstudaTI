@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { api, getToken, go, match, onUnauthorized, onStudyChange, queryParam, setToken, useRoute } from './lib'
 import { Icon, PageLoading, ToastProvider } from './components/ui'
-import { AuthPage, ChooseExam, Today, Trail } from './pages/Start'
+import { AuthPage, ChooseExam, ImportEdict, Today, Trail } from './pages/Start'
 import { QuestionsPage, ReviewPage, FlashcardLibrary, TopicPage } from './pages/Study'
 import { Account, DiscursivaPage, Discursivas, ExamRun, Simulados, StatsPage } from './pages/Exams'
 import { AdminEdital, AdminHome, AdminProva, AdminQuestions, AdminRole, AdminTopic } from './pages/Admin'
@@ -102,11 +102,12 @@ function Root() {
 
   const birigui = !!me.active?.org.toLowerCase().includes('birigui')
   const pmsp = me.active?.role === 'Aluno-Soldado PM' && !!me.active?.org.includes('Polícia Militar')
-  const needsExam = !me.active && !path.startsWith('/admin') && path !== '/conta' && path !== '/descobrir' && path !== '/birigui'
+  const needsExam = !me.active && !path.startsWith('/admin') && path !== '/conta' && path !== '/descobrir' && path !== '/birigui' && path !== '/importar-edital'
   let page: ReactNode
   let m: Record<string, string> | null
   if (needsExam || path === '/concurso') page = <ChooseExam me={me} onDone={loadMe} />
   else if (path === '/descobrir') page = <DiscoveryPage me={me} />
+  else if (path === '/importar-edital') page = <ImportEdict />
   else if (path === '/birigui' && birigui) page = <BiriguiAccessPage isAdmin={me.user.is_admin} />
   else if (path === '/pmsp' && pmsp) page = <PmspGoal />
   else if (path === '/estudar' || path === '/praticar') page = <Hub study={path === '/estudar'} me={me} />

@@ -405,7 +405,7 @@ def subject_topics(sid: int):
 def _analyze_edital(text: str, role_hint: str, source_url: str = "") -> dict:
     if len(text.strip()) < 100:
         raise ApiError(400, "O PDF não contém texto programático suficiente. Envie as páginas do cargo.")
-    if ai.status()["enabled"] and request.form.get("local_only") != "1":
+    if ai.status()["enabled"] and request.form.get("local_only") != "1" and not (request.is_json and (request.get_json(silent=True) or {}).get("local_only")):
         proposal = ai.parse_edital(text, role_hint[:140])
         proposal["analysis_method"] = "ia"
     else:
@@ -464,6 +464,9 @@ def edital_apply():
     if not subjects_in:
         raise ApiError(400, "Nenhuma matéria para aplicar.")
     with tx() as db:
+        request_id = int(b.get("request_id") or 0)
+        if request_id and not db.one("SELECT id FROM edital_requests WHERE id=? AND status='pendente'",(request_id,)):
+            raise ApiError(409,"Pedido já revisado ou inexistente.")
         role_id = int(b.get("role_id") or 0)
         if not role_id:
             exam_id = int(b.get("exam_id") or 0)
@@ -494,6 +497,8 @@ def edital_apply():
                 if str(t).strip():
                     link_topic(db, role_id, get_or_create_topic(db, sid, str(t), base + i + 1))
                     n_topics += 1
+        if request_id:
+            db.x("UPDATE edital_requests SET status='publicado',role_id=?,reviewed_at=? WHERE id=?",(role_id,now(),request_id))
     return {"role_id": role_id, "topics": n_topics}
 
 
