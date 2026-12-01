@@ -96,7 +96,7 @@ def seed_pmsp_once():
         stats = load_pack(db, build_pack())
         role = db.one("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE e.org=? AND r.name=?",(ORG,ROLE))
         totals = db.q("""SELECT s.name,COUNT(q.id) AS n FROM role_topics rt JOIN questions q ON q.topic_id=rt.topic_id
-                         JOIN subjects s ON s.id=q.subject_id WHERE rt.role_id=? AND q.source LIKE 'PM-SP 2027%' GROUP BY s.name""",(role["id"],))
+                         JOIN subjects s ON s.id=q.subject_id WHERE rt.role_id=? AND q.source LIKE ? GROUP BY s.name""",(role["id"],"PM-SP 2027%"))
         counts = {r["name"]:r["n"] for r in totals}
         if any(counts.get(name,0)<n for name,n in QUOTAS.items()):
             raise ValueError(f"Banco inicial PM-SP insuficiente: {counts}")
@@ -114,7 +114,7 @@ def official_format(db,uid,rid):
     for subject,n in QUOTAS.items():
         pool = [r["id"] for r in db.q("""SELECT q.id,q.options FROM questions q JOIN subjects s ON s.id=q.subject_id
                     JOIN role_topics rt ON rt.topic_id=q.topic_id WHERE rt.role_id=? AND s.name=?
-                    AND q.status='publicada' AND q.kind='multipla' AND q.source LIKE 'PM-SP 2027%'""",(rid,subject)) if len(loads(r["options"],[]))==5]
+                    AND q.status='publicada' AND q.kind='multipla' AND q.source LIKE ?""",(rid,subject,"PM-SP 2027%")) if len(loads(r["options"],[]))==5]
         random.shuffle(pool)
         pool.sort(key=lambda qid: qid in answered)
         if len(pool)<n:
