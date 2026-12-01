@@ -1,0 +1,121 @@
+"""Cadernos públicos ACCESS com gabaritos por cargo e tipo conferidos no portal da banca.
+
+O caderno permanece no PDF oficial; o Estuda digitaliza somente o cartão-resposta.
+Anuladas (X) não têm resposta correta e valem ponto no escore de TREINO.
+Fontes verificadas em 30/11/2026 e 01/12/2026; não são provas de Birigui.
+"""
+PAPERS = [
+  {
+    "slug": "unipampa-2026-ti-tipo1",
+    "title": "UNIPAMPA 2026 — Analista de TI — Tipo 1 (branco)",
+    "year": 2026,
+    "kind": "UNIPAMPA 2026 — Reaplicação",
+    "options": 4,
+    "duration_min": 240,
+    "exam": "https://anexos-r2.selecao.net.br/uploads/422/concursos/160/anexos/3f97532c-1aeb-4dc7-8d0d-b42291f57128.pdf",
+    "key_url": "https://anexos-r2.selecao.net.br/uploads/422/concursos/160/anexos/96551876-0483-4c98-b9e7-9475572c8cfc.pdf",
+    "official": "https://access.selecao.net.br/informacoes/160/",
+    "sections": [
+      [
+        "Língua Portuguesa",
+        1,
+        10
+      ],
+      [
+        "Legislação e Noções de Administração Pública",
+        11,
+        25
+      ],
+      [
+        "Informática Básica",
+        26,
+        30
+      ],
+      [
+        "Conhecimentos Específicos",
+        31,
+        50
+      ]
+    ],
+    "answer_key": "DBXCACDDBDBDBBDDBAXBDCCDABBADBBADBABAAACACCDBBABCC"
+  },
+  {
+    "slug": "ufac-2025-analista-ti-tipo1",
+    "title": "UFAC 2025 — Analista de TI — Tipo 1 (branco)",
+    "year": 2025,
+    "kind": "UFAC 2025 — Prova objetiva",
+    "options": 5,
+    "duration_min": 240,
+    "exam": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/141/anexos/3aa55ae2-b35d-41f0-ad99-e22474103d5c.pdf",
+    "key_url": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/141/anexos/2ab6d768-d948-4530-9a37-c1bd77e889db.pdf",
+    "correction": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/141/anexos/c41844ee-48c2-4bf6-b801-5a292d532f2f.pdf",
+    "official": "https://access.selecao.net.br/informacoes/141/",
+    "sections": [
+      [
+        "Língua Portuguesa",
+        1,
+        10
+      ],
+      [
+        "Informática Básica",
+        11,
+        15
+      ],
+      [
+        "Geografia e História do Acre",
+        16,
+        20
+      ],
+      [
+        "Legislação e Administração Pública",
+        21,
+        30
+      ],
+      [
+        "Conhecimentos Específicos",
+        31,
+        60
+      ]
+    ],
+    "answer_key": "CXDBAEBDEAXCDAEDDACDBDCEEEDCEXEXEDBEDACCEDABXBDEABCDCAACDDDD"
+  },
+  {
+    "slug": "ufj-2023-analista-ti-sistemas",
+    "title": "UFJ 2023 — Analista de TI — Sistemas",
+    "year": 2023,
+    "kind": "UFJ 2023 — Prova objetiva",
+    "options": 5,
+    "duration_min": 240,
+    "exam": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/93/anexos/lQq0IJVCswcb5eIyVJ8pKeWwYeVQR68YAbBDy0Qp.pdf",
+    "key_url": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/93/anexos/PkT4gK18RgCP4HhpaQ1anX4DvgveIR1w9XMiISks.pdf",
+    "official": "https://access.selecao.net.br/informacoes/93/",
+    "sections": [
+      [
+        "Língua Portuguesa",
+        1,
+        10
+      ],
+      [
+        "Raciocínio Lógico",
+        11,
+        20
+      ],
+      [
+        "Noções de Informática",
+        21,
+        25
+      ],
+      [
+        "Legislação",
+        26,
+        30
+      ],
+      [
+        "Conhecimentos Específicos",
+        31,
+        55
+      ]
+    ],
+    "answer_key": "BCEACCDDEEDDDBEDXCCBBDEACECACBEXBDAECABEDBDCACABDBCEACE"
+  }
+]
