@@ -37,6 +37,8 @@ def create_app() -> Flask:
         # o que falta. A transação é revertida por inteiro se ocorrer erro.
         seed_expansion_once()
         seed_extensive_once()
+        from conteudo.birigui_access_seed import seed_birigui_access_once
+        seed_birigui_access_once()
     from conteudo.migracao_editorial import migrate_editorial_once
     migrate_editorial_once()
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
