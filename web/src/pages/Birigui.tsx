@@ -81,11 +81,11 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
   const totalLessons = data.groups.reduce((s, g) => s + g.lessons, 0)
 
   return (
-    <div className="page stack-lg">
+    <div className="page stack-lg birigui-page">
       <div className="page-head">
         <div>
           <div className="small muted">Concurso prioritário · Instituto ACCESS</div>
-          <h1>Projeto Birigui — 1º lugar</h1>
+          <h1>Projeto Birigui</h1>
           <p>Analista de Tecnologia da Informação · Edital nº 220/2026, retificações I e II.</p>
           <p className="small muted">Prova prevista em {new Date(data.exam_date + 'T12:00:00').toLocaleDateString('pt-BR')}
             {' · '}{data.time}{' · '}{data.days_left} dias restantes
@@ -122,7 +122,7 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
       </div>
 
       <div className="panel pad-lg stack">
-        <h2>Acompanhar preparação por bloco da prova</h2>
+        <h2>Seu progresso por matéria</h2>
         <p className="small muted">Metas de estudo: concluir as aulas úteis, fazer questões,
           revisar erros e atingir consistência acima de 90% em simulados distintos.
           A quantidade de tópicos não equivale, por si, a domínio.</p>
@@ -136,7 +136,7 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
             <div style={{ marginTop: 10 }}>
               <div style={{ background: 'var(--line, #e5e7eb)', height: 8, borderRadius: 10, overflow: 'hidden' }}>
                 <div style={{ height: '100%', width: (g.lessons ? 100 * g.completed / g.lessons : 0) + '%',
-                  background: 'var(--accent, #dc731b)' }} />
+                  background: 'var(--ink)' }} />
               </div>
             </div>
           </div>)}
@@ -152,19 +152,14 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
         </div>
       </div>
 
-      <div className="panel pad-lg stack">
-        <h2>Aprender por Associação — sem ficar só lendo</h2>
-        <p>Relacione conceitos e definições, organize processos, resolva situações reais
-          e complete analogias. São 24 atividades que cobrem os quatro blocos da prova
-          com explicação de cada resposta e acompanhamento das tentativas.</p>
-        <div className="row wrap">
-          <a className="btn btn-primary" href="#/associacoes">Começar treino por associação</a>
-          <span className="small muted">Aprendizado ativo para fixar ideias e aplicar regras.</span>
-        </div>
-      </div>
+      <section className="panel pad-lg stack">
+        <h2>Pratique com provas reais</h2>
+        <p className="muted">Três cadernos oficiais do Instituto ACCESS, com cartão-resposta e explicações para as 165 questões.</p>
+        <a className="btn btn-primary" href="#/provas-access">Escolher uma prova</a>
+      </section>
 
-      <div className="panel pad-lg stack">
-        <h2>Checklist fiel ao Anexo II</h2>
+      <details className="panel pad-lg stack disclosure">
+        <summary>Checklist do edital</summary>
         <p className="small muted">
           Os itens abaixo transcrevem em forma resumida a estrutura dos temas oficiais.
           Use-os para não deixar assuntos de fora. Sua existência aqui não comprova que
@@ -179,11 +174,10 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
             </div>)}
           </div>
         </details>)}
-      </div>
+      </details>
 
-
-      {data.audit && <div className="panel pad-lg stack">
-        <h2>Auditoria por subitem do edital</h2>
+      {data.audit && <details className="panel pad-lg stack disclosure">
+        <summary>Auditoria detalhada do edital</summary>
         <p className="small muted">{data.audit.notice}</p>
         <div className="row wrap" style={{ gap: 14 }}>
           <strong>{data.audit.total} subitens examinados</strong>
@@ -191,7 +185,7 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
           <span className="chip">{data.audit.needs_questions} para reforçar exercícios</span>
         </div>
         {data.audit.sections.map(section => (
-          <details key={section.name} className="panel pad" open={section.missing > 0}>
+          <details key={section.name} className="panel pad">
             <summary style={{ cursor: 'pointer', fontWeight: 700 }}>
               {section.name} · {section.missing} sem material indicado · {section.weak} com pouca prática
             </summary>
@@ -221,11 +215,10 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
             </div>
           </details>
         ))}
-      </div>}
+      </details>}
 
-      <section className="panel pad-lg stack">
-        <h2>Provas reais do Instituto ACCESS — catálogo oficial</h2>
-        <p><a href="#/provas-access" className="btn btn-primary">Resolver as três provas oficiais com alternativas clicáveis</a></p>
+      <details className="panel pad-lg stack disclosure">
+        <summary>Documentos oficiais e fontes das provas</summary>
         <p className="small muted">Use o PDF original e marque as respostas no cartão digital. O Estuda corrige pelo gabarito oficial do tipo certo, incluindo as anulações.</p>
         <p className="small muted">Encontrei cadernos e gabaritos no portal da banca.
           Eles são de outros concursos, não o exame de Birigui. Os PDFs podem ter
@@ -252,19 +245,18 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
             </div>
           })}
         </div>
-        {!isAdmin && <p className="small muted">A versão clicável aparece em Simulados depois que a Administração importar e revisar cada prova.</p>}
-      </section>
+      </details>
 
-      <div className="panel pad-lg stack">
-        <h2>Estratégia até fevereiro</h2>
-        <p>Minha recomendação de meta é <strong>36 ou mais acertos em 40</strong>,
+      <details className="panel pad-lg stack disclosure">
+        <summary>Estratégia de preparação</summary>
+        <p>Meta sugerida: <strong>36 ou mais acertos em 40</strong>,
           não apenas os 20 necessários para atingir a nota mínima. Nenhum resultado de treino
           garante colocação, que depende do desempenho dos demais candidatos.</p>
         <p className="small">Estude todos os quatro blocos toda semana; faça um diagnóstico inicial,
           revise os erros no dia seguinte e realize simulados completos regularmente.
           Na reta final, priorize os temas em que sua taxa de erro permanece mais alta.</p>
         <p className="small muted">{data.caveat}</p>
-      </div>
+      </details>
     </div>
   )
 }

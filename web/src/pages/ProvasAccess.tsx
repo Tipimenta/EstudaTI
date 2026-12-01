@@ -123,6 +123,8 @@ export function ProvaAccessRun({ id }: { id: number }) {
   const [time, setTime] = useState(0)
   const [explanations, setExplanations] = useState<Record<number, Explanation>>({})
   const [explainBusy, setExplainBusy] = useState(false)
+  const [explainRetry, setExplainRetry] = useState(0)
+  const [explainError, setExplainError] = useState("")
   const initialized = useRef<number | null>(null)
   const answersRef = useRef<Record<string, string>>({})
   const flagsRef = useRef<number[]>([])
@@ -135,7 +137,8 @@ export function ProvaAccessRun({ id }: { id: number }) {
     flagsRef.current = data.flagged || []
     setAnswers(answersRef.current)
     setFlagged(flagsRef.current)
-    setCurrent(1)
+    const firstBlank = Array.from({ length: data.paper.total }, (_, i) => i + 1).find(n => !answersRef.current[String(n)])
+    setCurrent(data.finished_at ? 1 : firstBlank || 1)
   }, [data])
   useEffect(() => {
     if (!data || data.finished_at) return
@@ -179,14 +182,21 @@ export function ProvaAccessRun({ id }: { id: number }) {
       : [...flagsRef.current, current]
     persist(answersRef.current, next)
   }
-  async function showExplanation() {
-    if (!finished || explainBusy || explanations[current]) return
+  useEffect(() => {
+    if (!finished || explanations[current]) { setExplainBusy(false); setExplainError(""); return }
+    let cancelled = false
     setExplainBusy(true)
-    try {
-      const result = await api<Explanation>(`/provas-access/attempts/${id}/explanations/${current}`)
-      setExplanations(prev => ({ ...prev, [current]: result }))
-    } catch (e) { toast((e as Error).message, true) }
-    finally { setExplainBusy(false) }
+    setExplainError("")
+    api<Explanation>(`/provas-access/attempts/${id}/explanations/${current}`)
+      .then(result => { if (!cancelled) setExplanations(prev => ({ ...prev, [current]: result })) })
+      .catch(e => { if (!cancelled) setExplainError((e as Error).message) })
+      .finally(() => { if (!cancelled) setExplainBusy(false) })
+    return () => { cancelled = true }
+  }, [finished, id, current, explainRetry, explanations])
+  function jumpToError() {
+    const wrong = detail.filter(d => !d.correct && !d.annulled).map(d => d.number)
+    const next = wrong.find(n => n > current) ?? wrong[0]
+    if (next !== undefined) setCurrent(next)
   }
   async function finish() {
     if (finishing || !data || finished) return
@@ -266,6 +276,7 @@ export function ProvaAccessRun({ id }: { id: number }) {
           <h2>Cartão-resposta digital</h2>
           <p className="small muted">Questão {current} de {paper.total} · {currentBlock?.[0]}</p>
         </div>
+        {finished && detail.some(d => !d.correct && !d.annulled) && <button className="btn btn-sm" onClick={jumpToError}>Revisar próximo erro</button>}
         <div className="access-numbers">
           {Array.from({ length: paper.total }, (_, i) => {
             const n = i + 1, result = detailByNum[n]
@@ -313,10 +324,10 @@ export function ProvaAccessRun({ id }: { id: number }) {
         {finished && <div className="stack" style={{ gap: 12 }}>
           <div className="row wrap spread" style={{ gap: 8 }}>
             <h3>Entenda todas as alternativas</h3>
-            {!explanation && <button className="btn btn-primary" disabled={explainBusy} onClick={showExplanation}>
-              {explainBusy ? 'Abrindo comentário…' : 'Ver explicação A–' + options[options.length - 1]}
-            </button>}
+            {!explanation && explainBusy && <span className="small muted" role="status">Carregando explicação…</span>}
+            {!explanation && explainError && <button className="btn btn-sm" onClick={() => setExplainRetry(n => n + 1)}>Tentar novamente</button>}
           </div>
+          {explainError && <p className="notice bad" role="alert">{explainError}</p>}
           {explanation && !explanation.available && <div className="notice">
             {explanation.message} <a href={paper.exam} target="_blank" rel="noopener noreferrer">Caderno oficial</a>
           </div>}

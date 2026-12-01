@@ -516,3 +516,21 @@ h2 { font-size:1.35rem; } h3 { font-size:1.09rem; }
   .btn { white-space:normal; text-align:center; }
 }
 @media(max-width:360px) { .mobile-actions { gap:0; } .top-action { width:40px; } .tabbar a { font-size:.67rem; } }
+
+/* Leitura, detalhes progressivos e revisão sem distrações. */
+:root { --accent:var(--ink); }
+.reader-tools { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:8px 12px; margin:0 0 20px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r); }
+.reader-tools .btn { min-width:44px; }
+.reader-resume { padding:12px 16px; margin-bottom:20px; background:var(--ink-soft); border-radius:var(--r); }
+.reader-article .lesson { font-size:var(--reading-size,18px); line-height:1.8; margin-inline:auto; }
+.reader-article { min-width:0; }
+.shell:has(.reading-focus) { grid-template-columns:1fr; }
+.shell:has(.reading-focus) > .rail,.shell:has(.reading-focus) > .tabbar,.shell:has(.reading-focus) .mobile-top { display:none; }
+.shell:has(.reading-focus) .main { padding-bottom:48px; }
+.reading-focus .reader-tools { position:sticky; top:8px; z-index:15; box-shadow:var(--shadow); }
+.disclosure > summary { font-size:1.05rem; font-weight:650; cursor:pointer; min-height:32px; }
+.disclosure > summary::marker { color:var(--muted); }
+.disclosure[open] > summary { margin-bottom:14px; }
+.birigui-page .grid-2 > .panel { background:var(--paper); border-color:transparent; }
+.birigui-page .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:600px) { .birigui-page .grid-2 { grid-template-columns:1fr; } .reader-tools { padding:6px; gap:4px; } }

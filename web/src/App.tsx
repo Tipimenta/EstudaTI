@@ -23,7 +23,7 @@ const NAV: [string, string, string][] = [
 ]
 
 const GROUPS: Record<string, string[]> = {
-  '/hoje': ['/', '/hoje', '/birigui'],
+  '/hoje': ['/', '/hoje'],
   '/estudar': ['/estudar', '/trilha', '/topico/', '/associacoes'],
   '/praticar': ['/praticar', '/questoes', '/simulados', '/simulado/', '/provas-access', '/prova-access/', '/discursivas', '/discursiva/'],
   '/revisao': ['/revisao'],
@@ -46,7 +46,7 @@ function Hub({ study, me }: { study: boolean; me: Me }) {
     <section className="hub-list panel" aria-label={study ? 'Métodos de estudo' : 'Tipos de prática'}>
       {items.map(([href, title, detail, icon]) => <a className="hub-row" href={`#${href}`} key={href}><span className="hub-icon"><Icon name={icon} size={23} /></span><span className="hub-copy"><strong>{title}</strong><span>{detail}</span></span><Icon name="chevron" size={18} /></a>)}
     </section>
-    {study && me.active?.banca?.toLowerCase().includes('access') && <a href="#/birigui" className="goal-link panel"><span><strong>Preparação para Birigui</strong><span className="muted small">Edital, estratégia e cobertura dos conteúdos.</span></span><Icon name="chevron" size={18} /></a>}
+    {study && me.active?.org.toLowerCase().includes('birigui') && <a href="#/birigui" className="goal-link panel"><span><strong>Preparação para Birigui</strong><span className="muted small">Edital, estratégia e cobertura dos conteúdos.</span></span><Icon name="chevron" size={18} /></a>}
   </div>
 }
 
@@ -90,7 +90,7 @@ function Root() {
   else if ((m = match('/prova-access/:id', path))) page = <ProvaAccessRun key={m.id} id={Number(m.id)} />
   else if (path === '/' || path === '/hoje') page = <Today me={me} />
   else if (path === '/trilha') page = <Trail />
-  else if ((m = match('/topico/:id', path))) page = <TopicPage key={m.id} id={Number(m.id)} />
+  else if ((m = match('/topico/:id', path))) page = <TopicPage key={`${me.user.id}:${m.id}`} id={Number(m.id)} userId={me.user.id} />
   else if (path.startsWith('/questoes')) page = <QuestionsPage aiEnabled={me.ai.enabled} />
   else if (path === '/revisao') page = <ReviewPage aiEnabled={me.ai.enabled} />
   else if (path === '/simulados') page = <Simulados me={me} />

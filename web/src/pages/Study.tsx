@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { api, go, pct, plural, queryParam, STATUS_LABEL, useApi } from '../lib'
 import { Drawer, Empty, ErrorBox, Icon, Markdown, PageLoading, Spinner, useToast } from '../components/ui'
 import { FlashcardSession, PracticeSession, QuestionCard, type Card, type Question } from '../components/Practice'
@@ -14,29 +14,63 @@ type TopicData = {
 // ---------------------------------------------------------------------------
 // Tópico: aula, questões, flashcards e anotações
 // ---------------------------------------------------------------------------
-export function TopicPage({ id }: { id: number }) {
+export function TopicPage({ id, userId }: { id: number; userId: number }) {
   const { data, error, loading, reload } = useApi<TopicData>(`/topics/${id}`)
   const [tab, setTab] = useState(queryParam('aba') || 'aula')
   const [tutor, setTutor] = useState(false)
   const [progress, setProgress] = useState(0)
+  const [focus, setFocus] = useState(false)
+  const readerKey = `estuda.reader.${userId}.size`
+  const positionKey = `estuda.reader.${userId}.topic.${id}`
+  const [size, setSize] = useState(() => { try { const v = Number(localStorage.getItem(readerKey)); return v >= 16 && v <= 24 ? v : 18 } catch { return 18 } })
+  const [resumeAt, setResumeAt] = useState(() => { try { return Math.max(0, Math.min(1, Number(localStorage.getItem(positionKey)) || 0)) } catch { return 0 } })
+  const articleRef = useRef<HTMLDivElement>(null)
+  function resizeReader(delta: number) {
+    const next = Math.max(16, Math.min(24, size + delta))
+    setSize(next)
+    try { localStorage.setItem(readerKey, String(next)) } catch { /* sem armazenamento */ }
+  }
+  function resumeReading() {
+    const article = articleRef.current
+    if (!article) return
+    const top = window.scrollY + article.getBoundingClientRect().top
+    window.scrollTo({ top: Math.max(0, top + resumeAt * article.offsetHeight - 100), behavior: 'auto' })
+    setResumeAt(0)
+  }
   useEffect(() => { setTab(queryParam('aba') || 'aula') }, [id])
   useEffect(() => {
-    if (tab !== 'aula') return
+    if (tab !== 'aula' || !data?.lesson) return
+    let frame = 0
+    let last = 0
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const save = () => {
+      if (last <= .015) return
+      try { localStorage.setItem(positionKey, String(last)) } catch { /* sem armazenamento */ }
+    }
     const on = () => {
-      const h = document.documentElement
-      setProgress(Math.min(1, h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)))
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        const article = articleRef.current
+        if (!article) return
+        const rect = article.getBoundingClientRect()
+        last = Math.max(0, Math.min(1, (100 - rect.top) / Math.max(1, article.offsetHeight)))
+        setProgress(Math.max(0, Math.min(1, (window.innerHeight - rect.top) / Math.max(1, article.offsetHeight))))
+        clearTimeout(timer)
+        timer = setTimeout(save, 400)
+      })
     }
     window.addEventListener('scroll', on, { passive: true })
-    on()
-    return () => window.removeEventListener('scroll', on)
-  }, [tab, data])
+    window.addEventListener('resize', on)
+    return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(frame); clearTimeout(timer); save() }
+  }, [tab, data?.lesson?.body, positionKey])
 
   if (loading && !data) return <PageLoading />
   if (error) return <div className="page"><ErrorBox message={error} onRetry={reload} /></div>
   if (!data) return null
   const tabs: [string, string][] = [['aula', 'Aula'], ['questoes', `Questões${data.n_questions ? ` (${data.n_questions})` : ''}`], ['flashcards', `Flashcards${data.n_cards ? ` (${data.n_cards})` : ''}`], ['notas', 'Anotações']]
   return (
-    <div className="page narrow">
+    <div className={`page narrow topic-page ${focus && tab === 'aula' && data.lesson ? 'reading-focus' : ''}`}>
       {tab === 'aula' && data.lesson && <div className="reading-progress" style={{ width: `${progress * 100}%` }} />}
       <a href="#/trilha" className="small" style={{ textDecoration: 'none' }}>{data.subject}{data.nav.index ? `, tópico ${data.nav.index} de ${data.nav.total}` : ''}</a>
       <h1 style={{ marginTop: 6 }}>{data.name}</h1>
@@ -44,7 +78,7 @@ export function TopicPage({ id }: { id: number }) {
         <span className={`chip ${data.stats.status === 'dominado' ? 'ok' : data.stats.status === 'reforco' ? 'bad' : data.stats.status === 'estudando' ? 'ink' : ''}`}>{STATUS_LABEL[data.stats.status]}</span>
         {data.stats.answered > 0 && <span className="chip">{pct(data.stats.accuracy)} de acerto em {data.stats.answered}</span>}
         {data.lesson?.origin === 'ia' && <span className="chip mark">Aula gerada por IA</span>}
-        {data.lesson?.editorial_revision && <span className="chip ok" title="Explicação específica acrescentada sem alterar seu progresso">Aprofundamento 2.2</span>}
+        {data.lesson?.editorial_revision && <span className="sr">Conteúdo revisado editorialmente</span>}
         {data.lesson && <button className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setTutor(true)}><Icon name="chat" /> Guia de dúvidas</button>}
       </div>
       {data.stats.status === 'reforco' && (
@@ -69,7 +103,16 @@ export function TopicPage({ id }: { id: number }) {
       {tab === 'aula' && (data.lesson ? (
         <>
           {data.lesson.summary && !data.lesson.body.slice(0, 600).includes(data.lesson.summary.slice(0, 60)) && <p className="notice" style={{ marginBottom: 28 }}>{data.lesson.summary}</p>}
-          <Markdown text={data.lesson.body} />
+          <div className="reader-tools" role="group" aria-label="Preferências de leitura">
+            <div className="row" style={{ gap: 4 }}>
+              <button className="btn btn-ghost btn-sm" onClick={() => resizeReader(-1)} disabled={size <= 16} aria-label="Diminuir tamanho do texto">A−</button>
+              <span className="small muted" aria-live="polite">{size}px</span>
+              <button className="btn btn-ghost btn-sm" onClick={() => resizeReader(1)} disabled={size >= 24} aria-label="Aumentar tamanho do texto">A+</button>
+            </div>
+            <button className="btn btn-sm" aria-pressed={focus} onClick={() => setFocus(v => !v)}>{focus ? 'Sair do foco' : 'Modo foco'}</button>
+          </div>
+          {resumeAt > .015 && !data.done && <div className="reader-resume row wrap spread"><span className="small muted">Você já começou esta aula.</span><button className="btn btn-sm" onClick={resumeReading}>Retomar leitura</button></div>}
+          <div ref={articleRef} className="reader-article" style={{ '--reading-size': `${size}px` } as CSSProperties}><Markdown text={data.lesson.body} /></div>
           <hr className="divider" />
           <div className="row wrap spread">
             {data.done ? <span className="chip ok"><Icon name="check" size={14} /> Aula concluída</span> : <span className="muted small">Terminou? Marque e vá para a prática.</span>}
