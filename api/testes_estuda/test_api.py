@@ -1170,7 +1170,7 @@ def test_access_comentarios_ufac_completos_por_alternativa_e_anuladas():
     assert coverage(uf["slug"])["commented"] == 60
     assert coverage(uf["slug"])["total"] == 60
     assert coverage("unipampa-2026-ti-tipo1")["commented"] == 49
-    assert coverage("ufj-2023-analista-ti-sistemas")["commented"] == 25
+    assert coverage("ufj-2023-analista-ti-sistemas")["commented"] == 55
     for number in sorted(EXPLANATIONS):
         key = uf["answer_key"][number-1]
         info = get_explanation(uf["slug"], number, key)
@@ -1190,7 +1190,7 @@ def test_access_comentarios_ufac_completos_por_alternativa_e_anuladas():
                     if o["officially_correct"]] == [key]
     assert uf["answer_key"][31] == "X" and uf["answer_key"][44] == "X"
     assert "DNS reverso" in EXPLANATIONS[51]["notes"]
-    assert get_explanation("ufj-2023-analista-ti-sistemas", 1, "B") is None
+    assert get_explanation("ufj-2023-analista-ti-sistemas", 1, "B")["answer"] == "B"
 
 
 def test_access_comentarios_escondidos_ate_entrega_e_respeitam_dono():
@@ -1258,11 +1258,11 @@ def test_access_comentarios_ufj_especificos():
     from conteudo.provas_access_oficiais import PAPERS
     slug = "ufj-2023-analista-ti-sistemas"
     paper = next(p for p in PAPERS if p["slug"] == slug)
-    assert coverage(slug)["commented"] == 25
+    assert coverage(slug)["commented"] == 55
     assert coverage(slug)["total"] == 55
-    assert coverage(slug)["status"] == "parcial"
+    assert coverage(slug)["status"] == "completo"
     assert paper["answer_key"][30:] == "EXBDAECABEDBDCACABDBCEACE"
-    for n in range(31, 56):
+    for n in range(1, 56):
         key = paper["answer_key"][n-1]
         item = get_explanation(slug, n, key)
         assert item["annulled"] == (key == "X")
@@ -1270,7 +1270,7 @@ def test_access_comentarios_ufj_especificos():
         assert [v["letter"] for v in item["alternatives"] if v["officially_correct"]] == ([] if key == "X" else [key])
         assert item["source"] == paper["exam"]
         assert item["official_key"] == paper["key_url"]
-    for n in (32, 40, 41, 43, 45):
+    for n in (17, 28, 32, 40, 41, 43, 45):
         assert get_explanation(slug, n, paper["answer_key"][n-1])["caution"]
     aid = c.post(f"/api/provas-access/{slug}/start", json={}, headers=ALUNO).get_json()["id"]
     route = f"/api/provas-access/attempts/{aid}/explanations"
