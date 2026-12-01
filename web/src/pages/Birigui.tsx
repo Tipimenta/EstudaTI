@@ -225,6 +225,8 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
 
       <section className="panel pad-lg stack">
         <h2>Provas reais do Instituto ACCESS — catálogo oficial</h2>
+        <p><a href="#/provas-access" className="btn btn-primary">Resolver as três provas oficiais com alternativas clicáveis</a></p>
+        <p className="small muted">Use o PDF original e marque as respostas no cartão digital. O Estuda corrige pelo gabarito oficial do tipo certo, incluindo as anulações.</p>
         <p className="small muted">Encontrei cadernos e gabaritos no portal da banca.
           Eles são de outros concursos, não o exame de Birigui. Os PDFs podem ter
           mais de um tipo de prova, outros conteúdos e números diferentes de alternativas.
