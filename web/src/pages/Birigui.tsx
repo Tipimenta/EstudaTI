@@ -138,6 +138,31 @@ export function BiriguiAccessPage() {
       </div>
 
       <div className="panel pad-lg stack">
+        <h2>Treine com provas anteriores do Instituto ACCESS</h2>
+        <p className="small muted">
+          Estes documentos são provas reais de outros concursos da mesma banca,
+          disponíveis no portal da organizadora. Use-os para conhecer textos longos,
+          alternativas próximas, assertivas e complexidade das questões. Eles não substituem
+          o edital de Birigui e podem ter distribuição e número de alternativas diferentes.
+          As questões do simulador do Estuda continuam identificadas como autorais.
+        </p>
+        <div className="stack" style={{ gap: 10 }}>
+          <a href="https://anexos-r2.selecao.net.br/uploads/422/concursos/160/anexos/50a54923-7b1c-4b79-8fae-bdf3fb6c5a47.pdf"
+            target="_blank" rel="noopener noreferrer">
+            Prova ACCESS — Analista de Tecnologia da Informação (2026) ↗
+          </a>
+          <a href="https://anexos.cdn.selecao.net.br/uploads/422/concursos/141/anexos/cc7286ed-68d9-4a3d-969c-1c572f39fbdf.pdf"
+            target="_blank" rel="noopener noreferrer">
+            Prova ACCESS — Analista em Tecnologia da Informação (2025) ↗
+          </a>
+        </div>
+        <p className="tiny muted">
+          Consulte os respectivos gabaritos e retificações nas páginas oficiais dos
+          concursos de origem antes de corrigir essas provas.
+        </p>
+      </div>
+
+      <div className="panel pad-lg stack">
         <h2>Estratégia até fevereiro</h2>
         <p>Minha recomendação de meta é <strong>36 ou mais acertos em 40</strong>,
           não apenas os 20 necessários para atingir a nota mínima. Nenhum resultado de treino
