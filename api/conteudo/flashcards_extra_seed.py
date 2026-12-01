@@ -5,6 +5,14 @@ from .flashcards_birigui_extra import CARDS
 
 KEY = "content_birigui_flashcards_extra_v1"
 
+def resolve_topic(topics, title):
+    matches = [t for t in topics if t["name"].partition(" · ")[2] == title]
+    if title == "Progressões aritmética e geométrica":
+        matches = [t for t in matches if t["name"].startswith("ACCESS 2027: Matemática · ")]
+    if len(matches) != 1:
+        raise ValueError(f"Vínculo de flashcard ambíguo ou ausente: {title}")
+    return matches[0]["id"]
+
 def seed_flashcards_extra_once():
     with tx() as db:
         if db.one("SELECT version FROM schema_migrations WHERE version=?", (KEY,)):
@@ -18,12 +26,7 @@ def seed_flashcards_extra_once():
         existing = {(r["topic_id"], r["front"].strip().casefold()) for r in db.q("SELECT topic_id,front FROM flashcards")}
         rows = []
         for title, cards in CARDS.items():
-            matches = [t for t in topics if t["name"].partition(" · ")[2] == title]
-            if len(matches) > 1:
-                matches = sorted(matches, key=lambda t: (not t["name"].startswith("ACCESS 2027:"), t["id"]))[:1]
-            if len(matches) != 1:
-                raise ValueError(f"Vínculo de flashcard ambíguo ou ausente: {title}")
-            tid = matches[0]["id"]
+            tid = resolve_topic(topics, title)
             for front, back in cards:
                 assert 0 < len(front) <= 120 and 0 < len(back) <= 160
                 key = (tid, front.strip().casefold())

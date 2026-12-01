@@ -1294,13 +1294,13 @@ def test_access_sugestoes_de_aulas_por_caderno():
 def test_flashcards_extra_e_biblioteca_birigui():
     from db import tx
     from conteudo.flashcards_birigui_extra import CARDS
-    from conteudo.flashcards_extra_seed import seed_flashcards_extra_once
+    from conteudo.flashcards_extra_seed import seed_flashcards_extra_once, resolve_topic
     assert len(CARDS) == 35 and sum(map(len,CARDS.values())) == 140
     with tx() as db:
         role = db.one("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE e.org=? AND r.name=?", ("Prefeitura de Birigui/SP","Analista de Tecnologia da Informação"))
         topics = db.q("SELECT t.id,t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id WHERE rt.role_id=?", (role["id"],))
         for title, cards in CARDS.items():
-            tid = next(t["id"] for t in topics if t["name"].partition(" · ")[2] == title)
+            tid = resolve_topic(topics, title)
             stored = db.q("SELECT front,back FROM flashcards WHERE topic_id=? AND status='publicada'", (tid,))
             assert all(any(r["front"] == f and r["back"] == b for r in stored) for f,b in cards)
     assert seed_flashcards_extra_once()["installed"] is False
