@@ -435,6 +435,10 @@ export function AdminProva() {
   const exams = useApi<{ exams: { id: number; org: string; banca: string; roles: { id: number; name: string }[] }[] }>('/admin/exams')
   const ov = useApi<{ ai: { enabled: boolean } }>('/admin/overview')
   const [prova, setProva] = useState<File | null>(null)
+  const [provaUrl, setProvaUrl] = useState(() => queryParam('prova_url'))
+  const [gabaritoUrl, setGabaritoUrl] = useState(() => queryParam('gabarito_url'))
+  const [reviewed, setReviewed] = useState(false)
+  const [extractionMethod, setExtractionMethod] = useState('')
   const [gab, setGab] = useState<File | null>(null)
   const [gabText, setGabText] = useState('')
   const [style, setStyle] = useState('multipla')
@@ -443,20 +447,24 @@ export function AdminProva() {
   const [busy, setBusy] = useState(false)
   const [items, setItems] = useState<Extracted[] | null>(null)
   const [subjects, setSubjects] = useState<{ id: number; name: string }[]>([])
-  const [meta, setMeta] = useState({ title: '', banca: '', year: new Date().getFullYear() - 1, duration_min: 240 })
+  const [meta, setMeta] = useState({ title: '', banca: '', year: new Date().getFullYear() - 1, duration_min: 240, source_note: '' })
 
   async function extract() {
     setBusy(true)
     const form = new FormData()
     if (prova) form.append('prova', prova)
+    else if (provaUrl.trim()) form.append('prova_url', provaUrl.trim())
     if (gab) form.append('gabarito', gab)
+    else if (gabaritoUrl.trim()) form.append('gabarito_url', gabaritoUrl.trim())
     form.append('gabarito_text', gabText)
     form.append('style', style)
     form.append('role_id', roleId)
     form.append('use_ai', useAi && ov.data?.ai.enabled ? '1' : '0')
     try {
-      const r = await api<{ questions: Extracted[]; subjects: { id: number; name: string }[]; without_answer: number; method: string }>('/admin/prior-exams/extract', { form })
+      const r = await api<{ questions: Extracted[]; subjects: { id: number; name: string }[]; without_answer: number; method: string; sources?: { prova: string; gabarito: string } }>('/admin/prior-exams/extract', { form })
       setItems(r.questions); setSubjects(r.subjects)
+      setExtractionMethod(r.method); setReviewed(false)
+      setMeta(m => ({ ...m, source_note: [r.sources?.prova ? 'PDF prova: ' + r.sources.prova : '', r.sources?.gabarito ? 'Gabarito: ' + r.sources.gabarito : ''].filter(Boolean).join(' | ') || m.source_note }))
       if (!r.questions.length) toast('Não encontrei questões. Tente com a IA ligada ou confira se o PDF tem texto selecionável.', true)
       else toast(`${r.questions.length} questões lidas${r.without_answer ? `, ${r.without_answer} sem gabarito` : ''}.`)
       const role = exams.data?.exams.find(x => x.roles.some(rr => String(rr.id) === roleId))
@@ -465,13 +473,14 @@ export function AdminProva() {
   }
   async function save(publish: boolean) {
     if (!items) return
-    if (publish && items.some(q => !q.answer)) { if (!confirm('Há questões sem gabarito; elas ficam como rascunho. Continuar?')) return }
+    if (publish && !reviewed) { toast('Confira cada enunciado, alternativa e o gabarito, depois marque a revisão.', true); return }
+    if (publish && items.some(q => !q.answer)) { toast('Existem questões sem gabarito. Salve como rascunho e confira o gabarito definitivo.', true); return }
     if (items.some(q => !q.subject_id)) { toast('Defina a matéria de todas as questões.', true); return }
     setBusy(true)
     try {
       await api('/admin/prior-exams', { body: { exam: { ...meta, style, role_id: roleId ? Number(roleId) : null, publish }, questions: items } })
       toast(publish ? 'Prova publicada como simulado.' : 'Prova salva como rascunho.')
-      setItems(null); setProva(null); setGab(null); setGabText(''); list.reload()
+      setItems(null); setProva(null); setGab(null); setGabText(''); setReviewed(false); list.reload()
     } catch (e) { toast((e as Error).message, true) } finally { setBusy(false) }
   }
   const upd = (i: number, patch: Partial<Extracted>) => items && setItems(items.map((q, k) => k === i ? { ...q, ...patch } : q))
@@ -485,8 +494,18 @@ export function AdminProva() {
       {!items ? (
         <div className="grid-2">
           <div className="panel pad-lg stack-lg">
-            <label className="field"><span>PDF da prova (caderno de questões)</span><input className="input" type="file" accept=".pdf,.txt" onChange={e => setProva(e.target.files?.[0] || null)} /></label>
-            <label className="field"><span>PDF do gabarito</span><input className="input" type="file" accept=".pdf,.txt" onChange={e => setGab(e.target.files?.[0] || null)} /></label>
+            <label className="field"><span>Link HTTPS do PDF da prova (site da banca ou órgão)</span>
+              <input className="input" type="url" value={provaUrl} onChange={e => setProvaUrl(e.target.value)}
+                placeholder="https://banca.example/provas/analista.pdf" />
+              <small>Link público direto; servidor bloqueia rede privada e limita cada PDF a 8 MiB.</small>
+            </label>
+            <label className="field"><span>Ou envie o PDF da prova</span><input className="input" type="file" accept=".pdf,.txt" onChange={e => setProva(e.target.files?.[0] || null)} /></label>
+            <label className="field"><span>Link HTTPS do gabarito definitivo</span>
+              <input className="input" type="url" value={gabaritoUrl} onChange={e => setGabaritoUrl(e.target.value)}
+                placeholder="https://banca.example/gabarito-definitivo.pdf" />
+              <small>Confira o código/cargo da prova, anuladas e alterações após recursos.</small>
+            </label>
+            <label className="field"><span>Ou envie o PDF do gabarito</span><input className="input" type="file" accept=".pdf,.txt" onChange={e => setGab(e.target.files?.[0] || null)} /></label>
             <label className="field"><span>Ou digite o gabarito</span><input className="input" placeholder="1-A 2-C 3-E 4-B …   (use X para anulada)" value={gabText} onChange={e => setGabText(e.target.value)} />
               <small>Use o gabarito definitivo, depois dos recursos.</small></label>
             <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 12 }}>
@@ -494,7 +513,7 @@ export function AdminProva() {
               <label className="field"><span>Cargo</span><select className="select" value={roleId} onChange={e => setRoleId(e.target.value)}><option value="">Nenhum específico</option>{exams.data?.exams.flatMap(x => x.roles.map(r => <option key={r.id} value={r.id}>{x.org}: {r.name}</option>))}</select></label>
             </div>
             <label className="row small"><input type="checkbox" checked={useAi && !!ov.data?.ai.enabled} disabled={!ov.data?.ai.enabled} onChange={e => setUseAi(e.target.checked)} /> Usar IA para ler a prova (recomendado; sem IA só funciona com provas bem formatadas)</label>
-            <button className="btn btn-primary btn-lg" disabled={busy || !prova} onClick={extract}>{busy ? <Spinner label="Lendo a prova… pode levar alguns minutos" /> : 'Ler prova'}</button>
+            <button className="btn btn-primary btn-lg" disabled={busy || (!prova && !provaUrl.trim())} onClick={extract}>{busy ? <Spinner label="Lendo a prova… pode levar alguns minutos" /> : 'Ler prova'}</button>
           </div>
           <aside>
             <h3 style={{ marginBottom: 12 }}>Provas cadastradas</h3>
@@ -514,6 +533,7 @@ export function AdminProva() {
         <div className="stack-lg">
           <section className="panel pad-lg stack">
             <h2>Dados da prova</h2>
+            <p className="small muted">Extração: {extractionMethod === 'ia' ? 'com IA' : 'local (sem IA)'}. Confira todos os itens com o PDF e o gabarito oficial; a ferramenta pode errar a numeração e as alternativas.</p>
             <div className="grid-2" style={{ gridTemplateColumns: '2fr 1fr 1fr 1fr', gap: 12 }}>
               <label className="field"><span>Título</span><input className="input" value={meta.title} placeholder="PC-SP 2023, Escrivão" onChange={e => setMeta({ ...meta, title: e.target.value })} /></label>
               <label className="field"><span>Banca</span><input className="input" value={meta.banca} onChange={e => setMeta({ ...meta, banca: e.target.value })} /></label>
@@ -544,6 +564,10 @@ export function AdminProva() {
               </div>
             ))}
           </section>
+          <label className="row small">
+            <input type="checkbox" checked={reviewed} onChange={e => setReviewed(e.target.checked)} />
+            Revisei questões, alternativas, numeração e gabarito definitivo no documento original.
+          </label>
           <div className="row wrap" style={{ position: 'sticky', bottom: 80, background: 'var(--paper)', padding: '12px 0' }}>
             <button className="btn btn-primary btn-lg" disabled={busy || !meta.title} onClick={() => save(true)}>Publicar como simulado</button>
             <button className="btn" disabled={busy || !meta.title} onClick={() => save(false)}>Salvar rascunho</button>
