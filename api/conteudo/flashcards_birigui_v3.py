@@ -448,20 +448,20 @@ CARDS = {
       "MEA."
     ],
     [
-      "Qual domínio COBIT 2019 reúne objetivos de governança?",
+      "No COBIT, qual domínio trata da avaliação de opções estratégicas pela direção?",
       "EDM."
     ],
     [
-      "APO inclui planejamento e organização de TI ou execução cotidiana de suporte?",
-      "Planejamento e organização."
+      "Qual domínio COBIT se relaciona à organização da estratégia e do orçamento de TI?",
+      "APO."
     ],
     [
-      "BAI enfatiza construir e implementar soluções ou avaliar auditorias externas?",
-      "Construir, adquirir e implementar soluções."
+      "Qual domínio COBIT se relaciona à implantação de um sistema adquirido?",
+      "BAI."
     ],
     [
-      "DSS inclui gestão de operações e incidentes?",
-      "Sim, no contexto dos objetivos de gestão."
+      "Qual domínio COBIT se relaciona ao atendimento de incidentes e às operações de TI?",
+      "DSS."
     ],
     [
       "COBIT 2019 é apenas uma metodologia de programação?",
@@ -534,7 +534,7 @@ CARDS = {
       "Aos servidores."
     ],
     [
-      "Complete: Este é o assunto ___ que me referi.",
+      "Complete: Este é o assunto ___ me referi.",
       "A que."
     ],
     [
@@ -556,8 +556,8 @@ CARDS = {
       "Comparação."
     ],
     [
-      "Que figura aparece em O silêncio gritava?",
-      "Paradoxo, com efeito de personificação."
+      "Que figura aparece em Uns riem, outros choram?",
+      "Antítese."
     ],
     [
       "Que figura aparece em Ele partiu desta para melhor, como atenuação da morte?",
