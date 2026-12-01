@@ -324,42 +324,6 @@ CARDS = {
       "Não; é preciso testar a restauração."
     ]
   ],
-  "IaaS, PaaS, SaaS e responsabilidade compartilhada": [
-    [
-      "Qual modelo entrega máquinas virtuais e infraestrutura?",
-      "IaaS."
-    ],
-    [
-      "Qual modelo entrega plataforma para implantação de aplicações?",
-      "PaaS."
-    ],
-    [
-      "Qual modelo entrega aplicação pronta para uso?",
-      "SaaS."
-    ],
-    [
-      "A nuvem elimina a responsabilidade do cliente pela segurança?",
-      "Não; as responsabilidades variam conforme o serviço."
-    ]
-  ],
-  "Dockerfile, imagem, contêiner e volumes": [
-    [
-      "O que é um Dockerfile?",
-      "Receita de instruções para construir uma imagem."
-    ],
-    [
-      "Qual diferença entre imagem e contêiner?",
-      "Imagem é modelo; contêiner é uma instância criada a partir dela."
-    ],
-    [
-      "Para que serve um volume Docker?",
-      "Persistir dados além do ciclo de vida do contêiner."
-    ],
-    [
-      "Contêiner normalmente usa o kernel de quem?",
-      "Do host que o executa."
-    ]
-  ],
   "Modelo entidade-relacionamento e cardinalidade": [
     [
       "O que é uma chave candidata?",
@@ -486,24 +450,6 @@ CARDS = {
       "Inversão de dependência (DIP)."
     ]
   ],
-  "Pilhas, filas e deques": [
-    [
-      "Qual ordem de remoção caracteriza uma pilha?",
-      "LIFO: último a entrar, primeiro a sair."
-    ],
-    [
-      "Qual ordem caracteriza uma fila convencional?",
-      "FIFO: primeiro a entrar, primeiro a sair."
-    ],
-    [
-      "Qual estrutura permite inserção e remoção nas duas extremidades?",
-      "Deque."
-    ],
-    [
-      "Qual estrutura é adequada para implementar desfazer?",
-      "Pilha."
-    ]
-  ],
   "COBIT 2019: EDM, APO, BAI, DSS e MEA": [
     [
       "Qual domínio COBIT 2019 corresponde à governança?",
@@ -628,6 +574,60 @@ CARDS = {
     [
       "Qual fórmula dá o termo geral de uma PG?",
       "aₙ = a₁ · qⁿ⁻¹."
+    ]
+  ],
+  "Hipervisor, vCPU, memória e migração P2V": [
+    [
+      "O que um hipervisor fornece?",
+      "Recursos virtuais e isolamento para sistemas convidados."
+    ],
+    [
+      "Uma vCPU equivale necessariamente a um núcleo físico exclusivo?",
+      "Não; é uma unidade lógica de execução agendada."
+    ],
+    [
+      "O que significa migração P2V?",
+      "Conversão de um sistema físico para uma máquina virtual."
+    ],
+    [
+      "Snapshot de VM substitui backup isolado?",
+      "Não; são mecanismos diferentes."
+    ]
+  ],
+  "Birigui: economia regional e trabalho": [
+    [
+      "Como se calcula o PIB per capita municipal?",
+      "PIB do município dividido pela população."
+    ],
+    [
+      "PIB per capita é salário médio dos moradores?",
+      "Não; é uma razão entre produção econômica e população."
+    ],
+    [
+      "Quais setores econômicos devem ser comparados em uma análise municipal?",
+      "Indústria, comércio, serviços, agropecuária e administração pública."
+    ],
+    [
+      "Produção municipal equivale necessariamente à renda de seus moradores?",
+      "Não; há fluxos de trabalho, renda e transferências entre municípios."
+    ]
+  ],
+  "Política: organização federativa brasileira": [
+    [
+      "Quais são os entes da Federação brasileira?",
+      "União, estados, Distrito Federal e municípios."
+    ],
+    [
+      "Municípios brasileiros são soberanos?",
+      "Não; têm autonomia nos limites constitucionais."
+    ],
+    [
+      "Qual órgão exerce a função legislativa municipal?",
+      "Câmara Municipal, composta por vereadores."
+    ],
+    [
+      "Qual órgão representa o Executivo municipal?",
+      "Prefeitura, chefiada pelo prefeito."
     ]
   ]
 }
