@@ -779,6 +779,60 @@ def test_birigui_simulado_exige_matricula_correta():
     assert r.status_code == 400
     enroll(ALUNO)
 
+
+def test_birigui_casos_ineditos_questoes_comentadas_por_alternativa():
+    from conteudo.birigui_access_casos_seed import KEY, build_pack, seed_cases_once
+    from db import tx, loads
+    pack = build_pack()
+    questions = [q for subj in pack["subjects"] for topic in subj["topics"]
+                 for q in topic["questions"]]
+    assert len(questions) == 20
+    assert len({q["statement"] for q in questions}) == 20
+    assert all(len(q["options"]) == 4 and len(q["rationales"]) == 4 for q in questions)
+    assert all("NÃO oficial" in q["source"] for q in questions)
+    assert seed_cases_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM schema_migrations WHERE version=?", (KEY,), 0) == 1
+        case_rows = db.q(
+            "SELECT options, rationales, explanation, banca, source FROM questions "
+            "WHERE source LIKE ?",
+            ("%Treino original de casos%",),
+        )
+        assert len(case_rows) == 20
+        for q in case_rows:
+            assert len(loads(q["options"], [])) == 4
+            assert len(loads(q["rationales"], [])) == 4
+            assert len(q["explanation"]) >= 70
+            assert not q["banca"]
+
+
+def test_birigui_resultado_simulado_mostra_quatro_blocos_e_meta_36():
+    enroll(ALUNO)
+    r = c.post("/api/simulados/start", json={"official_format": True}, headers=ALUNO)
+    assert r.status_code == 200
+    aid = r.get_json()["id"]
+    r = c.get(f"/api/attempts/{aid}", headers=ALUNO)
+    assert r.status_code == 200
+    qs = r.get_json()["questions"]
+    assert len(qs) == 40
+    response = {str(q["id"]): "A" for q in qs[:17]}
+    finished = c.post(f"/api/attempts/{aid}/finish",
+                      headers=ALUNO, json={"responses": response})
+    assert finished.status_code == 200, finished.get_json()
+    result = finished.get_json()["result"]
+    assert result["total"] == 40
+    assert len(result["blocks"]) == 4
+    assert all(group["total"] == 10 for group in result["blocks"])
+    assert result["blocks"][0]["name"] == "Língua Portuguesa"
+    assert result["blocks"][1]["name"] == "Raciocínio Lógico e Matemático"
+    assert result["blocks"][2]["name"] == "Conhecimentos Gerais"
+    assert result["blocks"][3]["name"] == "Conhecimentos Específicos - TI"
+    assert sum(group["correct"] for group in result["blocks"]) == result["correct"]
+    assert sum(group["blank"] for group in result["blocks"]) == result["blank"]
+    assert result["goal_36"] is False
+    assert result["official_approval_minimum"] is False
+
+
 if __name__ == "__main__":
     import inspect
 
