@@ -704,6 +704,81 @@ def test_estuda_edital_sem_ia_retorna_previa_sem_inventar_banca(monkeypatch):
         assert db.val("SELECT COUNT(*) FROM exams", (), 0) == before
 
 
+
+def test_birigui_access_edital_quarenta_questoes_quatro_blocos():
+    from conteudo.birigui_access_seed import build_pack, seed_birigui_access_once
+    from conteudo.birigui_access_spec import (
+        OFFICIAL_SECTIONS, TI_SUBJECTS, KEY, EDITAL_URL,
+    )
+    from db import tx, loads
+    assert len(OFFICIAL_SECTIONS["Raciocínio Lógico e Matemático"]) == 18
+    assert len(OFFICIAL_SECTIONS["Conhecimentos Específicos - TI"]) == 30
+    assert sum(n for _, n in TI_SUBJECTS) == 10
+    pack = build_pack()
+    assert sum(len(x["topics"]) for x in pack["subjects"]) >= 50
+    for subj in pack["subjects"]:
+        for topic in subj["topics"]:
+            assert len(topic["flashcards"]) == 4
+            assert len(topic["questions"]) == 1
+            q = topic["questions"][0]
+            assert len(q["options"]) == 4
+            assert q["answer"] in "ABCD"
+            assert q["explanation"] and len(topic["lesson"]["body"]) > 600
+
+    enroll(ALUNO)
+    assert seed_birigui_access_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM schema_migrations WHERE version=?", (KEY,), 0) == 1
+        row = db.one("""
+            SELECT r.id, e.edital_url FROM roles r JOIN exams e ON e.id=r.exam_id
+            WHERE r.name='Analista de Tecnologia da Informação'
+                  AND e.org='Prefeitura de Birigui/SP'
+        """)
+        assert row["edital_url"] == EDITAL_URL
+        total = db.val("SELECT SUM(questions) FROM role_subjects WHERE role_id=?",
+                       (row["id"],), 0)
+        assert total == 40
+        assert db.val(
+            "SELECT COUNT(*) FROM topics WHERE subject_id="
+            "(SELECT id FROM subjects WHERE name='Conhecimentos Gerais')",
+            (), 0) >= 19
+
+    r = c.post("/api/simulados/start", json={"official_format": True}, headers=ALUNO)
+    assert r.status_code == 200, r.get_json()
+    aid = r.get_json()["id"]
+    with tx() as db:
+        raw = db.one("SELECT question_ids,duration_min,title FROM attempts WHERE id=?", (aid,))
+        ids = loads(raw["question_ids"], [])
+        assert len(ids) == len(set(ids)) == 40
+        assert raw["duration_min"] == 240
+        assert "ACCESS" in raw["title"]
+        buckets = []
+        for qid in ids:
+            row = db.one("SELECT s.name, q.options FROM questions q "
+                         "JOIN subjects s ON s.id=q.subject_id WHERE q.id=?", (qid,))
+            assert len(loads(row["options"], [])) == 4
+            buckets.append(row["name"])
+        assert buckets[:10] == ["Língua Portuguesa"] * 10
+        assert buckets[10:20] == ["Raciocínio Lógico"] * 10
+        assert buckets[20:30] == ["Conhecimentos Gerais"] * 10
+        assert set(buckets[30:]) <= {name for name, _ in TI_SUBJECTS}
+
+    ov = c.get("/api/birigui/overview", headers=ALUNO)
+    assert ov.status_code == 200, ov.get_json()
+    result = ov.get_json()
+    assert result["active"] is True
+    assert result["valid_blueprint"] is True
+    assert result["format"]["total"] == 40
+    assert len(result["groups"]) == 4
+    assert all(g["questions_target"] == 10 for g in result["groups"])
+
+
+def test_birigui_simulado_exige_matricula_correta():
+    enroll(ALUNO, "Escrivão")
+    r = c.post("/api/simulados/start", json={"official_format": True}, headers=ALUNO)
+    assert r.status_code == 400
+    enroll(ALUNO)
+
 if __name__ == "__main__":
     import inspect
 
