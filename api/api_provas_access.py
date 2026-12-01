@@ -11,6 +11,7 @@ from flask import Blueprint, g, request
 from auth import ApiError, login_required
 from db import dumps, loads, now, tx
 from conteudo.provas_access_oficiais import PAPERS
+from conteudo.comentarios_access import coverage, get_explanation
 
 bp = Blueprint("provas_access", __name__, url_prefix="/api")
 CATALOG = {p["slug"]: p for p in PAPERS}
@@ -42,6 +43,7 @@ def _metadata(p: dict) -> dict:
     r = {key: p[key] for key in keys if key in p}
     r["total"] = len(p["answer_key"])
     r["annulled_count"] = p["answer_key"].count("X")
+    r["explanations"] = coverage(p["slug"])
     r["note"] = ("Caderno original publicado pelo Instituto ACCESS. "
                  "O aluno marca alternativas aqui, mas lê o enunciado no PDF. "
                  "A banca é diferente do concurso de Birigui.")
@@ -187,6 +189,29 @@ def _grade(p: dict, choices: dict[str, str]) -> dict:
         "method": "treino: anuladas contam ponto independentemente da marcação",
     }
 
+
+
+
+@bp.get("/provas-access/attempts/<int:aid>/explanations/<int:number>")
+@login_required
+def question_explanation(aid: int, number: int):
+    """Somente após finalização; sem gabarito ou texto inventados."""
+    with tx() as db:
+        row = _get_attempt(db, aid)
+    if not row["finished_at"]:
+        raise ApiError(403, "Entregue a prova antes de consultar os comentários e o gabarito.")
+    paper = _get_paper(row["paper_slug"])
+    if number < 1 or number > len(paper["answer_key"]):
+        raise ApiError(404, "Número de questão fora do caderno.")
+    item = get_explanation(paper["slug"], number, paper["answer_key"][number-1])
+    if item is None:
+        return {
+            "available": False, "question": number,
+            "message": "A correção por alternativa desta questão ainda não foi revisada. "
+                       "O gabarito oficial pode ser conferido na tela de resultados.",
+            "source": paper["exam"],
+        }
+    return {"available": True, **item}
 
 @bp.post("/provas-access/attempts/<int:aid>/finish")
 @login_required
