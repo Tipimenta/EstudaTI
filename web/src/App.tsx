@@ -8,6 +8,7 @@ import { AdminEdital, AdminHome, AdminProva, AdminQuestions, AdminRole, AdminTop
 import { ContentQualityPage } from './pages/Quality'
 import { DiscoveryPage } from './pages/Discovery'
 import { BiriguiAccessPage } from './pages/Birigui'
+import { AssociacoesPage } from './pages/Associacoes'
 
 export type Enrollment = { id: number; role_id: number; exam_date: string | null; minutes_per_day: number; active: number; role: string; question_style: string; org: string; exam: string; banca: string }
 export type Me = { user: { id: number; name: string; email: string; is_admin: boolean }; enrollments: Enrollment[]; active: Enrollment | null; ai: { enabled: boolean } }
@@ -52,6 +53,7 @@ function Root() {
   if (needsExam || path === '/concurso') page = <ChooseExam me={me} onDone={loadMe} />
   else if (path === '/descobrir') page = <DiscoveryPage me={me} />
   else if (path === '/birigui') page = <BiriguiAccessPage isAdmin={me.user.is_admin} />
+  else if (path === '/associacoes') page = <AssociacoesPage />
   else if (path === '/' || path === '/hoje') page = <Today me={me} />
   else if (path === '/trilha') page = <Trail />
   else if ((m = match('/topico/:id', path))) page = <TopicPage key={m.id} id={Number(m.id)} />
@@ -82,6 +84,7 @@ function Root() {
           {NAV.map(([h, l, i]) => <a key={h} className="nav-link" href={`#${h}`} aria-current={current(h)}><Icon name={i} />{l}</a>)}
           <a className="nav-link" href="#/descobrir" aria-current={current('/descobrir')}><Icon name="questoes" />Buscar concursos</a>
           <a className="nav-link" href="#/revisao" aria-current={current('/revisao')}><Icon name="revisao" />Revisão{reviews > 0 && <span className="count">{reviews}</span>}</a>
+          <a className="nav-link" href="#/associacoes" aria-current={current('/associacoes')}><Icon name="trilha" />Aprender associando</a>
           <a className="nav-link" href="#/discursivas" aria-current={current('/discursivas')}><Icon name="discursivas" />Discursivas</a>
           {me.user.is_admin && <><div className="rail-sep" /><a className="nav-link" href="#/admin" aria-current={path.startsWith('/admin') ? 'page' : undefined}><Icon name="admin" />Administração</a></>}
           <div className="rail-foot">
@@ -98,6 +101,7 @@ function Root() {
             <div className="row" style={{ gap: 4 }}>
               <a className="btn btn-ghost btn-sm" href="#/descobrir" aria-label="Buscar concursos"><Icon name="questoes" /></a>
               <a className="btn btn-ghost btn-sm" href="#/revisao" aria-label="Revisão"><Icon name="revisao" />{reviews > 0 && reviews}</a>
+              <a className="btn btn-ghost btn-sm" href="#/associacoes" aria-label="Aprender por associação"><Icon name="trilha" /></a>
               {me.user.is_admin && <a className="btn btn-ghost btn-sm" href="#/admin" aria-label="Administração"><Icon name="admin" /></a>}
               <a className="btn btn-ghost btn-sm" href="#/conta" aria-label="Conta"><Icon name="user" /></a>
             </div>
