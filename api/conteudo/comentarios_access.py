@@ -12,19 +12,20 @@ from .comentarios_ufac_ti_a import EXPLANATIONS as A
 from .comentarios_ufac_ti_b import EXPLANATIONS as B
 from .comentarios_ufac_ti_c import EXPLANATIONS as C
 from .comentarios_ufac_gerais_a import EXPLANATIONS as D
+from .comentarios_ufac_gerais_b import EXPLANATIONS as E
 from .provas_access_oficiais import PAPERS
 
 OFFICIAL_SLUG = "ufac-2025-analista-ti-tipo1"
 UFAC = next(p for p in PAPERS if p["slug"] == OFFICIAL_SLUG)
 EXPLANATIONS = {}
-for part in (A, B, C, D):
+for part in (A, B, C, D, E):
     for number, item in part.items():
         n = int(number)
         if n in EXPLANATIONS:
             raise ValueError(f"Comentário duplicado: {n}")
         EXPLANATIONS[n] = item
 
-assert set(EXPLANATIONS) == set(range(1, 16)) | set(range(31, 61))
+assert set(EXPLANATIONS) == set(range(1, 61))
 for number, item in EXPLANATIONS.items():
     assert len(item["options"]) == UFAC["options"] == 5
     assert len(item["lesson"]) >= 120
