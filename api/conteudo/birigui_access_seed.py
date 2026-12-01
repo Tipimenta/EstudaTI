@@ -17,13 +17,28 @@ from .birigui_portugues import LESSONS as PORTUGUESE
 def _build_subject(name: str, module: str, rows: list[list]) -> dict:
     topics = []
     for entry in rows:
-        title, concept, example, pitfall, prompt, options, answer, explanation = entry[:8]
-        method = example
+        title, concept = entry[:2]
+        choices_pos = next(
+            (i for i, item in enumerate(entry) if isinstance(item, list) and len(item) == 4),
+            -1,
+        )
+        if choices_pos < 5:
+            raise ValueError(f"Questão sem quatro alternativas: {title}")
+        sections = entry[2:choices_pos - 1]
+        if len(sections) == 2:
+            method, pitfall = sections
+            example = ""
+        elif len(sections) == 3:
+            method, example, pitfall = sections
+        else:
+            raise ValueError(f"Formato de aula desconhecido: {title}")
+        prompt = entry[choices_pos - 1]
+        options, answer, explanation = entry[choices_pos:choices_pos + 3]
         if len(options) != 4 or answer not in "ABCD":
             raise ValueError(f"Questão inválida (ACCESS exige quatro alternativas): {title}")
         if len(set(options)) != 4 or len(concept) < 95 or len(method) < 75:
             raise ValueError(f"Questão/teoria insuficiente: {title}")
-        source = entry[8] if len(entry) > 8 else ""
+        source = entry[choices_pos + 3] if len(entry) > choices_pos + 3 else ""
         body = f"""# {title}
 
 **Foco de prova:** Birigui/SP · Instituto ACCESS · Edital 220/2026
@@ -32,9 +47,11 @@ def _build_subject(name: str, module: str, rows: list[list]) -> dict:
 
 {concept}
 
-## Como funciona — exemplo resolvido
+## Como resolver — mecanismo e etapas
 
-{example}
+{method}
+
+{f"## Exemplo desenvolvido" + chr(10) + chr(10) + example if example else ""}
 
 ## Armadilhas e comparações
 
@@ -67,8 +84,8 @@ ao enunciado. Utilize os quatro flashcards para repetição espaçada.
         card_details = [
             (f"O que é {title}?", concept),
             (f"Que procedimento aplicar em {title}?", method),
-            (f"Reproduza o exemplo de {title}", example),
-            (f"Que erro de prova evitar em {title}?", pitfall),
+            (f"Explique a armadilha de {title}", pitfall),
+            (f"Resolva o exercício de {title}", prompt + "\\nGabarito: " + answer + ". " + explanation),
         ]
         topics.append({
             "name": f"{module} · {title}", "general": True,
