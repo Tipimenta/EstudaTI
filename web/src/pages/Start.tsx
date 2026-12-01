@@ -207,7 +207,7 @@ export function Today({ me }: { me: Me }) {
               <a className="btn btn-primary btn-lg" style={{ marginTop: 20 }} href={`#${TASK[next.type]?.href(next)}`}>{TASK[next.type]?.cta}</a>
             </section>
           ) : (
-            <section className="next-task"><h2>Tudo em dia.</h2><p className="muted">Você cumpriu o plano. Que tal um simulado ou questões extras?</p>
+            <section className="next-task"><h2>{goal >= 1 ? "Meta de hoje atingida." : "Sem tarefas no plano."}</h2><p className="muted">{goal >= 1 ? "Seu tempo planejado foi cumprido. Se quiser, continue com uma revisão ou pratique um pouco mais." : "Escolha uma matéria ou faça uma atividade extra no seu ritmo."}</p>
               <div className="row wrap" style={{ marginTop: 16 }}><a className="btn btn-primary" href="#/questoes">Resolver questões</a><a className="btn" href="#/simulados">Fazer simulado</a></div></section>
           )}
           {rest.length > 0 && (

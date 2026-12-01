@@ -1381,7 +1381,10 @@ def test_conexoes_didaticas_e_meta_restante():
     from db import tx, today
     from conteudo.conexoes_estudo import GROUPS, connections_for
     from conteudo.associacoes_access import ACTIVITIES
-    h = auth("conexoes@teste.com", "Conexões")
+    # IP isolado para este cadastro de teste: mantém o limite de produção intacto.
+    result = c.post("/api/auth/register", json={"name": "Conexões", "email": "conexoes@teste.com", "password": "senha-forte-1"}, environ_overrides={"REMOTE_ADDR": "127.0.0.29"})
+    assert result.status_code == 200, result.get_json()
+    h = {"Authorization": "Bearer " + result.get_json()["token"]}
     uid = c.get("/api/me", headers=h).get_json()["user"]["id"]
     with tx() as db:
         role = db.one("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE e.org=? AND r.name=?", ("Prefeitura de Birigui/SP", "Analista de Tecnologia da Informação"))

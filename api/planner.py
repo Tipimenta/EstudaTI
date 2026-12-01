@@ -198,6 +198,13 @@ def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
                       "accuracy": t.get("accuracy")})
         budget -= mins
 
+    last_sim = db.one("SELECT started_at FROM attempts WHERE user_id=? AND finished_at IS NOT NULL ORDER BY id DESC LIMIT 1", (user_id,))
+    answered = db.val("SELECT COUNT(DISTINCT question_id) FROM answers WHERE user_id=?", (user_id,), 0)
+    if budget >= 60 and answered >= 40 and (not last_sim or last_sim["started_at"][:10] <= (date.today() - timedelta(days=7)).isoformat()):
+        tasks.append({"type": "simulado", "title": "Fazer um simulado da semana",
+                      "detail": "Mede seu nível com o peso real de cada matéria", "minutes": 60})
+        budget -= 60
+
     # Escolhe a próxima matéria pelo menor progresso relativo ao peso, para avançar em todas ao mesmo tempo.
     picked: set[int] = {t["id"] for _, t in weak[:1]}
     guard = 0
@@ -233,12 +240,6 @@ def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
                           "topic_id": t["id"], "subject": s["name"], "minutes": mins,
                           "count": min(10, t["n_questions"])})
             budget -= mins
-
-    last_sim = db.one("SELECT started_at FROM attempts WHERE user_id=? AND finished_at IS NOT NULL ORDER BY id DESC LIMIT 1", (user_id,))
-    answered = db.val("SELECT COUNT(DISTINCT question_id) FROM answers WHERE user_id=?", (user_id,), 0)
-    if budget >= 60 and answered >= 40 and (not last_sim or last_sim["started_at"][:10] <= (date.today() - timedelta(days=7)).isoformat()):
-        tasks.append({"type": "simulado", "title": "Fazer um simulado da semana",
-                      "detail": "Mede seu nível com o peso real de cada matéria", "minutes": 60})
 
     days_left = None
     if enrollment.get("exam_date"):
