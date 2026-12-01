@@ -19,6 +19,8 @@ def seed_flashcards_extra_once():
         rows = []
         for title, cards in CARDS.items():
             matches = [t for t in topics if t["name"].partition(" · ")[2] == title]
+            if len(matches) > 1:
+                matches = sorted(matches, key=lambda t: (not t["name"].startswith("ACCESS 2027:"), t["id"]))[:1]
             if len(matches) != 1:
                 raise ValueError(f"Vínculo de flashcard ambíguo ou ausente: {title}")
             tid = matches[0]["id"]
