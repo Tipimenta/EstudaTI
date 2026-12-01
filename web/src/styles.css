@@ -392,3 +392,36 @@ button.list-row { width: 100%; background: none; border-left: 0; border-right: 0
   .assoc-page .assoc-option { min-height: 50px; }
   .assoc-page .assoc-prompt { font-size: 1rem; }
 }
+
+/* ---------- Cartão-resposta das provas oficiais ACCESS ---------- */
+.access-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(310px, 0.85fr);
+  gap: 16px; align-items: start; }
+.access-pdf { width: 100%; height: min(75vh, 1000px); border: 1px solid var(--line);
+  border-radius: var(--r); background: var(--surface); }
+.access-card { position: sticky; top: 14px; }
+.access-numbers { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+.access-num { border: 1px solid var(--line-strong); background: var(--surface); color: var(--text);
+  min-height: 36px; min-width: 0; border-radius: var(--r-sm); cursor: pointer; font-weight: 650; font: inherit; }
+.access-num:hover { border-color: var(--ink); }
+.access-num.answered { background: var(--ink-soft); border-color: var(--ink); }
+.access-num.selected { outline: 2px solid var(--ink); outline-offset: 1px; }
+.access-num.flagged { box-shadow: inset 0 -4px 0 var(--warn); }
+.access-num.correct { background: var(--ok-soft); border-color: var(--ok); }
+.access-num.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.access-num.annulled { background: var(--mark-soft); border-color: var(--warn); }
+.access-letters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.access-letter { min-height: 56px; border-radius: var(--r); background: var(--surface);
+  border: 1px solid var(--line-strong); color: var(--text); font-size: 1.25rem; font-weight: 800; cursor: pointer; }
+.access-letter:not(:disabled):hover { background: var(--ink-soft); }
+.access-letter.selected { background: var(--ink-soft); border: 2px solid var(--ink); }
+.access-letter:disabled { cursor: default; opacity: 1; }
+.access-num:focus-visible, .access-letter:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 1100px) {
+  .access-layout { grid-template-columns: 1fr; }
+  .access-card { position: static; }
+  .access-pdf { height: min(60vh, 730px); }
+}
+@media (max-width: 600px) {
+  .access-numbers { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .access-pdf { height: 54vh; }
+}
