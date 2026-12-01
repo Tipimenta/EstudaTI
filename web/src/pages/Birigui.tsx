@@ -21,7 +21,7 @@ type Overview = {
   recommendation: string; caveat: string
 }
 
-export function BiriguiAccessPage() {
+export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
   const { data, error, loading, reload } = useApi<Overview>('/birigui/overview')
   const [busy, setBusy] = useState(false)
   const toast = useToast()
@@ -206,6 +206,11 @@ export function BiriguiAccessPage() {
           Consulte os respectivos gabaritos e retificações nas páginas oficiais dos
           concursos de origem antes de corrigir essas provas.
         </p>
+        {isAdmin && <div className="row wrap">
+          <a className="btn btn-primary" href="#/admin/prova">Transformar caderno + gabarito em simulado clicável</a>
+          <span className="small muted">O importador aceita links HTTPS públicos ou arquivos enviados;
+            você revisa alternativas e gabarito antes de publicar.</span>
+        </div>}
       </div>
 
       <div className="panel pad-lg stack">
