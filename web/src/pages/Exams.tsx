@@ -5,7 +5,7 @@ import { Options, QuestionMeta, type Question } from '../components/Practice'
 import type { Me } from '../App'
 
 type PriorExam = { id: number; title: string; banca: string; year: number | null; duration_min: number; n_questions: number; role: string | null; org: string | null; mine?: boolean; overlap?: number; style: string }
-type Result = { total: number; correct: number; wrong: number; blank: number; net: number; percent: number; minutes: number; subjects: { name: string; total: number; correct: number; wrong: number; blank: number; percent: number }[] }
+type Result = { total: number; correct: number; wrong: number; blank: number; net: number; percent: number; minutes: number; goal_36?: boolean; official_approval_minimum?: boolean; notice?: string; blocks?: { name: string; total: number; correct: number; wrong: number; blank: number; percent: number }[]; subjects: { name: string; total: number; correct: number; wrong: number; blank: number; percent: number }[] }
 type AttemptRow = { id: number; title: string; started_at: string; finished_at: string | null; duration_min: number; result: Result | null }
 
 // ---------------------------------------------------------------------------
@@ -222,8 +222,13 @@ function ExamResult({ at }: { at: Attempt }) {
           </section>
         </div>
         <aside className="panel pad stack">
-          <h3>Por matéria</h3>
-          {r.subjects.map(s => (
+          <h3>{r.blocks ? 'Resultado nos 4 blocos do edital' : 'Por matéria'}</h3>
+          {r.blocks && <div className="notice small">
+            {r.goal_36 ? 'Meta de treino 36/40 atingida.' : 'Meta de treino: 36/40 ou mais.'}
+            {' '}Mínimo eliminatório simulado: {r.official_approval_minimum ? 'atingido' : 'não atingido'}.
+            A classificação real depende da concorrência.
+          </div>}
+          {(r.blocks || r.subjects).map(s => (
             <div key={s.name} className="stack" style={{ gap: 4 }}>
               <div className="row spread small"><span>{s.name}</span><strong>{s.correct}/{s.total}</strong></div>
               <Meter value={s.percent} tone={s.percent >= .7 ? 'ok' : s.percent < .5 ? 'bad' : undefined} />
