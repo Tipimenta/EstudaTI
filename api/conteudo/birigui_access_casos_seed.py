@@ -11,7 +11,7 @@ from .birigui_access_casos import QUESTIONS
 KEY = "content_birigui_access_casos_v1"
 
 
-def build_pack(rows=QUESTIONS) -> dict:
+def build_pack(rows=QUESTIONS, source_tag='Treino original de casos') -> dict:
     grouped: dict[str, list[dict]] = {}
     seen = set()
     for subject, topic, prompt, options, answer, explanation, rationales in rows:
@@ -37,7 +37,7 @@ def build_pack(rows=QUESTIONS) -> dict:
             "explanation": explanation,
             "rationales": rationales,
             "origin": "autoral",
-            "source": "Treino original de casos — Birigui/ACCESS 2027 (NÃO oficial)",
+            "source": f"{source_tag} — Birigui/ACCESS 2027 (NÃO oficial)",
         })
     return {
         "subjects": [{"name": name, "topics": rows}
