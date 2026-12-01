@@ -194,7 +194,7 @@ export function Today({ me }: { me: Me }) {
         <div>
           <div className="eyebrow">{me.active?.org || "Seu plano de estudos"}</div>
           <h1>Bom estudo, {first}.</h1>
-          <p>{data.days_left !== null && data.days_left >= 0 ? `Faltam ${plural(data.days_left, 'dia', 'dias')} para a prova. ` : ''}Seu plano de hoje cabe em {fmtMinutes(data.minutes_per_day)}.</p>
+          <p>{data.days_left !== null && data.days_left >= 0 ? `Faltam ${plural(data.days_left, 'dia', 'dias')} para a prova. ` : ''}Sua meta é {fmtMinutes(data.minutes_per_day)} por dia. Restam {fmtMinutes(Math.max(0, data.minutes_per_day - data.today.minutes))} de estudo planejado.</p>
         </div>
       </div>
       <div className="grid-2">

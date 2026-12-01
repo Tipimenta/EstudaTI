@@ -1377,6 +1377,37 @@ def test_review_count_leve_e_isolada():
     assert c.get("/api/review/count", headers=other).get_json()["total"] == 0
 
 
+def test_conexoes_didaticas_e_meta_restante():
+    from db import tx, today
+    from conteudo.conexoes_estudo import GROUPS, connections_for
+    from conteudo.associacoes_access import ACTIVITIES
+    h = auth("conexoes@teste.com", "Conexões")
+    uid = c.get("/api/me", headers=h).get_json()["user"]["id"]
+    with tx() as db:
+        role = db.one("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE e.org=? AND r.name=?", ("Prefeitura de Birigui/SP", "Analista de Tecnologia da Informação"))
+        topics = db.q("SELECT t.id,t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id WHERE rt.role_id=?", (role["id"],))
+    assert c.post("/api/enrollments", json={"role_id": role["id"], "minutes_per_day": 60}, headers=h).status_code == 200
+    reg = next(t for t in topics if t["name"] == "ACCESS 2027: Português · Regência verbal e nominal")
+    payload = c.get(f"/api/topics/{reg['id']}", headers=h).get_json()
+    assert any("Crase:" in t["name"] for t in payload["related"])
+    assert any(a["id"] == "p-crase" for a in payload["associations"])
+    ids = {t["id"] for t in topics}
+    activity_ids = {a["id"] for a in ACTIVITIES}
+    for t in topics:
+        links = connections_for(t, topics)
+        assert all(x["id"] in ids and x["id"] != t["id"] for x in links["related"])
+        assert all(x["id"] in activity_ids for x in links["associations"])
+    with tx() as db:
+        db.x("INSERT INTO study_log(user_id,day,minutes,items) VALUES (?,?,?,?)", (uid,today(),53,1))
+    p = c.get("/api/today",headers=h).get_json()
+    assert p["remaining_minutes"] == 7
+    assert sum(t["minutes"] for t in p["tasks"]) <= 7
+    with tx() as db:
+        db.x("UPDATE study_log SET minutes=60 WHERE user_id=? AND day=?", (uid,today()))
+    p = c.get("/api/today",headers=h).get_json()
+    assert p["remaining_minutes"] == 0 and p["tasks"] == []
+
+
 if __name__ == "__main__":
     import inspect
 

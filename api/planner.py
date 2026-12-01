@@ -175,11 +175,14 @@ def log_activity(db: DB, user_id: int, items: int = 1, minutes: int = 1):
 def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
     role_id = enrollment["role_id"]
     tr = trail(db, user_id, role_id)
-    budget = int(enrollment.get("minutes_per_day") or 90)
+    done_today = db.one("SELECT minutes, items FROM study_log WHERE user_id=? AND day=?", (user_id, today())) or {"minutes": 0, "items": 0}
+    target = int(enrollment.get("minutes_per_day") or 90)
+    remaining = max(0, target - int(done_today["minutes"] or 0))
+    budget = remaining
     tasks: list[dict] = []
     reviews = due_reviews(db, user_id)
-    if reviews["total"]:
-        mins = max(5, round(reviews["total"] * 0.6))
+    if reviews["total"] and budget > 0:
+        mins = min(budget, max(5, round(reviews["total"] * 0.6)))
         tasks.append({"type": "revisao", "title": "Revisar o que está vencendo",
                       "detail": _plural(reviews["questions"], "questão", "questões") + " e " +
                                 _plural(reviews["cards"], "flashcard", "flashcards"),
@@ -189,15 +192,16 @@ def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
     weak = [(s, t) for s in tr["subjects"] for t in s["topics"] if t["status"] == "reforco"]
     if weak and budget > 0:
         s, t = weak[0]
+        mins = min(15, budget)
         tasks.append({"type": "reforco", "title": f"Reforçar {t['name']}", "detail": s["name"],
-                      "topic_id": t["id"], "subject": s["name"], "minutes": 15,
+                      "topic_id": t["id"], "subject": s["name"], "minutes": mins,
                       "accuracy": t.get("accuracy")})
-        budget -= 15
+        budget -= mins
 
     # Escolhe a próxima matéria pelo menor progresso relativo ao peso, para avançar em todas ao mesmo tempo.
     picked: set[int] = {t["id"] for _, t in weak[:1]}
     guard = 0
-    while budget > 5 and guard < 6:
+    while budget > 0 and guard < 6:
         guard += 1
         candidates = []
         for s in tr["subjects"]:
@@ -214,24 +218,25 @@ def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
         # para não repetir a mesma matéria em sequência, reduz a prioridade dela neste plano
         s["progress"] += 0.15
         if not t["read"] and t["has_lesson"]:
-            mins = int(t.get("minutes") or 20)
+            mins = min(budget, int(t.get("minutes") or 20))
             tasks.append({"type": "aula", "title": t["name"], "detail": s["name"], "topic_id": t["id"],
                           "subject": s["name"], "minutes": mins})
             budget -= mins
         elif not t["has_lesson"] and not t["n_questions"]:
             tasks.append({"type": "gerar", "title": t["name"], "detail": s["name"], "topic_id": t["id"],
-                          "subject": s["name"], "minutes": 20})
-            budget -= 20
+                          "subject": s["name"], "minutes": min(20, budget)})
+            budget -= min(20, budget)
             continue
-        if budget > 5 and t["n_questions"]:
+        if budget > 0 and t["n_questions"]:
+            mins = min(15, budget)
             tasks.append({"type": "questoes", "title": f"Questões de {t['name']}", "detail": s["name"],
-                          "topic_id": t["id"], "subject": s["name"], "minutes": 15,
+                          "topic_id": t["id"], "subject": s["name"], "minutes": mins,
                           "count": min(10, t["n_questions"])})
-            budget -= 15
+            budget -= mins
 
     last_sim = db.one("SELECT started_at FROM attempts WHERE user_id=? AND finished_at IS NOT NULL ORDER BY id DESC LIMIT 1", (user_id,))
     answered = db.val("SELECT COUNT(DISTINCT question_id) FROM answers WHERE user_id=?", (user_id,), 0)
-    if answered >= 40 and (not last_sim or last_sim["started_at"][:10] <= (date.today() - timedelta(days=7)).isoformat()):
+    if budget >= 60 and answered >= 40 and (not last_sim or last_sim["started_at"][:10] <= (date.today() - timedelta(days=7)).isoformat()):
         tasks.append({"type": "simulado", "title": "Fazer um simulado da semana",
                       "detail": "Mede seu nível com o peso real de cada matéria", "minutes": 60})
 
@@ -241,10 +246,9 @@ def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
             days_left = (date.fromisoformat(enrollment["exam_date"]) - date.today()).days
         except ValueError:
             days_left = None
-    done_today = db.one("SELECT minutes, items FROM study_log WHERE user_id=? AND day=?", (user_id, today())) or {"minutes": 0, "items": 0}
     return {"tasks": tasks, "reviews": reviews, "progress": tr["progress"], "counts": tr["counts"],
             "total_topics": tr["total_topics"], "streak": streak(db, user_id), "days_left": days_left,
-            "today": done_today, "minutes_per_day": enrollment.get("minutes_per_day") or 90}
+            "today": done_today, "minutes_per_day": target, "remaining_minutes": remaining}
 
 
 def _plural(n: int, one: str, many: str) -> str:

@@ -97,7 +97,7 @@ function Root() {
   else if (path === '/descobrir') page = <DiscoveryPage me={me} />
   else if (path === '/birigui') page = <BiriguiAccessPage isAdmin={me.user.is_admin} />
   else if (path === '/estudar' || path === '/praticar') page = <Hub study={path === '/estudar'} me={me} />
-  else if (path === '/associacoes') page = <AssociacoesPage />
+  else if (path.split('?')[0] === '/associacoes') page = <AssociacoesPage key={path} />
   else if (path === '/provas-access') page = <ProvasAccessPage />
   else if ((m = match('/prova-access/:id', path))) page = <ProvaAccessRun key={m.id} id={Number(m.id)} />
   else if (path === '/' || path === '/hoje') page = <Today me={me} />

@@ -225,6 +225,7 @@ def topic(tid: int):
         n_q = db.val("SELECT COUNT(*) FROM questions WHERE topic_id=? AND status='publicada'", (tid,), 0)
         n_f = db.val("SELECT COUNT(*) FROM flashcards WHERE topic_id=? AND status='publicada'", (tid,), 0)
         nav = {"prev": None, "next": None}
+        connections = {"related": [], "associations": []}
         e = db.one("SELECT role_id FROM enrollments WHERE user_id=? AND active=1", (uid,))
         if e:
             ordered = db.q(
@@ -234,13 +235,20 @@ def topic(tid: int):
             )
             ids = [x["id"] for x in ordered]
             if tid in ids:
+                from conteudo.conexoes_estudo import connections_for
+                # Uma consulta adicional limitada à trilha ativa; sem chamadas de IA.
+                candidates = db.q("""SELECT t.id,t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+                    JOIN lessons l ON l.topic_id=t.id AND l.status='publicado'
+                    WHERE rt.role_id=? ORDER BY t.position,t.id""", (e["role_id"],))
+                connections = connections_for(t, candidates)
+            if tid in ids:
                 i = ids.index(tid)
                 nav["prev"] = ordered[i - 1] if i > 0 else None
                 nav["next"] = ordered[i + 1] if i + 1 < len(ordered) else None
                 nav["index"], nav["total"] = i + 1, len(ordered)
     return {"id": t["id"], "name": t["name"], "subject": t["subject"], "subject_id": t["subject_id"],
             "lesson": lesson, "done": bool(prog and prog["done_at"]), "notes": (prog or {}).get("notes", ""), "stats": stats,
-            "n_questions": n_q, "n_cards": n_f, "nav": nav, "ai": ai.status()["enabled"]}
+            "n_questions": n_q, "n_cards": n_f, "nav": nav, **connections, "ai": ai.status()["enabled"]}
 
 
 @bp.post("/topics/<int:tid>/done")

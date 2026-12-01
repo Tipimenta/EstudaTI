@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { api, useApi } from '../lib'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { api, queryParam, useApi } from '../lib'
 import { ErrorBox, Meter, PageLoading, Spinner, useToast } from '../components/ui'
 
 type Mode = 'ligar' | 'ordem' | 'situacao' | 'analogia'
@@ -41,6 +41,14 @@ export function AssociacoesPage() {
   const [choice, setChoice] = useState<number | null>(null)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [busy, setBusy] = useState(false)
+  const deepLinkHandled = useRef(false)
+  useEffect(() => {
+    if (!data || deepLinkHandled.current) return
+    deepLinkHandled.current = true
+    const requested = queryParam('atividade')
+    const i = data.activities.findIndex(a => a.id === requested)
+    if (i >= 0) setIndex(i)
+  }, [data])
 
   const filtered = useMemo(() => (data?.activities || []).filter(a =>
     (area === AREAS[0] || a.area === area) && (mode === 'todos' || a.mode === mode)

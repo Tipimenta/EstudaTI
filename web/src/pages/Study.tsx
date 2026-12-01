@@ -8,6 +8,8 @@ type TopicData = {
   lesson: { body: string; summary: string; minutes: number; origin: string; editorial_revision?: string } | null
   stats: { status: string; accuracy: number | null; answered: number; attempts: number; study_days: number; stable_cards: number; next_step: string }
   n_questions: number; n_cards: number
+  related?: { id: number; name: string; reason: string }[]
+  associations?: { id: string; title: string }[]
   nav: { prev: { id: number; name: string } | null; next: { id: number; name: string } | null; index?: number; total?: number }
 }
 
@@ -123,8 +125,21 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
           <hr className="divider" />
           <div className="row wrap spread">
             {data.done ? <span className="chip ok"><Icon name="check" size={14} /> Aula concluída</span> : <span className="muted small">Terminou? Marque e vá para a prática.</span>}
-            <DoneButton topic={data} onDone={() => { void reload(); if (nextId) prefetch(`/topics/${nextId}`); setTab('questoes'); window.scrollTo({ top: 0 }) }} />
+            {!data.done && <DoneButton topic={data} onDone={() => { void reload(); if (nextId) prefetch(`/topics/${nextId}`); setTab(data.n_cards ? 'flashcards' : data.n_questions ? 'questoes' : 'aula'); window.scrollTo({ top: 0 }) }} />}
           </div>
+          <section className="panel pad stack" style={{marginTop:20}}>
+            <h3>Fixe o que aprendeu</h3>
+            <div className="row wrap">
+              {data.n_cards > 0 && <button className="btn" onClick={() => {setTab('flashcards'); window.scrollTo({top:0})}}>Flashcards ({data.n_cards})</button>}
+              {data.n_questions > 0 && <button className="btn" onClick={() => {setTab('questoes'); window.scrollTo({top:0})}}>Questões ({data.n_questions})</button>}
+              {(data.associations || []).map(a => <a className="btn" key={a.id} href={`#/associacoes?atividade=${encodeURIComponent(a.id)}`}>Associação: {a.title}</a>)}
+            </div>
+          </section>
+          {!!data.related?.length && <section className="panel pad stack" style={{marginTop:16}}>
+            <h3>Assuntos relacionados</h3>
+            <p className="small muted">Conecte os conceitos antes de avançar.</p>
+            {data.related.map(t => <a key={t.id} className="hub-row" style={{minHeight:54,padding:'10px 0'}} href={`#/topico/${t.id}`} onPointerEnter={()=>prefetch(`/topics/${t.id}`)}><span className="hub-copy"><strong>{t.name.split(' · ').pop()}</strong><span>{t.reason}</span></span><Icon name="chevron" size={18}/></a>)}
+          </section>}
         </>
       ) : <GeneratePanel topic={data} onDone={reload} />)}
 
@@ -133,7 +148,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
           onExit={() => setTab('aula')} />
       ) : <GeneratePanel topic={data} onDone={reload} only="questions" />)}
 
-      {tab === 'flashcards' && (data.n_cards ? <TopicCards id={id} /> : <GeneratePanel topic={data} onDone={reload} only="flashcards" />)}
+      {tab === 'flashcards' && (data.n_cards ? <TopicCards id={id} onDone={() => { void reload(); setTab(data.n_questions ? 'questoes' : 'aula'); window.scrollTo({top:0}) }} /> : <GeneratePanel topic={data} onDone={reload} only="flashcards" />)}
 
       {tab === 'notas' && <Notes topic={data} />}
 
@@ -155,7 +170,7 @@ function DoneButton({ topic, onDone }: { topic: TopicData; onDone: () => void })
     try { await api(`/topics/${topic.id}/done`, { body: {} }); toast('Aula concluída. Hora de praticar.'); onDone() }
     catch (e) { toast((e as Error).message, true) } finally { setBusy(false) }
   }
-  return <button className="btn btn-primary" onClick={go_} disabled={busy}>{topic.n_questions ? 'Concluir e praticar' : 'Concluir aula'}</button>
+  return <button className="btn btn-primary" onClick={go_} disabled={busy}>{topic.n_cards ? 'Concluir e memorizar' : topic.n_questions ? 'Concluir e praticar' : 'Concluir aula'}</button>
 }
 
 function GeneratePanel({ topic, onDone, only }: { topic: TopicData; onDone: () => void; only?: 'questions' | 'flashcards' }) {
@@ -185,11 +200,11 @@ function GeneratePanel({ topic, onDone, only }: { topic: TopicData; onDone: () =
   )
 }
 
-function TopicCards({ id }: { id: number }) {
+function TopicCards({ id, onDone }: { id: number; onDone?: () => void }) {
   const { data, error, reload } = useApi<{ cards: Card[] }>(`/topics/${id}/flashcards`)
   if (error) return <ErrorBox message={error} onRetry={reload} />
   if (!data) return <Spinner />
-  return <FlashcardSession cards={data.cards} />
+  return <FlashcardSession cards={data.cards} onDone={onDone} />
 }
 
 function Notes({ topic }: { topic: TopicData }) {
