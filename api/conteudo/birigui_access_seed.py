@@ -160,7 +160,11 @@ def seed_birigui_access_once() -> dict:
                 DO UPDATE SET weight=excluded.weight,
                               questions=excluded.questions,position=excluded.position
             """, (rid, sid, 1, quantity, index))
-            rows = db.q("SELECT id FROM topics WHERE subject_id=? ORDER BY position,id", (sid,))
+            rows = db.q(
+                "SELECT t.id FROM topics t JOIN lessons l ON l.topic_id=t.id "
+                "WHERE t.subject_id=? AND l.status='publicado' "
+                "ORDER BY t.position,t.id", (sid,)
+            )
             links.extend((rid, t["id"]) for t in rows)
         db.many(
             "INSERT INTO role_topics(role_id,topic_id) VALUES (?,?) "
