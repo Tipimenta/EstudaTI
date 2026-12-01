@@ -143,7 +143,25 @@ CREATE TABLE IF NOT EXISTS association_results (
 CREATE INDEX IF NOT EXISTS ix_assoc_user ON association_results(user_id, last_at);
 """
 
-MIGRATIONS = [("v1", V1), ("v2_associacoes_access", V2_ASSOCIATION)]
+V3_ACCESS_PAPERS = """
+CREATE TABLE IF NOT EXISTS access_paper_attempts (
+  id {pk},
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  paper_slug TEXT NOT NULL,
+  responses TEXT NOT NULL DEFAULT '{{}}',
+  flagged TEXT NOT NULL DEFAULT '[]',
+  started_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL,
+  finished_at TEXT,
+  result TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_access_paper_user ON access_paper_attempts(user_id, paper_slug, started_at);
+"""
+
+MIGRATIONS = [
+    ("v1", V1), ("v2_associacoes_access", V2_ASSOCIATION),
+    ("v3_access_papers", V3_ACCESS_PAPERS),
+]
 
 
 def migrate(db: DB):
