@@ -23,7 +23,7 @@ QUESTIONS = [
   ],
   [
     "Língua Portuguesa",
-    "ACCESS 2027: Português · Período composto: coordenação e subordinação",
+    "Sintaxe · Período composto: coordenação e subordinação",
     "Leia o trecho autoral: \"Embora o sistema estivesse disponível, a recepção não conseguiu autenticar os atendentes; por isso, utilizou o procedimento de contingência.\" A respeito das relações semânticas, julgue: I. \"Embora\" estabelece concessão. II. \"Por isso\" introduz conclusão/consequência do problema descrito. III. O trecho afirma que o sistema de fato estava completamente desligado. Assinale a alternativa correta.",
     [
       "Apenas I.",
