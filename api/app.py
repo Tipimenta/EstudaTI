@@ -43,6 +43,8 @@ def create_app() -> Flask:
         seed_cases_once()
         from conteudo.birigui_access_casos_ii_seed import seed_cases_ii_once
         seed_cases_ii_once()
+        from conteudo.birigui_lacunas_ti_seed import seed_lacunas_once
+        seed_lacunas_once()
     from conteudo.migracao_editorial import migrate_editorial_once
     migrate_editorial_once()
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
