@@ -1457,6 +1457,15 @@ def test_edital_aluno_previa_pedido_e_revisao():
     assert any(i["id"]==rid and i["status"]=="recusado" for i in c.get("/api/edital/requests",headers=ALUNO).get_json()["items"])
 
 
+def test_catalogo_publicado_compartilhado_entre_contas():
+    admin = c.get("/api/catalog", headers=ADMIN)
+    aluno = c.get("/api/catalog", headers=ALUNO)
+    assert admin.status_code == aluno.status_code == 200
+    assert admin.get_json()["roles"] == aluno.get_json()["roles"]
+    names = {r["name"] for r in aluno.get_json()["roles"]}
+    assert {"Aluno-Soldado PM", "Analista de Tecnologia da Informação"} <= names
+
+
 if __name__ == "__main__":
     import inspect
 
