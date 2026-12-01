@@ -21,6 +21,34 @@ type Overview = {
   recommendation: string; caveat: string
 }
 
+const ACCESS_PRIOR = [
+  {
+    title: 'UNIPAMPA · Analista de TI · 2026 · Tipo 1 (branco)',
+    note: '50 questões, quatro alternativas; ótima referência de formato. Confira no gabarito o bloco PROVA 1 do cargo e localidade correspondente.',
+    year: 2026, duration: 240,
+    exam: 'https://anexos-r2.selecao.net.br/uploads/422/concursos/160/anexos/3f97532c-1aeb-4dc7-8d0d-b42291f57128.pdf',
+    key: 'https://anexos-r2.selecao.net.br/uploads/422/concursos/160/anexos/96551876-0483-4c98-b9e7-9475572c8cfc.pdf',
+    official: 'https://access.selecao.net.br/informacoes/160/',
+  },
+  {
+    title: 'UFAC · Analista em TI · 2025 · Tipo 4 (azul)',
+    note: 'Caderno de 2025. O gabarito de 30/09 recebeu reexame em 09/10: a questão 37 do TIPO 4 foi anulada. Confira manualmente antes de publicar.',
+    year: 2025, duration: 240,
+    exam: 'https://anexos.cdn.selecao.net.br/uploads/422/concursos/141/anexos/cc7286ed-68d9-4a3d-969c-1c572f39fbdf.pdf',
+    key: 'https://anexos.cdn.selecao.net.br/uploads/422/concursos/141/anexos/2ab6d768-d948-4530-9a37-c1bd77e889db.pdf',
+    correction: 'https://anexos.cdn.selecao.net.br/uploads/422/concursos/141/anexos/c41844ee-48c2-4bf6-b801-5a292d532f2f.pdf',
+    official: 'https://access.selecao.net.br/informacoes/141/',
+  },
+  {
+    title: 'UFJ · Analista de TI — Sistemas · 2023',
+    note: '55 questões, cinco alternativas. O gabarito retificado contém diversos cargos; selecione somente Analista de TI — Sistemas.',
+    year: 2023, duration: 240,
+    exam: 'https://anexos.cdn.selecao.net.br/uploads/422/concursos/93/anexos/lQq0IJVCswcb5eIyVJ8pKeWwYeVQR68YAbBDy0Qp.pdf',
+    key: 'https://anexos.cdn.selecao.net.br/uploads/422/concursos/93/anexos/PkT4gK18RgCP4HhpaQ1anX4DvgveIR1w9XMiISks.pdf',
+    official: 'https://access.selecao.net.br/informacoes/93/',
+  },
+]
+
 export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
   const { data, error, loading, reload } = useApi<Overview>('/birigui/overview')
   const [busy, setBusy] = useState(false)
@@ -195,35 +223,35 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
         ))}
       </div>}
 
-      <div className="panel pad-lg stack">
-        <h2>Treine com provas anteriores do Instituto ACCESS</h2>
-        <p className="small muted">
-          Estes documentos são provas reais de outros concursos da mesma banca,
-          disponíveis no portal da organizadora. Use-os para conhecer textos longos,
-          alternativas próximas, assertivas e complexidade das questões. Eles não substituem
-          o edital de Birigui e podem ter distribuição e número de alternativas diferentes.
-          As questões do simulador do Estuda continuam identificadas como autorais.
-        </p>
-        <div className="stack" style={{ gap: 10 }}>
-          <a href="https://anexos-r2.selecao.net.br/uploads/422/concursos/160/anexos/50a54923-7b1c-4b79-8fae-bdf3fb6c5a47.pdf"
-            target="_blank" rel="noopener noreferrer">
-            Prova ACCESS — Analista de Tecnologia da Informação (2026) ↗
-          </a>
-          <a href="https://anexos.cdn.selecao.net.br/uploads/422/concursos/141/anexos/cc7286ed-68d9-4a3d-969c-1c572f39fbdf.pdf"
-            target="_blank" rel="noopener noreferrer">
-            Prova ACCESS — Analista em Tecnologia da Informação (2025) ↗
-          </a>
+      <section className="panel pad-lg stack">
+        <h2>Provas reais do Instituto ACCESS — catálogo oficial</h2>
+        <p className="small muted">Encontrei cadernos e gabaritos no portal da banca.
+          Eles são de outros concursos, não o exame de Birigui. Os PDFs podem ter
+          mais de um tipo de prova, outros conteúdos e números diferentes de alternativas.
+          Confira sempre a versão definitiva e as anulações.</p>
+        <div className="stack" style={{ gap: 12 }}>
+          {ACCESS_PRIOR.map(item => {
+            const link = '#/admin/prova?' + new URLSearchParams({
+              prova_url: item.exam, gabarito_url: item.key, titulo: item.title,
+              banca: 'Instituto ACCESS', ano: String(item.year), tempo: String(item.duration),
+            }).toString()
+            return <div key={item.title} className="panel pad stack" style={{ gap: 10 }}>
+              <strong>{item.title}</strong>
+              <p className="small muted">{item.note}</p>
+              <div className="row wrap" style={{ gap: 12 }}>
+                <a href={item.exam} target="_blank" rel="noopener noreferrer">Caderno oficial</a>
+                <a href={item.key} target="_blank" rel="noopener noreferrer">Gabarito</a>
+                {item.correction && <a href={item.correction} target="_blank" rel="noopener noreferrer">Reexame / anulação</a>}
+                <a href={item.official} target="_blank" rel="noopener noreferrer">Publicações da banca</a>
+              </div>
+              {isAdmin && <a className="btn btn-primary" href={link}>
+                Preparar simulado digital — revisar antes de publicar
+              </a>}
+            </div>
+          })}
         </div>
-        <p className="tiny muted">
-          Consulte os respectivos gabaritos e retificações nas páginas oficiais dos
-          concursos de origem antes de corrigir essas provas.
-        </p>
-        {isAdmin && <div className="row wrap">
-          <a className="btn btn-primary" href="#/admin/prova">Transformar caderno + gabarito em simulado clicável</a>
-          <span className="small muted">O importador aceita links HTTPS públicos ou arquivos enviados;
-            você revisa alternativas e gabarito antes de publicar.</span>
-        </div>}
-      </div>
+        {!isAdmin && <p className="small muted">A versão clicável aparece em Simulados depois que a Administração importar e revisar cada prova.</p>}
+      </section>
 
       <div className="panel pad-lg stack">
         <h2>Estratégia até fevereiro</h2>
