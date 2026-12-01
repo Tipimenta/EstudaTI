@@ -761,6 +761,34 @@ def finish_attempt(aid: int):
                   "percent": round(max(net, 0) / total, 3), "minutes": spent,
                   "subjects": [{"name": k, **v, "percent": round(v["correct"] / v["total"], 3) if v["total"] else 0}
                                for k, v in sorted(per.items())]}
+        if at["title"].startswith("Simulado Birigui/ACCESS 2027"):
+            block_names = [
+                "Língua Portuguesa",
+                "Raciocínio Lógico e Matemático",
+                "Conhecimentos Gerais",
+                "Conhecimentos Específicos - TI",
+            ]
+            blocks = []
+            for j, name in enumerate(block_names):
+                part = ids[j * 10:(j + 1) * 10]
+                c_ok = sum(1 for qid in part
+                           if rows[qid]["answer"] == responses.get(str(qid), "")
+                           and rows[qid]["answer"] in "ABCD")
+                c_blank = sum(1 for qid in part if not responses.get(str(qid)))
+                blocks.append({
+                    "name": name, "total": 10, "correct": c_ok,
+                    "wrong": 10 - c_ok - c_blank, "blank": c_blank,
+                    "percent": round(c_ok / 10, 3),
+                })
+            result["blocks"] = blocks
+            result["goal_36"] = correct >= 36
+            result["official_approval_minimum"] = (
+                correct >= 20 and all(item["correct"] >= 1 for item in blocks)
+            )
+            result["notice"] = (
+                "Resultado de simulado autoral. A colocação em concurso depende "
+                "do desempenho de todos os candidatos; prova prevista em 14/02/2027."
+            )
         db.update("attempts", aid, {"responses": dumps(responses), "finished_at": now(), "result": dumps(result)})
         planner.log_activity(db, uid, total, spent)
     return {"result": result}
