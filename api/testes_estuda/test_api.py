@@ -1057,6 +1057,108 @@ def test_associacoes_ordenacao_casos_analogias_e_dados_invalidos():
                   json={"id": "m-conjuntos", "choice": 99},
                   headers=ALUNO).status_code == 400
 
+
+
+def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
+    from conteudo.provas_access_oficiais import PAPERS
+    assert [(p["slug"], len(p["answer_key"]), p["options"]) for p in PAPERS] == [
+        ("unipampa-2026-ti-tipo1", 50, 4),
+        ("ufac-2025-analista-ti-tipo1", 60, 5),
+        ("ufj-2023-analista-ti-sistemas", 55, 5),
+    ]
+    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2]
+    assert PAPERS[0]["answer_key"][0] == "D"
+    assert PAPERS[0]["answer_key"][2] == "X"
+    assert PAPERS[0]["answer_key"][18] == "X"
+    assert PAPERS[1]["answer_key"][31] == "X"  # retificação posterior UFAC tipo 1
+    assert PAPERS[2]["answer_key"][31] == "X"
+    assert PAPERS[2]["answer_key"][39] == "E"
+    assert PAPERS[2]["answer_key"][42] == "D"
+    assert all(x["exam"].startswith("https://anexos") and
+               x["key_url"].startswith("https://anexos") for x in PAPERS)
+    assert c.get("/api/provas-access").status_code == 401
+    data = c.get("/api/provas-access", headers=ALUNO).get_json()
+    assert len(data["papers"]) == 3
+    assert all("answer_key" not in p and "key_url" not in p for p in data["papers"])
+    assert all(p["total"] in (50, 55, 60) for p in data["papers"])
+
+
+def test_prova_access_persistencia_revisao_tempo_e_isolamento():
+    r = c.post("/api/provas-access/unipampa-2026-ti-tipo1/start",
+               json={}, headers=ALUNO)
+    assert r.status_code == 200
+    aid = r.get_json()["id"]
+    blank = c.get(f"/api/provas-access/attempts/{aid}", headers=ALUNO).get_json()
+    assert blank["paper"]["total"] == 50
+    assert "answer_key" not in blank and "key_url" not in blank
+    assert not blank["finished_at"]
+    assert blank["responses"] == {}
+    forbidden = c.get(f"/api/provas-access/attempts/{aid}", headers=ADMIN)
+    assert forbidden.status_code == 404
+
+    for patch in (
+        {"responses": {"51": "A"}},
+        {"responses": {"1": "E"}},  # UNIPAMPA tem A-D
+        {"responses": {"1": None}},
+        {"responses": {"1": ["A"]}},
+        {"responses": {"0": "A"}},
+        {"flagged": [0]},
+        {"flagged": [True]},
+    ):
+        assert c.patch(f"/api/provas-access/attempts/{aid}",
+                       json=patch, headers=ALUNO).status_code == 400
+    saved = c.patch(f"/api/provas-access/attempts/{aid}",
+                    json={"responses": {"1": "D", "2": "A", "4": "C"},
+                          "flagged": [2, 7]}, headers=ALUNO)
+    assert saved.status_code == 200
+    assert saved.get_json()["responses"]["1"] == "D"
+    assert saved.get_json()["flagged"] == [2, 7]
+    again = c.get(f"/api/provas-access/attempts/{aid}", headers=ALUNO).get_json()
+    assert again["responses"] == {"1": "D", "2": "A", "4": "C"}
+
+    finish = c.post(f"/api/provas-access/attempts/{aid}/finish",
+                    json={}, headers=ALUNO)
+    assert finish.status_code == 200
+    outcome = finish.get_json()
+    assert outcome["finished_at"] and len(outcome["answer_key"]) == 50
+    assert outcome["result"]["annulled"] == 2
+    assert outcome["result"]["correct_valid"] == 2
+    assert outcome["result"]["wrong_valid"] == 1
+    assert outcome["result"]["blank_valid"] == 45
+    assert outcome["result"]["points"] == 4  # duas anuladas pontuam, mesmo em branco
+    assert len(outcome["result"]["blocks"]) == 4
+    assert len(outcome["result"]["detail"]) == 50
+    assert c.patch(f"/api/provas-access/attempts/{aid}",
+                   json={"responses": {}}, headers=ALUNO).status_code == 409
+    twice = c.post(f"/api/provas-access/attempts/{aid}/finish",
+                   json={}, headers=ALUNO)
+    assert twice.status_code == 200
+    assert twice.get_json()["result"]["points"] == 4
+    assert c.post(f"/api/provas-access/attempts/{aid}/finish",
+                  json={}, headers=ADMIN).status_code == 404
+
+
+def test_provas_access_gabarito_anulado_e_historico_por_aluno():
+    from api_provas_access import _grade
+    from conteudo.provas_access_oficiais import PAPERS
+    for paper in PAPERS:
+        full = {str(i): "A" for i in range(1, len(paper["answer_key"])+1)}
+        result = _grade(paper, full)
+        assert result["annulled"] == paper["answer_key"].count("X")
+        assert result["points"] == paper["answer_key"].count("A") + result["annulled"]
+        assert result["total"] == len(paper["answer_key"])
+    other = auth("outra-prova-access@teste.local", "Aluno prova")
+    catalog = c.get("/api/provas-access", headers=other).get_json()
+    assert not catalog["attempts"]
+    r = c.post("/api/provas-access/ufj-2023-analista-ti-sistemas/start",
+               json={}, headers=other)
+    assert r.status_code == 200
+    aid = r.get_json()["id"]
+    assert c.get(f"/api/provas-access/attempts/{aid}", headers=ALUNO).status_code == 404
+    data = c.get("/api/provas-access", headers=other).get_json()
+    assert len(data["attempts"]) == 1
+    assert data["attempts"][0]["slug"] == "ufj-2023-analista-ti-sistemas"
+
 if __name__ == "__main__":
     import inspect
 
