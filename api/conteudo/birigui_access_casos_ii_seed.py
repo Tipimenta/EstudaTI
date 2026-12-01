@@ -10,7 +10,7 @@ KEY = "content_birigui_access_casos_ii_2026_v1"
 
 
 def seed_cases_ii_once() -> dict:
-    pack = build_pack(QUESTIONS)
+    pack = build_pack(QUESTIONS, source_tag='Treino novo por blocos')
     with tx() as db:
         if db.one("SELECT version FROM schema_migrations WHERE version=?", (KEY,)):
             return {"installed": False, "reason": "already_installed"}
