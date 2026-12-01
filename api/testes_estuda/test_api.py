@@ -1169,7 +1169,7 @@ def test_access_comentarios_ufac_completos_por_alternativa_e_anuladas():
     assert set(EXPLANATIONS) == set(range(1, 61))
     assert coverage(uf["slug"])["commented"] == 60
     assert coverage(uf["slug"])["total"] == 60
-    assert coverage("unipampa-2026-ti-tipo1")["commented"] == 20
+    assert coverage("unipampa-2026-ti-tipo1")["commented"] == 40
     assert coverage("ufj-2023-analista-ti-sistemas")["commented"] == 0
     for number in sorted(EXPLANATIONS):
         key = uf["answer_key"][number-1]
@@ -1226,10 +1226,17 @@ def test_access_comentarios_unipampa_quatro_alternativas():
     from conteudo.provas_access_oficiais import PAPERS
     p = next(p for p in PAPERS if p["slug"] == "unipampa-2026-ti-tipo1")
     slug = p["slug"]
-    assert coverage(slug)["commented"] == 20
+    assert coverage(slug)["commented"] == 40
     assert coverage(slug)["total"] == 50
     assert coverage(slug)["status"] == "parcial"
-    assert get_explanation(slug, 1, p["answer_key"][0]) is None
+    assert get_explanation(slug, 21, p["answer_key"][20]) is None
+    for n in list(range(1, 21)) + list(range(31, 51)):
+        key = p["answer_key"][n-1]
+        item = get_explanation(slug, n, key)
+        assert len(item["alternatives"]) == 4
+        assert [v["letter"] for v in item["alternatives"] if v["officially_correct"]] == ([] if key == "X" else [key])
+        if key == "X":
+            assert item["annulled"] and item["caution"]
     for n in range(31, 51):
         key = p["answer_key"][n-1]
         item = get_explanation(slug, n, key)
