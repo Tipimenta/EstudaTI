@@ -747,7 +747,8 @@ def extract_prior_exam():
             n = norm(it.get("subject", ""))
             it["subject_id"] = next((sid for k, sid in by_norm.items() if n and (n in k or k in n)), None)
     missing = sum(1 for it in items if not it["answer"])
-    return {"method": method, "questions": items, "without_answer": missing, "subjects": subjects,\n            "sources": {"prova": prova_url, "gabarito": gabarito_url}}
+    return {"method": method, "questions": items, "without_answer": missing, "subjects": subjects,
+            "sources": {"prova": prova_url, "gabarito": gabarito_url}}
 
 
 @bp.post("/prior-exams")
