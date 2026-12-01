@@ -7,13 +7,17 @@ type Group = {
   lessons: number; questions: number; flashcards: number; completed: number
 }
 type Syllabus = { name: string; items: { code: string; title: string }[] }
+type AuditTopic = { id: number; name: string; subject: string }
+type AuditItem = { code: string; title: string; status: string; urgency: string; lessons: number; questions: number; cards: number; explained: number; examples: AuditTopic[] }
+type AuditSection = { name: string; missing: number; weak: number; items: AuditItem[] }
+type Audit = { sections: AuditSection[]; total: number; without_material: number; needs_questions: number; notice: string }
 type Overview = {
   exam: string; banca: string; edital: string; edital_url: string
   publications_url: string; exam_date: string; time: string
   days_left: number; role_id: number | null; active: boolean
   valid_blueprint: boolean
   format: { total: number; alternatives: number; duration_minutes: number; approval_minimum: number; min_each_group: number }
-  groups: Group[]; syllabus: Syllabus[]
+  groups: Group[]; syllabus: Syllabus[]; audit: Audit | null
   recommendation: string; caveat: string
 }
 
@@ -136,6 +140,48 @@ export function BiriguiAccessPage() {
           </div>
         </details>)}
       </div>
+
+
+      {data.audit && <div className="panel pad-lg stack">
+        <h2>Auditoria por subitem do edital</h2>
+        <p className="small muted">{data.audit.notice}</p>
+        <div className="row wrap" style={{ gap: 14 }}>
+          <strong>{data.audit.total} subitens examinados</strong>
+          <span className="chip mark">{data.audit.without_material} sem aula localizada por título</span>
+          <span className="chip">{data.audit.needs_questions} para reforçar exercícios</span>
+        </div>
+        {data.audit.sections.map(section => (
+          <details key={section.name} className="panel pad" open={section.missing > 0}>
+            <summary style={{ cursor: 'pointer', fontWeight: 700 }}>
+              {section.name} · {section.missing} sem material indicado · {section.weak} com pouca prática
+            </summary>
+            <div className="stack" style={{ marginTop: 12, gap: 12 }}>
+              {section.items.map(item => (
+                <div className="stack" key={item.code} style={{ borderBottom: '1px solid var(--line, #ddd)', paddingBottom: 10, gap: 6 }}>
+                  <div className="row wrap" style={{ gap: 8 }}>
+                    <strong>{item.code}</strong>
+                    <span className="small" style={{ flex: 1 }}>{item.title}</span>
+                    <span className={`chip ${item.urgency === 'alta' ? 'mark' : ''}`}>{item.status}</span>
+                  </div>
+                  <div className="tiny muted">
+                    {item.lessons} aulas correspondentes por título · {item.questions} questões ·
+                    {' '}{item.cards} flashcards · {item.explained} questões com justificativas registradas
+                  </div>
+                  {item.examples.length > 0 && (
+                    <div className="row wrap" style={{ gap: 8 }}>
+                      {item.examples.map(t => (
+                        <a key={t.id} className="small" href={`#/topico/${t.id}`}>
+                          Estudar: {t.name}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>}
 
       <div className="panel pad-lg stack">
         <h2>Treine com provas anteriores do Instituto ACCESS</h2>
