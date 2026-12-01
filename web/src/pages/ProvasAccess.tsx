@@ -7,6 +7,7 @@ type Paper = {
   slug: string; title: string; year: number; options: number; duration_min: number
   total: number; exam: string; official: string; correction?: string
   sections: Block[]; annulled_count: number; note: string
+  explanations?: { commented: number; total: number; status: string; scope: string }
 }
 type Summary = {
   total: number; points: number; percentage: number; annulled: number
@@ -23,6 +24,12 @@ type Attempt = {
   id: number; paper: Paper; started_at: string; updated_at: string
   finished_at: string | null; responses: Record<string, string>
   flagged: number[]; result: Summary | null; answer_key?: string[]; key_url?: string
+}
+type Explanation = {
+  available: boolean; question: number; topic?: string; theory?: string; answer?: string
+  alternatives?: { letter: string; reason: string; officially_correct: boolean }[]
+  annulled?: boolean; caution?: string; editorial_status?: string
+  message?: string; source?: string; official_key?: string
 }
 const ALL = ['A', 'B', 'C', 'D', 'E']
 
@@ -72,6 +79,9 @@ export function ProvasAccessPage() {
             <div className="stack" style={{ gap: 6 }}>
               <h2>{p.title}</h2>
               <span className="small muted">{p.total} questões · {p.options} alternativas · {p.duration_min} minutos · {p.annulled_count} anulada(s)</span>
+              <span className="small muted">Comentários completos: <strong>{p.explanations?.commented || 0}/{p.total}</strong>
+                {p.explanations?.commented ? ' questões revisadas' : ' aguardando análise individual do caderno'}
+              </span>
             </div>
             <div className="row wrap" style={{ gap: 8 }}>
               {active && <a className="btn btn-primary" href={`#/prova-access/${active.id}`}>Continuar</a>}
@@ -110,6 +120,8 @@ export function ProvaAccessRun({ id }: { id: number }) {
   const [saving, setSaving] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const [time, setTime] = useState(0)
+  const [explanations, setExplanations] = useState<Record<number, Explanation>>({})
+  const [explainBusy, setExplainBusy] = useState(false)
   const initialized = useRef<number | null>(null)
   const answersRef = useRef<Record<string, string>>({})
   const flagsRef = useRef<number[]>([])
@@ -138,6 +150,7 @@ export function ProvaAccessRun({ id }: { id: number }) {
   const detail = data?.result?.detail || []
   const detailByNum = useMemo(() => Object.fromEntries(detail.map(d => [d.number, d])), [detail])
   const grade = detailByNum[current]
+  const explanation = explanations[current]
   const currentBlock = data?.paper.sections.find(([_, a, z]) => current >= a && current <= z)
   function persist(nextAns: Record<string, string>, nextFlag: number[]) {
     if (finished) return
@@ -164,6 +177,15 @@ export function ProvaAccessRun({ id }: { id: number }) {
       ? flagsRef.current.filter(x => x !== current)
       : [...flagsRef.current, current]
     persist(answersRef.current, next)
+  }
+  async function showExplanation() {
+    if (!finished || explainBusy || explanations[current]) return
+    setExplainBusy(true)
+    try {
+      const result = await api<Explanation>(`/provas-access/attempts/${id}/explanations/${current}`)
+      setExplanations(prev => ({ ...prev, [current]: result }))
+    } catch (e) { toast((e as Error).message, true) }
+    finally { setExplainBusy(false) }
   }
   async function finish() {
     if (finishing || !data || finished) return
@@ -287,7 +309,42 @@ export function ProvaAccessRun({ id }: { id: number }) {
           </button>
           <p className="tiny muted">Você pode sair e continuar mais tarde. O relógio considera o tempo desde o início da tentativa.</p>
         </div>}
-        {finished && <a className="btn" href="#/provas-access">Refazer ou escolher outra prova</a>}
+        {finished && <div className="stack" style={{ gap: 12 }}>
+          <div className="row wrap spread" style={{ gap: 8 }}>
+            <h3>Entenda todas as alternativas</h3>
+            {!explanation && <button className="btn btn-primary" disabled={explainBusy} onClick={showExplanation}>
+              {explainBusy ? 'Abrindo comentário…' : 'Explicar alternativas A–' + options[options.length - 1]}
+            </button>}
+          </div>
+          {explanation && !explanation.available && <div className="notice">
+            {explanation.message} <a href={paper.exam} target="_blank" rel="noopener noreferrer">Caderno oficial</a>
+          </div>}
+          {explanation?.available && <div className="panel pad stack-lg">
+            <div className="stack">
+              <span className="small muted">Questão {current} · {explanation.annulled ? 'ANULADA' : 'Gabarito ' + explanation.answer}</span>
+              <h3>{explanation.topic}</h3>
+              <p>{explanation.theory}</p>
+              {explanation.caution && <div className="notice">{explanation.caution}</div>}
+            </div>
+            <div className="stack" style={{ gap: 12 }}>
+              {explanation.alternatives?.map(opt => <div key={opt.letter}
+                className="panel pad" style={{ borderLeft: opt.officially_correct ? '4px solid var(--ok)' : '4px solid var(--line-strong)' }}>
+                <div className="row wrap spread" style={{ gap: 8, marginBottom: 8 }}>
+                  <strong>Alternativa {opt.letter}</strong>
+                  {opt.officially_correct && <span className="chip">Gabarito oficial</span>}
+                  {grade?.chosen === opt.letter && <span className="small muted">Sua marcação</span>}
+                </div>
+                <p className="small">{opt.reason}</p>
+              </div>)}
+            </div>
+            <div className="small muted">
+              {explanation.editorial_status}. <a href={paper.exam} target="_blank" rel="noopener noreferrer">
+                Confira o enunciado no PDF original
+              </a>.
+            </div>
+          </div>}
+          <a className="btn" href="#/provas-access">Refazer ou escolher outra prova</a>
+        </div>}
       </section>
     </div>
   </div>
