@@ -1170,7 +1170,7 @@ def test_access_comentarios_ufac_completos_por_alternativa_e_anuladas():
     assert coverage(uf["slug"])["commented"] == 60
     assert coverage(uf["slug"])["total"] == 60
     assert coverage("unipampa-2026-ti-tipo1")["commented"] == 49
-    assert coverage("ufj-2023-analista-ti-sistemas")["commented"] == 0
+    assert coverage("ufj-2023-analista-ti-sistemas")["commented"] == 25
     for number in sorted(EXPLANATIONS):
         key = uf["answer_key"][number-1]
         info = get_explanation(uf["slug"], number, key)
@@ -1190,7 +1190,7 @@ def test_access_comentarios_ufac_completos_por_alternativa_e_anuladas():
                     if o["officially_correct"]] == [key]
     assert uf["answer_key"][31] == "X" and uf["answer_key"][44] == "X"
     assert "DNS reverso" in EXPLANATIONS[51]["notes"]
-    assert get_explanation("ufj-2023-analista-ti-sistemas", 31, "E") is None
+    assert get_explanation("ufj-2023-analista-ti-sistemas", 1, "B") is None
 
 
 def test_access_comentarios_escondidos_ate_entrega_e_respeitam_dono():
@@ -1250,6 +1250,34 @@ def test_access_comentarios_unipampa_quatro_alternativas():
     assert c.post(f"/api/provas-access/attempts/{aid}/finish", json={}, headers=ALUNO).status_code == 200
     item = c.get(f"{route}/31", headers=ALUNO).get_json()
     assert item["available"] is True and len(item["alternatives"]) == 4
+
+
+
+def test_access_comentarios_ufj_especificos():
+    from conteudo.comentarios_access import coverage, get_explanation
+    from conteudo.provas_access_oficiais import PAPERS
+    slug = "ufj-2023-analista-ti-sistemas"
+    paper = next(p for p in PAPERS if p["slug"] == slug)
+    assert coverage(slug)["commented"] == 25
+    assert coverage(slug)["total"] == 55
+    assert coverage(slug)["status"] == "parcial"
+    assert paper["answer_key"][30:] == "EXBDAECABEDBDCACABDBCEACE"
+    for n in range(31, 56):
+        key = paper["answer_key"][n-1]
+        item = get_explanation(slug, n, key)
+        assert item["annulled"] == (key == "X")
+        assert [v["letter"] for v in item["alternatives"]] == list("ABCDE")
+        assert [v["letter"] for v in item["alternatives"] if v["officially_correct"]] == ([] if key == "X" else [key])
+        assert item["source"] == paper["exam"]
+        assert item["official_key"] == paper["key_url"]
+    for n in (32, 40, 41, 43, 45):
+        assert get_explanation(slug, n, paper["answer_key"][n-1])["caution"]
+    aid = c.post(f"/api/provas-access/{slug}/start", json={}, headers=ALUNO).get_json()["id"]
+    route = f"/api/provas-access/attempts/{aid}/explanations"
+    assert c.get(f"{route}/31", headers=ALUNO).status_code == 403
+    assert c.post(f"/api/provas-access/attempts/{aid}/finish", json={}, headers=ALUNO).status_code == 200
+    item = c.get(f"{route}/31", headers=ALUNO).get_json()
+    assert item["available"] is True and len(item["alternatives"]) == 5
 
 
 if __name__ == "__main__":
