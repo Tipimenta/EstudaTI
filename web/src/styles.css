@@ -359,3 +359,36 @@ button.list-row { width: 100%; background: none; border-left: 0; border-right: 0
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Aprender por associação: interações por toque e teclado ---------- */
+.assoc-page .assoc-prompt { font-size: 1.04rem; line-height: 1.65; font-weight: 550; }
+.assoc-match { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.assoc-option { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--r); text-align: left; padding: 13px 14px; width: 100%; min-height: 52px;
+  display: flex; align-items: center; gap: 11px; cursor: pointer; line-height: 1.4; }
+.assoc-option:not(:disabled):hover { border-color: var(--ink); background: var(--ink-soft); }
+.assoc-option.chosen { border-color: var(--ink); background: var(--ink-soft); box-shadow: inset 0 0 0 1px var(--ink); }
+.assoc-option.linked { border-color: var(--ok); background: var(--ok-soft); }
+.assoc-option:disabled { cursor: default; opacity: 1; }
+.assoc-option:focus-visible, .assoc-seqitem:focus-visible, .assoc-area:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.assoc-number { display: inline-flex; justify-content: center; align-items: center;
+  flex: 0 0 30px; width: 30px; height: 30px; border: 1px solid var(--line-strong);
+  border-radius: 50%; font-weight: 750; color: var(--ink); }
+.assoc-sequence { background: var(--sunken); border-radius: var(--r); padding: 14px; }
+.assoc-seqitem { font: inherit; border: 1px solid var(--line); text-align: left; color: var(--text);
+  background: var(--surface); padding: 10px 12px; border-radius: var(--r-sm); display: flex;
+  align-items: center; gap: 12px; width: 100%; cursor: pointer; }
+.assoc-seqitem:disabled { cursor: default; }
+.assoc-feedback { border-radius: var(--r); border: 1px solid var(--line-strong); padding: 18px;
+  display: grid; gap: 12px; line-height: 1.55; background: var(--surface); }
+.assoc-feedback.is-good { border-left: 4px solid var(--ok); }
+.assoc-feedback.is-bad { border-left: 4px solid var(--bad); }
+.assoc-area { color: var(--text); background: var(--surface); border: 1px solid var(--line);
+  padding: 16px; border-radius: var(--r); cursor: pointer; text-align: left;
+  display: grid; gap: 10px; min-width: 0; }
+.assoc-area:hover { border-color: var(--ink); }
+@media (max-width: 680px) {
+  .assoc-match { grid-template-columns: 1fr; }
+  .assoc-page .assoc-option { min-height: 50px; }
+  .assoc-page .assoc-prompt { font-size: 1rem; }
+}
