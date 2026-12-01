@@ -1411,6 +1411,35 @@ def test_conexoes_didaticas_e_meta_restante():
     assert p["remaining_minutes"] == 0 and p["tasks"] == []
 
 
+def test_pmsp_catalogo_reuso_simulado_e_isolamento():
+    from db import tx
+    from conteudo.pmsp_2027_seed import ORG, ROLE, QUOTAS, REUSE, seed_pmsp_once
+    result = c.post("/api/auth/register", json={"name":"PM Teste","email":"pmsp@teste.com","password":"senha-forte-1"}, environ_overrides={"REMOTE_ADDR":"127.0.0.30"})
+    assert result.status_code == 200, result.get_json()
+    h = {"Authorization":"Bearer "+result.get_json()["token"]}
+    roles = c.get("/api/catalog",headers=h).get_json()["roles"]
+    role = next(r for r in roles if r["org"]==ORG and r["name"]==ROLE)
+    assert role["n_topics"]==72 and role["n_lessons"]==72
+    assert c.post("/api/enrollments",json={"role_id":role["id"],"minutes_per_day":60},headers=h).status_code==200
+    assert c.get("/api/me",headers=h).get_json()["active"]["role"]==ROLE
+    with tx() as db:
+        shared = db.one("SELECT id FROM topics WHERE name=?", (REUSE["Língua Portuguesa"][0],))
+        assert db.val("SELECT COUNT(*) FROM role_topics WHERE topic_id=?",(shared["id"],))>=2
+        ti = db.one("SELECT t.id FROM topics t JOIN subjects s ON s.id=t.subject_id WHERE s.name='Redes de Computadores' LIMIT 1")
+    assert c.get(f"/api/practice?topic_id={ti['id']}",headers=h).get_json()["questions"]==[]
+    result = c.post("/api/simulados/start",json={"official_format":True},headers=h)
+    assert result.status_code==200, result.get_json()
+    aid = result.get_json()["id"]
+    at = c.get(f"/api/attempts/{aid}",headers=h).get_json()
+    assert len(at["questions"])==60
+    from collections import Counter
+    assert Counter(q["subject"] for q in at["questions"])==QUOTAS
+    assert all(len(q["options"])==5 and "answer" not in q for q in at["questions"])
+    assert c.get(f"/api/attempts/{aid}",headers=ALUNO).status_code==404
+    assert seed_pmsp_once()["installed"] is False
+    assert len(c.get("/api/discursivas",headers=h).get_json()["items"])==3
+
+
 if __name__ == "__main__":
     import inspect
 

@@ -412,6 +412,10 @@ def practice():
     limit = max(1, min(60, int(a.get("limit", 10))))
     where, params = ["q.status='publicada'"], []
     with tx() as db:
+        e = db.one("SELECT role_id FROM enrollments WHERE user_id=? AND active=1", (uid,))
+        if e:
+            where.append("EXISTS (SELECT 1 FROM role_topics rt WHERE rt.role_id=? AND rt.topic_id=q.topic_id)")
+            params.append(e["role_id"])
         if a.get("topic_id"):
             where.append("q.topic_id=?")
             params.append(int(a["topic_id"]))
@@ -680,6 +684,9 @@ def simulados():
                 subj = {r["subject_id"] for r in db.q("SELECT DISTINCT subject_id FROM questions WHERE prior_exam_id=?", (p["id"],))}
                 p["overlap"] = round(len(subj & sids) / len(subj), 2) if subj else 0
             exams.sort(key=lambda p: (not p["mine"], -p["overlap"], -(p["year"] or 0)))
+            from conteudo.pmsp_2027_seed import is_pmsp_role
+            if is_pmsp_role(db, e["role_id"]):
+                exams = [p for p in exams if p["mine"] or ("vunesp" in (p["banca"] or "").lower() and p["overlap"] > 0)]
         attempts = db.q("""SELECT id, title, style, started_at, finished_at, duration_min, result FROM attempts
                            WHERE user_id=? ORDER BY id DESC LIMIT 30""", (uid,))
         for at in attempts:
@@ -705,8 +712,10 @@ def start_simulado():
             if not e:
                 raise ApiError(409, "Escolha um concurso para montar o simulado.")
             if b.get("official_format"):
+                from conteudo.pmsp_2027_seed import is_pmsp_role, official_format
                 from conteudo.birigui_access_sim import build_official_format
-                ids, info = build_official_format(db, uid, e["role_id"])
+                ids, info = (official_format(db, uid, e["role_id"]) if is_pmsp_role(db, e["role_id"])
+                             else build_official_format(db, uid, e["role_id"]))
                 title, style, minutes, prior = (
                     info["title"], info["style"], info["minutes"], None
                 )
@@ -721,8 +730,8 @@ def start_simulado():
                 ids = []
                 pools = {}
                 for sid in shares:
-                    pool = [r["id"] for r in db.q("SELECT id FROM questions WHERE subject_id=? AND status='publicada' AND kind=?",
-                                                  (sid, role["question_style"]))]
+                    pool = [r["id"] for r in db.q("SELECT q.id FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id WHERE rt.role_id=? AND q.subject_id=? AND q.status='publicada' AND q.kind=?",
+                                                  (e["role_id"], sid, role["question_style"]))]
                     random.shuffle(pool)
                     pool.sort(key=lambda i: i in answered)
                     pools[sid] = pool
@@ -934,6 +943,11 @@ def discursivas():
                         FROM discursives d JOIN subjects s ON s.id=d.subject_id ORDER BY s.name, d.id""", (g.user["id"],))
     for it in items:
         it["mine"] = it["subject_id"] in sids
+    if e:
+        with tx() as db:
+            from conteudo.pmsp_2027_seed import is_pmsp_role
+            pm = is_pmsp_role(db, e["role_id"])
+        items = [it for it in items if (it["title"].startswith("PM-SP — ") if pm else not it["title"].startswith("PM-SP — "))]
     items.sort(key=lambda x: (not x["mine"], x["subject"]))
     return {"items": items, "ai": ai.status()["enabled"]}
 

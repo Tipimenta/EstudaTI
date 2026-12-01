@@ -57,6 +57,11 @@ def create_app() -> Flask:
             print(f"Flashcards Birigui v3: +{flashcards_v3['added']} novos; total publicado={flashcards_v3['total_birigui']}", flush=True)
     from conteudo.migracao_editorial import migrate_editorial_once
     migrate_editorial_once()
+    if os.getenv("SEED_ON_START", "1") == "1":
+        from conteudo.pmsp_2027_seed import seed_pmsp_once
+        pmsp = seed_pmsp_once()
+        if pmsp["installed"]:
+            print(f"PM-SP: {pmsp}", flush=True)
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 
     from api_admin import bp as admin_bp
