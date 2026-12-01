@@ -130,7 +130,20 @@ CREATE TABLE IF NOT EXISTS study_log (
 );
 """
 
-MIGRATIONS = [("v1", V1)]
+V2_ASSOCIATION = """
+CREATE TABLE IF NOT EXISTS association_results (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  activity_id TEXT NOT NULL,
+  tries INTEGER NOT NULL DEFAULT 0,
+  best_score REAL NOT NULL DEFAULT 0,
+  last_score REAL NOT NULL DEFAULT 0,
+  last_at TEXT NOT NULL,
+  PRIMARY KEY(user_id, activity_id)
+);
+CREATE INDEX IF NOT EXISTS ix_assoc_user ON association_results(user_id, last_at);
+"""
+
+MIGRATIONS = [("v1", V1), ("v2_associacoes_access", V2_ASSOCIATION)]
 
 
 def migrate(db: DB):
