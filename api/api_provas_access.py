@@ -211,7 +211,40 @@ def question_explanation(aid: int, number: int):
                        "O gabarito oficial pode ser conferido na tela de resultados.",
             "source": paper["exam"],
         }
-    return {"available": True, **item}
+    # Links reais de aulas existentes, por correspondência de títulos;
+    # são sugestões de aprofundamento, não comprovação de cobertura da questão.
+    hint_terms = {
+        31: ("CI/CD", "DevOps"), 32: ("Requisitos",), 33: ("UML", "Casos de uso"),
+        34: ("Git",), 35: ("Testes",), 36: ("Scrum", "Kanban"),
+        37: ("XML", "XPath"), 38: ("Ordenação", "Algoritmos"),
+        39: ("Cache", "HTTP"), 40: ("Sistemas operacionais",),
+        41: ("Estruturas de dados", "Algoritmos"), 42: ("Exceções", "Python"),
+        43: ("API", "Integração"), 44: ("Casos de uso", "UML"),
+        45: ("Classes", "Orientação a objetos"), 46: ("Python",),
+        47: ("Scrum", "Ágil"), 48: ("UML", "Atividades"),
+        49: ("SOLID", "Engenharia de Software"), 50: ("Docker", "Containers"),
+        51: ("DNS", "OSI"), 52: ("Programação",), 53: ("Arquitetura", "Memória"),
+        54: ("Python",), 55: ("Linux", "Permissões"), 56: ("Git",),
+        57: ("Python",), 58: ("Testes", "Pytest"), 59: ("Scrum",),
+        60: ("Arquitetura", "Cache"),
+    }
+    suggestions = []
+    with tx() as db:
+        for term in hint_terms.get(number, ()):
+            matches = db.q("""
+                SELECT t.id, t.name, s.name AS subject
+                FROM topics t JOIN subjects s ON s.id=t.subject_id
+                JOIN lessons l ON l.topic_id=t.id
+                WHERE l.status='publicado' AND LOWER(t.name) LIKE ?
+                ORDER BY t.id DESC LIMIT 3
+            """, (f"%{term.lower()}%",))
+            for lesson in matches:
+                if lesson["id"] not in {x["id"] for x in suggestions}:
+                    suggestions.append(lesson)
+            if len(suggestions) >= 3:
+                break
+    return {"available": True, **item, "suggested_lessons": suggestions[:3],
+            "suggestion_note": "Sugestões por título; confira se a aula aborda a dificuldade da questão."}
 
 @bp.post("/provas-access/attempts/<int:aid>/finish")
 @login_required
