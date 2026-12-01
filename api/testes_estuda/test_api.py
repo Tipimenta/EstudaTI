@@ -1165,9 +1165,9 @@ def test_access_comentarios_ufac_completos_por_alternativa_e_anuladas():
     from conteudo.comentarios_access import EXPLANATIONS, coverage, get_explanation
     from conteudo.provas_access_oficiais import PAPERS
     uf = next(p for p in PAPERS if p["slug"] == "ufac-2025-analista-ti-tipo1")
-    assert len(EXPLANATIONS) == 45
-    assert set(EXPLANATIONS) == set(range(1, 16)) | set(range(31, 61))
-    assert coverage(uf["slug"])["commented"] == 45
+    assert len(EXPLANATIONS) == 60
+    assert set(EXPLANATIONS) == set(range(1, 61))
+    assert coverage(uf["slug"])["commented"] == 60
     assert coverage(uf["slug"])["total"] == 60
     assert coverage("unipampa-2026-ti-tipo1")["commented"] == 0
     assert coverage("ufj-2023-analista-ti-sistemas")["commented"] == 0
@@ -1215,8 +1215,9 @@ def test_access_comentarios_escondidos_ate_entrega_e_respeitam_dono():
     assert annulled.status_code == 200
     assert annulled.get_json()["annulled"] is True
     assert all(not x["officially_correct"] for x in annulled.get_json()["alternatives"])
-    not_yet = c.get(f"{route}/16", headers=ALUNO)
-    assert not_yet.status_code == 200 and not_yet.get_json()["available"] is False
+    last_general = c.get(f"{route}/30", headers=ALUNO)
+    assert last_general.status_code == 200 and last_general.get_json()["available"] is True
+    assert last_general.get_json()["annulled"] is True
     assert c.get(f"{route}/61", headers=ALUNO).status_code == 404
 
 if __name__ == "__main__":
