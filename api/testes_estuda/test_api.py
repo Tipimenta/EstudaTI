@@ -1209,6 +1209,8 @@ def test_access_comentarios_escondidos_ate_entrega_e_respeitam_dono():
     assert text["available"] is True
     assert text["answer"] == "E"
     assert len(text["alternatives"]) == 5
+    assert isinstance(text["suggested_lessons"], list)
+    assert all(set(["id", "name", "subject"]).issubset(row) for row in text["suggested_lessons"])
     annulled = c.get(f"{route}/32", headers=ALUNO)
     assert annulled.status_code == 200
     assert annulled.get_json()["annulled"] is True
