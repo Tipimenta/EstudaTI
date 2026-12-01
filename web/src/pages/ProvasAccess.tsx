@@ -30,6 +30,7 @@ type Explanation = {
   alternatives?: { letter: string; reason: string; officially_correct: boolean }[]
   annulled?: boolean; caution?: string; editorial_status?: string
   message?: string; source?: string; official_key?: string
+  suggested_lessons?: { id: number; name: string; subject: string }[]; suggestion_note?: string
 }
 const ALL = ['A', 'B', 'C', 'D', 'E']
 
@@ -337,6 +338,14 @@ export function ProvaAccessRun({ id }: { id: number }) {
                 <p className="small">{opt.reason}</p>
               </div>)}
             </div>
+            {!!explanation.suggested_lessons?.length && <div className="stack" style={{ gap: 8 }}>
+              <strong>Aulas relacionadas para reforçar esse assunto</strong>
+              {explanation.suggested_lessons.map(lesson => <a className="btn"
+                key={lesson.id} href={`#/topico/${lesson.id}`}>
+                Estudar: {lesson.name} · {lesson.subject}
+              </a>)}
+              <p className="tiny muted">{explanation.suggestion_note}</p>
+            </div>}
             <div className="small muted">
               {explanation.editorial_status}. <a href={paper.exam} target="_blank" rel="noopener noreferrer">
                 Confira o enunciado no PDF original
