@@ -1280,6 +1280,17 @@ def test_access_comentarios_ufj_especificos():
     assert item["available"] is True and len(item["alternatives"]) == 5
 
 
+
+def test_access_sugestoes_de_aulas_por_caderno():
+    from api_provas_access import _lesson_hint_terms
+    assert "DevOps" in _lesson_hint_terms("ufac-2025-analista-ti-tipo1", 31)
+    assert "Criptografia" in _lesson_hint_terms("unipampa-2026-ti-tipo1", 31)
+    assert "Armazenamento" in _lesson_hint_terms("ufj-2023-analista-ti-sistemas", 31)
+    assert "Excel" in _lesson_hint_terms("ufj-2023-analista-ti-sistemas", 24)
+    assert "Ética" in _lesson_hint_terms("unipampa-2026-ti-tipo1", 24)
+    assert not _lesson_hint_terms("caderno-inexistente", 31)
+
+
 if __name__ == "__main__":
     import inspect
 
