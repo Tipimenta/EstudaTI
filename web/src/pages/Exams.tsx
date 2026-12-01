@@ -253,7 +253,8 @@ function ExamResult({ at }: { at: Attempt }) {
 // ---------------------------------------------------------------------------
 // Desempenho
 // ---------------------------------------------------------------------------
-type Stats = { answered: number; accuracy: number | null; total_answers: number; minutes: number; streak: number; progress: number; counts: Record<string, number> | null
+type Radar = {id:number;name:string;weight:number;topics:number;lessons:number;read:number;questions:number;answered:number;correct:number;cards:number;stable:number;mastered:number;next_topic:number|null;next_action:string;next_tab:string}
+type Stats = { radar?: Radar[]; answered: number; accuracy: number | null; total_answers: number; minutes: number; streak: number; progress: number; counts: Record<string, number> | null
   by_subject: { id: number; name: string; weight: number; answered: number; correct: number; accuracy: number | null }[]
   days: { day: string; minutes: number; items: number }[]; attempts: { id: number; title: string; finished_at: string; result: Result }[] }
 
@@ -268,16 +269,29 @@ export function StatsPage() {
     <div className="page">
       <div className="page-head"><div><h1>Desempenho</h1><p>Onde você está forte e onde vale investir tempo.</p></div></div>
       <div className="row wrap" style={{ gap: 32, marginBottom: 28 }}>
-        {[['Edital dominado', pct(data.progress)], ['Acerto atual', pct(data.accuracy)], ['Questões feitas', String(data.answered)], ['Tempo de estudo', fmtMinutes(data.minutes)], ['Dias seguidos', String(data.streak)]].map(([l, v]) => (
+        {[['Progresso da trilha', pct(data.progress)], ['Acerto atual', pct(data.accuracy)], ['Questões feitas', String(data.answered)], ['Tempo total da conta', fmtMinutes(data.minutes)], ['Dias seguidos', String(data.streak)]].map(([l, v]) => (
           <div key={l}><div className="big-num">{v}</div><div className="small muted">{l}</div></div>
         ))}
       </div>
       {weak && weak.accuracy !== null && weak.accuracy < .7 && (
         <div className="notice" style={{ marginBottom: 24 }}>Seu ponto mais fraco agora é <strong>{weak.name}</strong> ({pct(weak.accuracy)} de acerto). <a href="#/questoes">Treinar questões</a></div>
       )}
+      {!!data.radar?.length && <section className="panel pad-lg stack-lg" style={{marginBottom:24}}>
+        <div><h2>Radar de preparação</h2><p className="small muted">Seu concurso atual. Leitura, prática, retenção e domínio são medidas separadas, não uma previsão de aprovação.</p></div>
+        {data.radar.map(s=><details key={s.id} className="panel pad disclosure">
+          <summary><strong>{s.name}</strong> <span className="small muted"> · {s.mastered}/{s.topics} tópicos dominados</span></summary>
+          <div className="stack" style={{marginTop:12}}>
+            {([['Aulas concluídas',s.read,s.topics],['Questões distintas respondidas',s.answered,s.questions],['Flashcards consolidados',s.stable,s.cards],['Tópicos dominados',s.mastered,s.topics]] as [string,number,number][]).map(([label,n,total])=><div key={label} className="stack" style={{gap:4}}><div className="row spread small"><span>{label}</span><strong>{total ? n+'/'+total : 'Sem conteúdo'}</strong></div><Meter value={total?Math.min(1,n/total):0}/></div>)}
+            <p className="small muted">{s.answered ? 'Acerto na última resposta: '+pct(s.correct/s.answered)+' ('+s.answered+' questões distintas).' : 'Ainda não há respostas para medir o acerto.'} {s.answered>0&&s.answered<5?'Amostra inicial; pratique mais antes de tirar conclusões.':''}</p>
+            {s.lessons<s.topics&&<p className="small muted">{s.topics-s.lessons} tópicos ainda não têm aula publicada.</p>}
+            {s.next_topic&&<a className="btn btn-sm" href={`#/topico/${s.next_topic}?aba=${s.next_tab}`}>{s.next_action}</a>}
+          </div>
+        </details>)}
+        <p className="tiny muted">Flashcards consolidados: pelo menos duas avaliações positivas registradas pelo algoritmo. Domínio: evidências de prática em mais de um dia, conforme a trilha.</p>
+      </section>}
       <div className="grid-2">
         <section className="panel pad-lg stack">
-          <h2>Por matéria</h2>
+          <h2>Acertos por matéria</h2>
           <p className="tiny muted">Acerto considera a última resposta de cada questão.</p>
           {data.by_subject.map(s => (
             <div key={s.id} className="stack" style={{ gap: 4 }}>

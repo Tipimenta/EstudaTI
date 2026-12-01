@@ -887,9 +887,11 @@ def stats():
     uid = g.user["id"]
     with tx() as db:
         e = db.one("SELECT * FROM enrollments WHERE user_id=? AND active=1", (uid,))
+        scope = " AND EXISTS (SELECT 1 FROM role_topics rt WHERE rt.topic_id=q.topic_id AND rt.role_id=?)" if e else ""
+        params = (uid,e["role_id"]) if e else (uid,)
         rows = db.q("""SELECT a.question_id, a.correct, a.seconds, q.subject_id, s.name AS subject
                        FROM answers a JOIN questions q ON q.id=a.question_id JOIN subjects s ON s.id=q.subject_id
-                       WHERE a.user_id=? ORDER BY a.id""", (uid,))
+                       WHERE a.user_id=? AND q.status='publicada'""" + scope + " ORDER BY a.id", params)
         last = {}
         for r in rows:
             last[r["question_id"]] = r
@@ -916,19 +918,20 @@ def stats():
         for i in range(28):
             d = (date.today() - timedelta(days=27 - i)).isoformat()
             days.append({"day": d, "minutes": log.get(d, {}).get("minutes", 0), "items": log.get(d, {}).get("items", 0)})
-        attempts = db.q("""SELECT id, title, finished_at, result FROM attempts WHERE user_id=? AND finished_at IS NOT NULL
-                           ORDER BY id DESC LIMIT 12""", (uid,))
+        attempts = db.q("""SELECT id, title, finished_at, result FROM attempts WHERE user_id=? AND finished_at IS NOT NULL"""
+                        + (" AND role_id=?" if e else "") + " ORDER BY id DESC LIMIT 12", params)
         for a in attempts:
             a["result"] = loads(a["result"], {})
         total_minutes = db.val("SELECT SUM(minutes) FROM study_log WHERE user_id=?", (uid,), 0)
         trail = planner.trail(db, uid, e["role_id"]) if e else None
         streak = planner.streak(db, uid)
+        radar = planner.readiness(trail) if trail else []
     answered = len(last)
     correct = sum(r["correct"] for r in last.values())
     return {"answered": answered, "accuracy": round(correct / answered, 3) if answered else None,
             "total_answers": len(rows), "minutes": total_minutes, "by_subject": by_subject, "days": days,
             "attempts": list(reversed(attempts)), "progress": trail["progress"] if trail else 0,
-            "counts": trail["counts"] if trail else None, "streak": streak}
+            "counts": trail["counts"] if trail else None, "streak": streak, "radar":radar}
 
 
 # ---------------------------------------------------------------------------

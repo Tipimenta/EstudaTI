@@ -180,6 +180,8 @@ def test_discursive_and_stats():
     assert r["score"] == 7
     s = c.get("/api/stats", headers=ALUNO).get_json()
     assert s["answered"] >= 1 and len(s["days"]) == 28
+    assert s["radar"] and sum(r["answered"] for r in s["radar"]) == s["answered"]
+    assert all(0<=r["mastered"]<=r["topics"] and 0<=r["stable"]<=r["cards"] for r in s["radar"])
 
 
 def test_spa_fallback_and_api_404():
@@ -1444,6 +1446,12 @@ def test_pmsp_catalogo_reuso_simulado_e_isolamento():
     assert c.post("/api/associacoes/answer",json={"id":"v2-t-raid","answers":[0,1,2,3]},headers=h).status_code==404
     assert seed_pmsp_once()["installed"] is False
     assert len(c.get("/api/discursivas",headers=h).get_json()["items"])==3
+    stats = c.get("/api/stats",headers=h).get_json()
+    assert len(stats["radar"]) == 5
+    assert sum(r["topics"] for r in stats["radar"]) == 72
+    assert all(r["read"]==0 and r["mastered"]==0 for r in stats["radar"])
+    assert sum(r["answered"] for r in stats["radar"]) == 0
+    assert all(r["next_topic"] and r["next_action"]=="Estudar aula" for r in stats["radar"])
 
 
 def test_edital_aluno_previa_pedido_e_revisao():

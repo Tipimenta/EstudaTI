@@ -64,7 +64,7 @@ def topic_stats(db: DB, user_id: int, topic_ids: list[int]) -> dict[int, dict]:
     for r in db.q(
         f"""SELECT q.topic_id, a.question_id, a.correct, a.created_at
             FROM answers a JOIN questions q ON q.id=a.question_id
-            WHERE a.user_id=? AND q.topic_id IN ({marks})
+            WHERE a.user_id=? AND q.status='publicada' AND q.topic_id IN ({marks})
             ORDER BY a.id""", (user_id, *topic_ids)
     ):
         tid = r["topic_id"]
@@ -83,7 +83,7 @@ def topic_stats(db: DB, user_id: int, topic_ids: list[int]) -> dict[int, dict]:
         f"""SELECT f.topic_id, COUNT(*) AS stable
             FROM reviews rv JOIN flashcards f
               ON rv.item_type='f' AND rv.item_id=f.id
-            WHERE rv.user_id=? AND f.topic_id IN ({marks})
+            WHERE rv.user_id=? AND f.status='publicada' AND f.topic_id IN ({marks})
               AND rv.reps>=2 AND rv.last_at IS NOT NULL
             GROUP BY f.topic_id""", (user_id, *topic_ids)
     ):
@@ -141,6 +141,41 @@ def trail(db: DB, user_id: int, role_id: int) -> dict:
         weighted += s["weight"] * done
     return {"subjects": subjects, "progress": round(weighted / total_w, 3), "counts": counts, "total_topics": len(ids)}
 
+
+def readiness(trail: dict) -> list[dict]:
+    """Indicadores observáveis; não representam chance de aprovação."""
+    out = []
+    for s in trail["subjects"]:
+        ts = s["topics"]
+        if not ts:
+            continue
+        read = sum(bool(t["read"]) for t in ts if t["has_lesson"])
+        lessons = sum(bool(t["has_lesson"]) for t in ts)
+        answered = sum(t["answered"] for t in ts)
+        correct = sum(t["correct"] for t in ts)
+        total_q = sum(t["n_questions"] for t in ts)
+        total_f = sum(t["n_cards"] for t in ts)
+        stable = sum(t["stable_cards"] for t in ts)
+        mastered = sum(t["status"]=="dominado" for t in ts)
+        candidate = next((t for t in ts if t["has_lesson"] and not t["read"]),None)
+        if candidate:
+            action, tab = "Estudar aula", "aula"
+        else:
+            candidate = next((t for t in ts if t["n_questions"] and t["status"]!="dominado" and (not t["answered"] or (t["accuracy"] or 0)<.75)),None)
+            if candidate:
+                action, tab = "Praticar questões", "questoes"
+            else:
+                candidate = next((t for t in ts if t["n_cards"] and t["stable_cards"]<t["n_cards"]),None)
+                action, tab = ("Revisar flashcards","flashcards") if candidate else ("Continuar trilha","aula")
+                if not candidate:
+                    candidate = next((t for t in ts if t["status"]!="dominado" and t["n_questions"]),None)
+                    if candidate:
+                        action,tab="Consolidar com questões","questoes"
+        out.append({"id":s["id"],"name":s["name"],"weight":s["weight"],"topics":len(ts),"lessons":lessons,
+                    "read":read,"questions":total_q,"answered":answered,"correct":correct,
+                    "cards":total_f,"stable":stable,"mastered":mastered,
+                    "next_topic":candidate["id"] if candidate else None,"next_action":action,"next_tab":tab})
+    return out
 
 def due_reviews(db: DB, user_id: int) -> dict:
     t = today()
