@@ -51,7 +51,7 @@ function Root() {
   let m: Record<string, string> | null
   if (needsExam || path === '/concurso') page = <ChooseExam me={me} onDone={loadMe} />
   else if (path === '/descobrir') page = <DiscoveryPage me={me} />
-  else if (path === '/birigui') page = <BiriguiAccessPage />
+  else if (path === '/birigui') page = <BiriguiAccessPage isAdmin={me.user.is_admin} />
   else if (path === '/' || path === '/hoje') page = <Today me={me} />
   else if (path === '/trilha') page = <Trail />
   else if ((m = match('/topico/:id', path))) page = <TopicPage key={m.id} id={Number(m.id)} />
