@@ -38,7 +38,7 @@ export function Simulados({ me }: { me: Me }) {
       <div className="grid-2">
         <div className="stack-lg">
           <section className="panel pad-lg stack">
-            <h2>Simulado do seu edital</h2>
+            <div className="row wrap" style={{ justifyContent: "space-between", alignItems: "center" }}><h2>Simulado do seu edital</h2><a className="btn btn-sm" href="#/provas-access">Provas reais ACCESS</a></div>
             <p className="muted">Questões sorteadas com o peso de cada matéria de {me.active?.role || 'seu cargo'}, priorizando as que você ainda não fez.</p>
             <div className="seg" role="group" aria-label="Número de questões">{[20, 40, 60, 80, 100].map(v => <button key={v} aria-pressed={n === v} onClick={() => setN(v)}>{v}</button>)}</div>
             <p className="tiny muted">Tempo: {fmtMinutes(Math.round(n * (me.active?.question_style === 'certo_errado' ? 2 : 3)))}</p>
@@ -46,6 +46,7 @@ export function Simulados({ me }: { me: Me }) {
           </section>
           <section>
             <h2 style={{ marginBottom: 12 }}>Provas anteriores</h2>
+            <p className="small muted"><a href="#/provas-access">Três provas reais da ACCESS já estão disponíveis para marcar respostas e corrigir sem importar PDF.</a> Outras provas importadas pela Administração aparecem abaixo.</p>
             <div className="panel">
               {data.exams.length ? data.exams.map(p => (
                 <div key={p.id} className="list-row">
