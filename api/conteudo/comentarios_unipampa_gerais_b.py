@@ -1,4 +1,4 @@
-"""UNIPAMPA 2026, questões 21–30, exceto 24 (ordem divergente)."""
+"""UNIPAMPA 2026, questões 21–30, ordem da questão 24 conferida no PDF Tipo 1."""
 EXPLANATIONS = {
   "21": {
     "topic": "Convalidação, órgãos e gestão de pessoas",
@@ -38,6 +38,19 @@ EXPLANATIONS = {
     "notes": "",
     "editorial": "Comentário autoral; alternativas comparadas com o gabarito cadastrado.",
     "reference": "https://magnaconcursos.com/questoes/concursos/unipampa-instituto-access-2026-reaplicacao/analista-ti-reaplicacao?numPage=3"
+  },
+  "24": {
+    "topic": "Ética pública: impessoalidade e favorecimento",
+    "lesson": "O Decreto 1.171/1994 veda utilizar prerrogativas e facilidades da função para beneficiar a si ou terceiros. O favorecimento indevido contraria a ética mesmo sem vantagem financeira ou prejuízo comprovado. A sequência é V,F,V,V.",
+    "options": [
+      "V,V,F,V: erra ao exigir vantagem econômica ou prejuízo e ao admitir exceção por vínculo pessoal.",
+      "F,F,V,V: nega indevidamente que usar prerrogativas do cargo para favorecer terceiro seja infração ética.",
+      "F,V,V,F: nega a infração, exige resultado financeiro e supõe que formalidades legitimam desvio de finalidade.",
+      "V,F,V,V: reconhece a vedação ao favorecimento e a irrelevância do vínculo pessoal ou de ganho financeiro."
+    ],
+    "notes": "Ordem conferida visualmente no PDF da reaplicação Tipo 1, branco, página 11 do arquivo (página impressa 9). A opção D corresponde à sequência correta.",
+    "editorial": "Comentário autoral baseado no caderno Tipo 1 e gabarito cadastrado.",
+    "reference": "https://arquivos.qconcursos.com/prova/arquivo_prova/158769/instituto-access-2026-unipampa-analista-de-tecnologia-da-informacao-reaplicacao-prova.pdf#page=11"
   },
   "25": {
     "topic": "Órgãos públicos: classificação",
