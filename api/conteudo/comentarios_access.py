@@ -15,6 +15,7 @@ from .comentarios_ufac_gerais_a import EXPLANATIONS as D
 from .comentarios_ufac_gerais_b import EXPLANATIONS as E
 from .comentarios_unipampa_ti import EXPLANATIONS as U
 from .comentarios_unipampa_gerais_a import EXPLANATIONS as UG
+from .comentarios_unipampa_gerais_b import EXPLANATIONS as UG2
 from .provas_access_oficiais import PAPERS
 
 OFFICIAL_SLUG = "ufac-2025-analista-ti-tipo1"
@@ -37,7 +38,7 @@ for number, item in EXPLANATIONS.items():
 
 UNIPAMPA_SLUG = "unipampa-2026-ti-tipo1"
 PAPERS_BY_SLUG = {p["slug"]: p for p in PAPERS}
-BY_PAPER = {OFFICIAL_SLUG: EXPLANATIONS, UNIPAMPA_SLUG: {int(n): v for part in (U, UG) for n, v in part.items()}}
+BY_PAPER = {OFFICIAL_SLUG: EXPLANATIONS, UNIPAMPA_SLUG: {int(n): v for part in (U, UG, UG2) for n, v in part.items()}}
 for slug, items in BY_PAPER.items():
     paper = PAPERS_BY_SLUG[slug]
     for number, item in items.items():
