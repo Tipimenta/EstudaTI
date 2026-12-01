@@ -118,8 +118,20 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
         <div className="row wrap" style={{ gap: 10 }}>
           <a className="btn btn-primary" href="#/trilha">Continuar aulas</a>
           <a className="btn" href="#/questoes">Treinar questões</a>
+          <a className="btn" href="#/associacoes">Aprender por associação</a>
           <a className="btn" href="#/revisao">Revisar flashcards</a>
           <a className="btn" href="#/desempenho">Analisar erros</a>
+        </div>
+      </div>
+
+      <div className="panel pad-lg stack">
+        <h2>Aprender por Associação — sem ficar só lendo</h2>
+        <p>Relacione conceitos e definições, organize processos, resolva situações reais
+          e complete analogias. São 24 atividades que cobrem os quatro blocos da prova
+          com explicação de cada resposta e acompanhamento das tentativas.</p>
+        <div className="row wrap">
+          <a className="btn btn-primary" href="#/associacoes">Começar treino por associação</a>
+          <span className="small muted">Aprendizado ativo para fixar ideias e aplicar regras.</span>
         </div>
       </div>
 
