@@ -950,7 +950,7 @@ def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
     with tx() as db:
         assert db.val("SELECT COUNT(*) FROM schema_migrations WHERE version=?", (KEY,), 0) == 1
         topics_in_db = db.q("""
-            SELECT t.id, l.body FROM topics t
+            SELECT t.id, t.name, l.body FROM topics t
             JOIN lessons l ON l.topic_id=t.id
             WHERE t.name LIKE ?
         """, ("%ACCESS 2027: TI · %",))
@@ -963,8 +963,11 @@ def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
                 AND e.org='Prefeitura de Birigui/SP'
                 AND r.name='Analista de Tecnologia da Informação'
             """, (row["id"],))
-            assert db.val("SELECT COUNT(*) FROM flashcards WHERE topic_id=?",
-                          (row["id"],), 0) == 4
+            stored = db.q("SELECT front,back FROM flashcards WHERE topic_id=?", (row["id"],))
+            original = next(t for t in topics if t["name"] == row["name"])
+            assert all(any(r["front"] == card["front"] and r["back"] == card["back"]
+                           for r in stored) for card in original["flashcards"])
+            assert len(stored) >= 4
             questions = db.q(
                 "SELECT options,rationales FROM questions WHERE topic_id=?",
                 (row["id"],))
