@@ -23,7 +23,7 @@ QUESTIONS = [
   ],
   [
     "Língua Portuguesa",
-    "Período composto: coordenação e subordinação",
+    "ACCESS 2027: Português · Período composto: coordenação e subordinação",
     "Leia o trecho autoral: \"Embora o sistema estivesse disponível, a recepção não conseguiu autenticar os atendentes; por isso, utilizou o procedimento de contingência.\" A respeito das relações semânticas, julgue: I. \"Embora\" estabelece concessão. II. \"Por isso\" introduz conclusão/consequência do problema descrito. III. O trecho afirma que o sistema de fato estava completamente desligado. Assinale a alternativa correta.",
     [
       "Apenas I.",
@@ -42,7 +42,7 @@ QUESTIONS = [
   ],
   [
     "Língua Portuguesa",
-    "Crase: fusão da preposição com artigo",
+    "ACCESS 2027: Português · Crase: fusão da preposição com artigo",
     "Um comunicado institucional apresenta as frases: I. \"A equipe se dirigiu à unidade de saúde.\" II. \"O técnico começou à verificar os logs.\" III. \"Entregamos o relatório às supervisoras.\" Considere as regras gerais de regência e crase na norma-padrão. Em quais frases o acento grave está empregado adequadamente?",
     [
       "Somente I.",
@@ -61,7 +61,7 @@ QUESTIONS = [
   ],
   [
     "Língua Portuguesa",
-    "Concordância verbal",
+    "ACCESS 2027: Português · Concordância verbal",
     "Uma nota técnica contém: \"Havia vários serviços indisponíveis, mas existiam dois servidores de contingência. Faz dois meses que a solução foi implantada.\" Considere as três formas verbais destacadas (\"havia\", \"existiam\", \"faz\"). A sequência de julgamentos é: I. \"Havia\" está adequado no sentido de existir. II. \"Existiam\" concorda com sujeito plural. III. \"Faz\" deveria obrigatoriamente estar no plural.",
     [
       "V, V, F.",
