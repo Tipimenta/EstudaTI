@@ -975,6 +975,88 @@ def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
         assert db.val("SELECT COUNT(*) FROM answers", (), 0) == old_answers
 
 
+
+def test_associacoes_catalogo_quatro_blocos_e_gabarito_escondido():
+    from conteudo.associacoes_access import ACTIVITIES
+    from collections import Counter
+    assert len(ACTIVITIES) == 24
+    assert len({x["id"] for x in ACTIVITIES}) == 24
+    blocks = Counter(x["area"] for x in ACTIVITIES)
+    modes = Counter(x["mode"] for x in ACTIVITIES)
+    assert len(blocks) == 4 and set(blocks.values()) == {6}
+    assert set(modes) == {"ligar", "ordem", "situacao", "analogia"}
+    assert c.get("/api/associacoes").status_code == 401
+    response = c.get("/api/associacoes", headers=ALUNO)
+    assert response.status_code == 200
+    catalog = response.get_json()
+    assert len(catalog["activities"]) == catalog["total"] == 24
+    for item in catalog["activities"]:
+        assert "answer" not in item
+        assert "why" not in item
+        assert "pairs" not in item
+        if item["mode"] == "ligar":
+            assert len(item["left"]) == len(item["right"]) == 4
+        elif item["mode"] == "ordem":
+            assert len(item["steps"]) == 4
+        else:
+            assert len(item["options"]) == 4
+
+
+def test_associacoes_resultado_parcial_repeticao_e_isolamento_por_usuario():
+    from conteudo.associacoes_access import ACTIVITIES
+    from api_associacoes import PERM
+    from db import tx
+    matching = next(x for x in ACTIVITIES if x["mode"] == "ligar")
+    wrong = c.post("/api/associacoes/answer",
+                   json={"id": matching["id"], "answers": [0, 1, 2, 3]},
+                   headers=ALUNO)
+    assert wrong.status_code == 200
+    assert wrong.get_json()["correct"] is False
+    correct = [PERM.index(i) for i in range(4)]
+    ok = c.post("/api/associacoes/answer",
+                json={"id": matching["id"], "answers": correct}, headers=ALUNO)
+    assert ok.status_code == 200
+    res = ok.get_json()
+    assert res["correct"] is True and res["score"] == 1
+    assert res["solution"] == correct
+    assert res["progress"]["best_score"] == 1
+    assert res["progress"]["tries"] == 2
+    assert "explanation" in res
+    assert c.post("/api/associacoes/answer",
+                  json={"id": matching["id"], "answers": [0, 0, 1, 2]},
+                  headers=ALUNO).status_code == 400
+    assert c.post("/api/associacoes/answer",
+                  json={"id": matching["id"], "answers": [True, 1, 2, 3]},
+                  headers=ALUNO).status_code == 400
+    other = auth("outra-associacao@teste.local", "Outra pessoa")
+    catalog = c.get("/api/associacoes", headers=other).get_json()
+    assert catalog["mastered"] == 0
+    assert matching["id"] not in catalog["progress"]
+    with tx() as db:
+        rows = db.q("SELECT * FROM association_results WHERE activity_id=?",
+                    (matching["id"],))
+        assert len(rows) == 1
+
+
+def test_associacoes_ordenacao_casos_analogias_e_dados_invalidos():
+    from conteudo.associacoes_access import ACTIVITIES
+    from api_associacoes import PERM
+    for kind in ("ordem", "situacao", "analogia"):
+        item = next(x for x in ACTIVITIES if x["mode"] == kind)
+        payload = {"id": item["id"], "answers": [PERM.index(i) for i in range(4)]}
+        if kind != "ordem":
+            payload = {"id": item["id"], "choice": item["answer"]}
+        result = c.post("/api/associacoes/answer", json=payload, headers=ALUNO)
+        assert result.status_code == 200
+        assert result.get_json()["correct"] is True
+        assert result.get_json()["progress"]["best_score"] == 1
+    assert c.post("/api/associacoes/answer",
+                  json={"id": "nao-existe", "choice": 1},
+                  headers=ALUNO).status_code == 404
+    assert c.post("/api/associacoes/answer",
+                  json={"id": "m-conjuntos", "choice": 99},
+                  headers=ALUNO).status_code == 400
+
 if __name__ == "__main__":
     import inspect
 
