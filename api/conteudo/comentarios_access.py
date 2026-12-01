@@ -14,6 +14,7 @@ from .comentarios_ufac_ti_c import EXPLANATIONS as C
 from .comentarios_ufac_gerais_a import EXPLANATIONS as D
 from .comentarios_ufac_gerais_b import EXPLANATIONS as E
 from .comentarios_unipampa_ti import EXPLANATIONS as U
+from .comentarios_unipampa_gerais_a import EXPLANATIONS as UG
 from .provas_access_oficiais import PAPERS
 
 OFFICIAL_SLUG = "ufac-2025-analista-ti-tipo1"
@@ -36,7 +37,7 @@ for number, item in EXPLANATIONS.items():
 
 UNIPAMPA_SLUG = "unipampa-2026-ti-tipo1"
 PAPERS_BY_SLUG = {p["slug"]: p for p in PAPERS}
-BY_PAPER = {OFFICIAL_SLUG: EXPLANATIONS, UNIPAMPA_SLUG: {int(n): v for n, v in U.items()}}
+BY_PAPER = {OFFICIAL_SLUG: EXPLANATIONS, UNIPAMPA_SLUG: {int(n): v for part in (U, UG) for n, v in part.items()}}
 for slug, items in BY_PAPER.items():
     paper = PAPERS_BY_SLUG[slug]
     for number, item in items.items():
@@ -83,5 +84,6 @@ def get_explanation(paper_slug: str, question: int, answer: str) -> dict | None:
         "caution": item.get("notes", ""),
         "source": paper["exam"],
         "official_key": paper["key_url"],
+        "question_reference": item.get("reference", paper["exam"]),
         "editorial_status": "autoral — baseado na prova real e gabarito, não é comentário oficial da banca",
     }
