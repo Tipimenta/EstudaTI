@@ -1169,7 +1169,7 @@ def test_access_comentarios_ufac_completos_por_alternativa_e_anuladas():
     assert set(EXPLANATIONS) == set(range(1, 61))
     assert coverage(uf["slug"])["commented"] == 60
     assert coverage(uf["slug"])["total"] == 60
-    assert coverage("unipampa-2026-ti-tipo1")["commented"] == 0
+    assert coverage("unipampa-2026-ti-tipo1")["commented"] == 20
     assert coverage("ufj-2023-analista-ti-sistemas")["commented"] == 0
     for number in sorted(EXPLANATIONS):
         key = uf["answer_key"][number-1]
@@ -1219,6 +1219,31 @@ def test_access_comentarios_escondidos_ate_entrega_e_respeitam_dono():
     assert last_general.status_code == 200 and last_general.get_json()["available"] is True
     assert last_general.get_json()["annulled"] is True
     assert c.get(f"{route}/61", headers=ALUNO).status_code == 404
+
+
+def test_access_comentarios_unipampa_quatro_alternativas():
+    from conteudo.comentarios_access import coverage, get_explanation
+    from conteudo.provas_access_oficiais import PAPERS
+    p = next(p for p in PAPERS if p["slug"] == "unipampa-2026-ti-tipo1")
+    slug = p["slug"]
+    assert coverage(slug)["commented"] == 20
+    assert coverage(slug)["total"] == 50
+    assert coverage(slug)["status"] == "parcial"
+    assert get_explanation(slug, 1, p["answer_key"][0]) is None
+    for n in range(31, 51):
+        key = p["answer_key"][n-1]
+        item = get_explanation(slug, n, key)
+        assert item["answer"] == key
+        assert [v["letter"] for v in item["alternatives"]] == list("ABCD")
+        assert [v["letter"] for v in item["alternatives"] if v["officially_correct"]] == [key]
+        assert item["source"] == p["exam"] and item["official_key"] == p["key_url"]
+    aid = c.post(f"/api/provas-access/{slug}/start", json={}, headers=ALUNO).get_json()["id"]
+    route = f"/api/provas-access/attempts/{aid}/explanations"
+    assert c.get(f"{route}/31", headers=ALUNO).status_code == 403
+    assert c.post(f"/api/provas-access/attempts/{aid}/finish", json={}, headers=ALUNO).status_code == 200
+    item = c.get(f"{route}/31", headers=ALUNO).get_json()
+    assert item["available"] is True and len(item["alternatives"]) == 4
+
 
 if __name__ == "__main__":
     import inspect
