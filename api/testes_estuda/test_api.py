@@ -1159,6 +1159,64 @@ def test_provas_access_gabarito_anulado_e_historico_por_aluno():
     assert len(data["attempts"]) == 1
     assert data["attempts"][0]["slug"] == "ufj-2023-analista-ti-sistemas"
 
+
+
+def test_access_comentarios_ufac_completos_por_alternativa_e_anuladas():
+    from conteudo.comentarios_access import EXPLANATIONS, coverage, get_explanation
+    from conteudo.provas_access_oficiais import PAPERS
+    uf = next(p for p in PAPERS if p["slug"] == "ufac-2025-analista-ti-tipo1")
+    assert len(EXPLANATIONS) == 30
+    assert set(EXPLANATIONS) == set(range(31, 61))
+    assert coverage(uf["slug"])["commented"] == 30
+    assert coverage(uf["slug"])["total"] == 60
+    assert coverage("unipampa-2026-ti-tipo1")["commented"] == 0
+    assert coverage("ufj-2023-analista-ti-sistemas")["commented"] == 0
+    for number in range(31, 61):
+        key = uf["answer_key"][number-1]
+        info = get_explanation(uf["slug"], number, key)
+        assert info is not None
+        assert info["topic"] and len(info["theory"]) >= 120
+        assert len(info["alternatives"]) == 5
+        assert [o["letter"] for o in info["alternatives"]] == list("ABCDE")
+        assert len({o["reason"] for o in info["alternatives"]}) == 5
+        assert all(len(o["reason"]) >= 55 for o in info["alternatives"])
+        if key == "X":
+            assert info["annulled"] and info["answer"] == "ANULADA"
+            assert not any(o["officially_correct"] for o in info["alternatives"])
+            assert info["caution"]
+        else:
+            assert not info["annulled"] and info["answer"] == key
+            assert [o["letter"] for o in info["alternatives"]
+                    if o["officially_correct"]] == [key]
+    assert uf["answer_key"][31] == "X" and uf["answer_key"][44] == "X"
+    assert "DNS reverso" in EXPLANATIONS[51]["notes"]
+    assert get_explanation("ufj-2023-analista-ti-sistemas", 31, "E") is None
+
+
+def test_access_comentarios_escondidos_ate_entrega_e_respeitam_dono():
+    slug = "ufac-2025-analista-ti-tipo1"
+    aid = c.post(f"/api/provas-access/{slug}/start",
+                 json={}, headers=ALUNO).get_json()["id"]
+    route = f"/api/provas-access/attempts/{aid}/explanations"
+    assert c.get(f"{route}/31").status_code == 401
+    assert c.get(f"{route}/31", headers=ALUNO).status_code == 403
+    assert c.get(f"{route}/31", headers=ADMIN).status_code == 404
+    assert c.post(f"/api/provas-access/attempts/{aid}/finish",
+                  json={}, headers=ALUNO).status_code == 200
+    first = c.get(f"{route}/31", headers=ALUNO)
+    assert first.status_code == 200
+    text = first.get_json()
+    assert text["available"] is True
+    assert text["answer"] == "E"
+    assert len(text["alternatives"]) == 5
+    annulled = c.get(f"{route}/32", headers=ALUNO)
+    assert annulled.status_code == 200
+    assert annulled.get_json()["annulled"] is True
+    assert all(not x["officially_correct"] for x in annulled.get_json()["alternatives"])
+    not_yet = c.get(f"{route}/7", headers=ALUNO)
+    assert not_yet.status_code == 200 and not_yet.get_json()["available"] is False
+    assert c.get(f"{route}/61", headers=ALUNO).status_code == 404
+
 if __name__ == "__main__":
     import inspect
 
