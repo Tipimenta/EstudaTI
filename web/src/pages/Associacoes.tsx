@@ -33,6 +33,9 @@ export function AssociacoesPage() {
   const { data, error, loading, reload, setData } = useApi<Catalog>('/associacoes')
   const toast = useToast()
   const [area, setArea] = useState(AREAS[0])
+  const areas = useMemo(()=>[AREAS[0],...Array.from(new Set((data?.activities||[]).map(a=>a.area)))],[data?.activities])
+  const [unseen,setUnseen] = useState(false)
+  const [sessionIds,setSessionIds] = useState<string[]|null>(null)
   const [mode, setMode] = useState<Mode | 'todos'>('todos')
   const [index, setIndex] = useState(0)
   const [selectedLeft, setSelectedLeft] = useState<number | null>(null)
@@ -51,8 +54,8 @@ export function AssociacoesPage() {
   }, [data])
 
   const filtered = useMemo(() => (data?.activities || []).filter(a =>
-    (area === AREAS[0] || a.area === area) && (mode === 'todos' || a.mode === mode)
-  ), [data?.activities, area, mode])
+    (area === AREAS[0] || a.area === area) && (mode === 'todos' || a.mode === mode) && (!unseen || sessionIds?.includes(a.id))
+  ), [data?.activities, area, mode, unseen, sessionIds])
   const current = filtered[Math.min(index, Math.max(0, filtered.length - 1))]
   const completed = (data?.activities || []).filter(a =>
     (data?.progress[a.id]?.best_score || 0) >= 0.999
@@ -68,6 +71,8 @@ export function AssociacoesPage() {
   function changeFilters(nextArea: string, nextMode: Mode | 'todos') {
     setArea(nextArea)
     setMode(nextMode)
+    setUnseen(false)
+    setSessionIds(null)
     setIndex(0)
     reset()
   }
@@ -145,7 +150,7 @@ export function AssociacoesPage() {
           <label className="field">
             <span>Matéria</span>
             <select className="select" value={area} onChange={e => changeFilters(e.target.value, mode)}>
-              {AREAS.map(x => <option key={x}>{x}</option>)}
+              {areas.map(x => <option key={x}>{x}</option>)}
             </select>
           </label>
           <label className="field">
@@ -155,6 +160,7 @@ export function AssociacoesPage() {
             </select>
           </label>
         </div>
+        <div className="row wrap"><button className="btn btn-sm" aria-pressed={unseen} onClick={()=>{setUnseen(!unseen);setSessionIds(unseen?null:data.activities.filter(a=>(data.progress[a.id]?.tries||0)===0).map(a=>a.id));setIndex(0);reset()}}>{unseen?"Mostrar todas":"Praticar só inéditas"}</button><span className="small muted">{filtered.length} atividades neste filtro</span></div>
         <p className="small muted">{MODES.find(x => x.id === mode)?.explain}</p>
       </section>
 
@@ -273,7 +279,7 @@ export function AssociacoesPage() {
       <section className="panel pad-lg stack">
         <h2>Seu treino por matéria</h2>
         <div className="grid-2">
-          {AREAS.slice(1).filter(name => data.activities.some(a => a.area === name)).map(name => {
+          {areas.slice(1).map(name => {
             const subset = data.activities.filter(a => a.area === name)
             const mastered = subset.filter(a => (data.progress[a.id]?.best_score || 0) >= 0.999).length
             return <button key={name} className="assoc-area" onClick={() => changeFilters(name, 'todos')}>

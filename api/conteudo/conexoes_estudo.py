@@ -1,5 +1,6 @@
 """Relações didáticas autorais: apenas títulos reais de tópicos publicados do cargo ativo."""
 from .associacoes_access import ACTIVITIES
+from .associacoes_v2 import ACTIVITIES_V2
 
 GROUPS = [
   [
@@ -204,7 +205,7 @@ GROUPS = [
 ]
 
 def connections_for(topic, candidates):
-    title = topic["name"].partition(" · ")[2]
+    title = topic["name"].split(" · ",1)[-1]
     linked = {}
     activities = {}
     catalog = {a["id"]: a for a in ACTIVITIES}
@@ -220,4 +221,11 @@ def connections_for(topic, candidates):
         if activity_id in catalog:
             a = catalog[activity_id]
             activities[activity_id] = {"id": activity_id, "title": a["title"]}
-    return {"related": list(linked.values())[:6], "associations": list(activities.values())[:3]}
+    for a in ACTIVITIES_V2:
+        if title in a["topics"]:
+            activities[a["id"]] = {"id":a["id"],"title":a["title"]}
+            for row in candidates:
+                other = row["name"].split(" · ",1)[-1]
+                if row["id"] != topic["id"] and other != title and other in a["topics"]:
+                    linked.setdefault(row["id"],{"id":row["id"],"name":row["name"],"reason":a["title"]})
+    return {"related": list(linked.values())[:6], "associations": list(activities.values())[:5]}

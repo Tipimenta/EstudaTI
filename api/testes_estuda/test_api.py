@@ -992,7 +992,7 @@ def test_associacoes_catalogo_quatro_blocos_e_gabarito_escondido():
     response = c.get("/api/associacoes", headers=ALUNO)
     assert response.status_code == 200
     catalog = response.get_json()
-    assert len(catalog["activities"]) == catalog["total"] == 24
+    assert len(catalog["activities"]) == catalog["total"] > 24
     for item in catalog["activities"]:
         assert "answer" not in item
         assert "why" not in item
@@ -1395,7 +1395,8 @@ def test_conexoes_didaticas_e_meta_restante():
     assert any("Crase:" in t["name"] for t in payload["related"])
     assert any(a["id"] == "p-crase" for a in payload["associations"])
     ids = {t["id"] for t in topics}
-    activity_ids = {a["id"] for a in ACTIVITIES}
+    from conteudo.associacoes_v2 import ACTIVITIES_V2
+    activity_ids = {a["id"] for a in ACTIVITIES+ACTIVITIES_V2}
     for t in topics:
         links = connections_for(t, topics)
         assert all(x["id"] in ids and x["id"] != t["id"] for x in links["related"])
@@ -1436,6 +1437,11 @@ def test_pmsp_catalogo_reuso_simulado_e_isolamento():
     assert Counter(q["subject"] for q in at["questions"])==QUOTAS
     assert all(len(q["options"])==5 and "answer" not in q for q in at["questions"])
     assert c.get(f"/api/attempts/{aid}",headers=ALUNO).status_code==404
+    catalog = c.get("/api/associacoes",headers=h).get_json()
+    assert catalog["total"] > 12
+    assert not any(a["area"]=="Conhecimentos Específicos - TI" for a in catalog["activities"])
+    assert any(a["area"]=="Administração pública" for a in catalog["activities"])
+    assert c.post("/api/associacoes/answer",json={"id":"v2-t-raid","answers":[0,1,2,3]},headers=h).status_code==404
     assert seed_pmsp_once()["installed"] is False
     assert len(c.get("/api/discursivas",headers=h).get_json()["items"])==3
 
@@ -1464,6 +1470,18 @@ def test_catalogo_publicado_compartilhado_entre_contas():
     assert admin.get_json()["roles"] == aluno.get_json()["roles"]
     names = {r["name"] for r in aluno.get_json()["roles"]}
     assert {"Aluno-Soldado PM", "Analista de Tecnologia da Informação"} <= names
+
+
+def test_associacoes_v2_catalogo_e_correcao():
+    from conteudo.associacoes_v2 import ACTIVITIES_V2
+    assert len(ACTIVITIES_V2)==48
+    assert len({a["id"] for a in ACTIVITIES_V2})==48
+    enroll(ALUNO)
+    catalog=c.get("/api/associacoes",headers=ALUNO).get_json()
+    item=next(a for a in catalog["activities"] if a["id"]=="v2-p-crase")
+    original=next(a for a in ACTIVITIES_V2 if a["id"]==item["id"])
+    solution=[item["right"].index(pair[1]) for pair in original["pairs"]]
+    assert c.post("/api/associacoes/answer",json={"id":item["id"],"answers":solution},headers=ALUNO).get_json()["correct"]
 
 
 if __name__ == "__main__":

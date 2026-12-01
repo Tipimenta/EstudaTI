@@ -241,6 +241,9 @@ def topic(tid: int):
                     JOIN lessons l ON l.topic_id=t.id AND l.status='publicado'
                     WHERE rt.role_id=? ORDER BY t.position,t.id""", (e["role_id"],))
                 connections = connections_for(t, candidates)
+                from api_associacoes import available_activities
+                allowed = {a["id"] for a in available_activities(db,g.user["id"])}
+                connections["associations"] = [a for a in connections["associations"] if a["id"] in allowed]
             if tid in ids:
                 i = ids.index(tid)
                 nav["prev"] = ordered[i - 1] if i > 0 else None
