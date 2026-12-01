@@ -9,6 +9,7 @@ export function getToken(): string {
   try { return localStorage.getItem(TOKEN_KEY) || '' } catch { return '' }
 }
 export function setToken(t: string) {
+  if (t !== getToken()) clearReadCache()
   try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY) } catch { /* sem armazenamento */ }
 }
 
@@ -21,49 +22,113 @@ type Listener = () => void
 const unauthorizedListeners = new Set<Listener>()
 export function onUnauthorized(fn: Listener) { unauthorizedListeners.add(fn); return () => { unauthorizedListeners.delete(fn) } }
 
-export async function api<T = any>(path: string, opts: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
+// Cache exclusivamente em memória, por sessão. Nunca armazena sessões de prova,
+// sorteios de questões, respostas de IA, dados administrativos ou gabaritos.
+type CacheEntry = { value: unknown; expires: number }
+const readCache = new Map<string, CacheEntry>()
+const pendingReads = new Map<string, Promise<unknown>>()
+const changeListeners = new Set<Listener>()
+let cacheEpoch = 0
+function clearReadCache() { cacheEpoch++; readCache.clear(); pendingReads.clear() }
+export function onStudyChange(fn: Listener) { changeListeners.add(fn); return () => { changeListeners.delete(fn) } }
+function notifyChange() { clearReadCache(); changeListeners.forEach(fn => fn()) }
+function ttl(path: string) {
+  if (/^\/topics\/\d+(\/flashcards)?$/.test(path)) return 120_000
+  if (['/today','/trail','/flashcards/library','/review/count','/filters'].includes(path)) return 60_000
+  return 0
+}
+function cacheKey(path: string, token: string) { return token + '|' + path }
+function cached<T>(path: string | null): T | null {
+  if (!path || !ttl(path) || !getToken()) return null
+  const key = cacheKey(path, getToken())
+  const item = readCache.get(key)
+  if (!item || item.expires <= Date.now()) { readCache.delete(key); return null }
+  return item.value as T
+}
+type ApiOptions = { method?: string; body?: unknown; form?: FormData; fresh?: boolean }
+async function requestApi<T>(path: string, opts: ApiOptions, token: string, method: string): Promise<T> {
   const headers: Record<string, string> = {}
-  const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
   let body: BodyInit | undefined
   if (opts.form) body = opts.form
   else if (opts.body !== undefined) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.body) }
   let res: Response
-  try {
-    res = await fetch(`/api${path}`, { method: opts.method || (body ? 'POST' : 'GET'), headers, body })
-  } catch {
-    throw new ApiError(0, 'Sem conexão com o servidor. Verifique sua internet e tente de novo.')
-  }
+  try { res = await fetch(`/api${path}`, { method, headers, body, cache: 'no-store' }) }
+  catch { throw new ApiError(0, 'Sem conexão com o servidor. Verifique sua internet e tente de novo.') }
   let data: any = null
   try { data = await res.json() } catch { data = null }
   if (!res.ok) {
-    if (res.status === 401 && token) unauthorizedListeners.forEach(fn => fn())
+    if (res.status === 401 && token && token === getToken()) unauthorizedListeners.forEach(fn => fn())
     throw new ApiError(res.status, data?.error || `Erro ${res.status}.`)
   }
   return data as T
 }
 
-/** Carrega dados e expõe recarregar; mantém os dados anteriores enquanto recarrega (sem piscar). */
+export async function api<T = any>(path: string, opts: ApiOptions = {}): Promise<T> {
+  const token = getToken()
+  const method = (opts.method || (opts.body !== undefined || opts.form ? 'POST' : 'GET')).toUpperCase()
+  const duration = method === 'GET' && token ? ttl(path) : 0
+  if (!duration) {
+    const result = await requestApi<T>(path, opts, token, method)
+    if (method !== 'GET' && token === getToken()) notifyChange()
+    return result
+  }
+  const key = cacheKey(path, token)
+  if (!opts.fresh) {
+    const hit = cached<T>(path)
+    if (hit !== null) return hit
+  }
+  const active = pendingReads.get(key)
+  if (active) return active as Promise<T>
+  const epoch = cacheEpoch
+  const promise = requestApi<T>(path, opts, token, method).then(result => {
+    if (epoch === cacheEpoch && token === getToken() && result !== null) {
+      readCache.delete(key)
+      readCache.set(key, { value: result, expires: Date.now() + duration })
+      while (readCache.size > 32) { const oldest = readCache.keys().next().value; if (oldest !== undefined) readCache.delete(oldest); else break }
+    }
+    return result
+  })
+  pendingReads.set(key, promise)
+  try { return await promise }
+  finally { if (pendingReads.get(key) === promise) pendingReads.delete(key) }
+}
+
+// Pré-carrega somente conteúdo de leitura autorizado pelo cache, sem fila infinita.
+export function prefetch(path: string) {
+  if (!getToken() || !ttl(path) || cached(path) !== null) return
+  const connection = (navigator as Navigator & {connection?: {saveData?: boolean; effectiveType?: string}}).connection
+  if (connection?.saveData || ['slow-2g','2g'].includes(connection?.effectiveType || '')) return
+  void api(path).catch(() => {})
+}
+
+/** Dados por rota: cache imediato na volta; recarregar explicitamente sempre consulta a API. */
 export function useApi<T = any>(path: string | null, deps: unknown[] = []) {
-  const [data, setData] = useState<T | null>(null)
-  const [error, setError] = useState<string>('')
-  const [loading, setLoading] = useState<boolean>(!!path)
+  const [state, setState] = useState<{ path: string | null; data: T | null; error: string; loading: boolean }>(() => {
+    const hit = cached<T>(path)
+    return { path, data: hit, error: '', loading: !!path && hit === null }
+  })
   const seq = useRef(0)
-  const load = useCallback(async () => {
-    if (!path) { setLoading(false); return }
+  const load = useCallback(async (fresh: boolean = false) => {
     const my = ++seq.current
-    setLoading(true)
+    if (!path) { setState({ path, data: null, error: '', loading: false }); return }
+    const hit = fresh ? null : cached<T>(path)
+    if (hit !== null) { setState({ path, data: hit, error: '', loading: false }); return }
+    setState(prev => ({ path, data: prev.path === path ? prev.data : null, error: '', loading: true }))
     try {
-      const d = await api<T>(path)
-      if (my === seq.current) { setData(d); setError('') }
+      const d = await api<T>(path, { fresh })
+      if (my === seq.current) setState({ path, data: d, error: '', loading: false })
     } catch (e) {
-      if (my === seq.current) setError((e as Error).message)
-    } finally {
-      if (my === seq.current) setLoading(false)
+      if (my === seq.current) setState(prev => ({ path, data: prev.path === path ? prev.data : null, error: (e as Error).message, loading: false }))
     }
   }, [path])
-  useEffect(() => { load() }, [load, ...deps])
-  return { data, error, loading, reload: load, setData }
+  const reload = useCallback(() => load(true), [load])
+  useEffect(() => { void load(); return () => { seq.current++ } }, [load, ...deps])
+  const setData = useCallback((value: T | null | ((prev: T | null) => T | null)) => {
+    setState(prev => ({ ...prev, path, data: typeof value === 'function' ? (value as (p: T | null) => T | null)(prev.path === path ? prev.data : null) : value }))
+  }, [path])
+  const hit = state.path === path ? state.data : cached<T>(path)
+  return { data: hit, error: state.path === path ? state.error : '', loading: state.path === path ? state.loading : !!path && hit === null, reload, setData }
 }
 
 // ---------------------------------------------------------------------------

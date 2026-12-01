@@ -144,8 +144,10 @@ def trail(db: DB, user_id: int, role_id: int) -> dict:
 
 def due_reviews(db: DB, user_id: int) -> dict:
     t = today()
-    q = db.val("SELECT COUNT(*) FROM reviews WHERE user_id=? AND item_type='q' AND due<=?", (user_id, t), 0)
-    f = db.val("SELECT COUNT(*) FROM reviews WHERE user_id=? AND item_type='f' AND due<=?", (user_id, t), 0)
+    counts = {r["item_type"]: r["n"] for r in db.q(
+        "SELECT item_type, COUNT(*) AS n FROM reviews WHERE user_id=? AND due<=? GROUP BY item_type",
+        (user_id, t))}
+    q, f = counts.get("q", 0), counts.get("f", 0)
     return {"questions": q, "cards": f, "total": q + f}
 
 

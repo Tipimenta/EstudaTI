@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
-import { api, getToken, go, match, onUnauthorized, queryParam, setToken, useRoute } from './lib'
+import { api, getToken, go, match, onUnauthorized, onStudyChange, queryParam, setToken, useRoute } from './lib'
 import { Icon, PageLoading, ToastProvider } from './components/ui'
 import { AuthPage, ChooseExam, Today, Trail } from './pages/Start'
 import { QuestionsPage, ReviewPage, FlashcardLibrary, TopicPage } from './pages/Study'
@@ -71,9 +71,21 @@ function Root() {
     return onUnauthorized(() => { setToken(''); setMe(null) })
   }, [loadMe])
   useEffect(() => {
-    if (!me?.active) return
-    api<{ reviews?: { total: number } }>('/today').then(d => setReviews(d.reviews?.total || 0)).catch(() => {})
-  }, [me, path])
+    if (!me?.active) { setReviews(0); return }
+    let disposed = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let revision = 0
+    const refresh = () => {
+      const current = ++revision
+      api<{total: number}>('/review/count').then(d => { if (!disposed && current === revision) setReviews(d.total || 0) }).catch(() => {})
+    }
+    const changed = () => { revision++; clearTimeout(timer); timer = setTimeout(refresh, 350) }
+    refresh()
+    const off = onStudyChange(changed)
+    const visible = () => { if (document.visibilityState === 'visible') refresh() }
+    document.addEventListener('visibilitychange', visible)
+    return () => { disposed = true; clearTimeout(timer); off(); document.removeEventListener('visibilitychange', visible) }
+  }, [me?.user.id, me?.active?.id])
 
   if (booting) return <div className="main"><PageLoading /></div>
   if (!me) return <AuthPage config={config} onLogin={() => { setBooting(true); loadMe().then(() => go('/hoje')) }} />

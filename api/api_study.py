@@ -262,10 +262,10 @@ def topic_done(tid: int):
                  (g.user["id"], tid, now()))
             planner.log_activity(db, g.user["id"], 1, int(lesson["minutes"] or 15))
             # Preserva agendamentos existentes: não substitui revisões já avaliadas.
-            for f in db.q("SELECT id FROM flashcards WHERE topic_id=? AND status='publicada'", (tid,)):
-                db.x("""INSERT INTO reviews(user_id,item_type,item_id,due) VALUES (?,?,?,?)
-                        ON CONFLICT(user_id,item_type,item_id) DO NOTHING""",
-                     (g.user["id"], "f", f["id"], (date.today() + timedelta(days=1)).isoformat()))
+            db.x("""INSERT INTO reviews(user_id,item_type,item_id,due)
+                    SELECT ?, 'f', id, ? FROM flashcards WHERE topic_id=? AND status='publicada'
+                    ON CONFLICT(user_id,item_type,item_id) DO NOTHING""",
+                 (g.user["id"], (date.today() + timedelta(days=1)).isoformat(), tid))
     return {"ok": True, "newly_completed": newly_completed}
 
 @bp.post("/topics/<int:tid>/notes")
@@ -546,6 +546,13 @@ def explain(qid: int):
 # ---------------------------------------------------------------------------
 # Revisão espaçada
 # ---------------------------------------------------------------------------
+
+@bp.get("/review/count")
+@login_required
+def review_count():
+    with tx() as db:
+        return planner.due_reviews(db, g.user["id"])
+
 
 @bp.get("/review")
 @login_required

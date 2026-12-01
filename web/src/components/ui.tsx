@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { md } from '../lib'
 
 // Ícones de traço simples, desenhados para o projeto (24x24, currentColor).
@@ -36,7 +36,8 @@ export function Icon({ name, size }: { name: keyof typeof P | string; size?: num
 }
 
 export function Markdown({ text, className = 'lesson' }: { text: string; className?: string }) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: md(text) }} />
+  const html = useMemo(() => ({ __html: md(text) }), [text])
+  return <div className={className} dangerouslySetInnerHTML={html} />
 }
 
 export function Spinner({ label }: { label?: string }) {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { api, go, pct, plural, queryParam, STATUS_LABEL, useApi } from '../lib'
+import { api, go, pct, plural, prefetch, queryParam, STATUS_LABEL, useApi } from '../lib'
 import { Drawer, Empty, ErrorBox, Icon, Markdown, PageLoading, Spinner, useToast } from '../components/ui'
 import { FlashcardSession, PracticeSession, QuestionCard, type Card, type Question } from '../components/Practice'
 
@@ -65,6 +65,13 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
     return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); cancelAnimationFrame(frame); clearTimeout(timer); save() }
   }, [tab, data?.lesson?.body, positionKey])
 
+  // Pré-carrega apenas a próxima aula após o conteúdo atual estar visível.
+  const nextId = data?.nav.next?.id
+  useEffect(() => {
+    if (tab !== 'aula' || !data?.lesson || !nextId) return
+    const timer = setTimeout(() => prefetch(`/topics/${nextId}`), 900)
+    return () => clearTimeout(timer)
+  }, [tab, nextId, data?.lesson?.body])
   if (loading && !data) return <PageLoading />
   if (error) return <div className="page"><ErrorBox message={error} onRetry={reload} /></div>
   if (!data) return null
@@ -116,7 +123,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
           <hr className="divider" />
           <div className="row wrap spread">
             {data.done ? <span className="chip ok"><Icon name="check" size={14} /> Aula concluída</span> : <span className="muted small">Terminou? Marque e vá para a prática.</span>}
-            <DoneButton topic={data} onDone={() => { reload(); setTab('questoes'); window.scrollTo({ top: 0 }) }} />
+            <DoneButton topic={data} onDone={() => { void reload(); if (nextId) prefetch(`/topics/${nextId}`); setTab('questoes'); window.scrollTo({ top: 0 }) }} />
           </div>
         </>
       ) : <GeneratePanel topic={data} onDone={reload} />)}
@@ -133,7 +140,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
       <hr className="divider" />
       <nav className="row spread wrap" aria-label="Navegação entre tópicos">
         {data.nav.prev ? <a className="btn btn-ghost" href={`#/topico/${data.nav.prev.id}`}><Icon name="back" /> Anterior</a> : <span />}
-        {data.nav.next && <a className="btn" href={`#/topico/${data.nav.next.id}`}>{data.nav.next.name.length > 40 ? 'Próximo tópico' : data.nav.next.name} <Icon name="chevron" /></a>}
+        {data.nav.next && <a className="btn" href={`#/topico/${data.nav.next.id}`} onPointerEnter={() => prefetch(`/topics/${data.nav.next!.id}`)} onFocus={() => prefetch(`/topics/${data.nav.next!.id}`)}>{data.nav.next.name.length > 40 ? 'Próximo tópico' : data.nav.next.name} <Icon name="chevron" /></a>}
       </nav>
       {tutor && data.lesson && <Tutor topic={data} aiEnabled={data.ai} onClose={() => setTutor(false)} />}
     </div>

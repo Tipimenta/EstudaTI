@@ -1361,6 +1361,22 @@ def test_flashcards_v3_cobertura_e_idempotencia():
         assert db.val("SELECT COUNT(*) FROM flashcards", (), 0) == total
 
 
+def test_review_count_leve_e_isolada():
+    from db import tx, today
+    h = auth("performance@teste.com", "Performance")
+    other = auth("performance-outro@teste.com", "Outro")
+    uid = c.get("/api/me", headers=h).get_json()["user"]["id"]
+    assert c.get("/api/review/count").status_code == 401
+    assert c.get("/api/review/count", headers=h).get_json() == {"questions": 0, "cards": 0, "total": 0}
+    with tx() as db:
+        fid = db.val("SELECT id FROM flashcards LIMIT 1")
+        qid = db.val("SELECT id FROM questions LIMIT 1")
+        db.x("INSERT INTO reviews(user_id,item_type,item_id,due) VALUES (?,?,?,?)", (uid, "f", fid, today()))
+        db.x("INSERT INTO reviews(user_id,item_type,item_id,due) VALUES (?,?,?,?)", (uid, "q", qid, today()))
+    assert c.get("/api/review/count", headers=h).get_json() == {"questions": 1, "cards": 1, "total": 2}
+    assert c.get("/api/review/count", headers=other).get_json()["total"] == 0
+
+
 if __name__ == "__main__":
     import inspect
 
