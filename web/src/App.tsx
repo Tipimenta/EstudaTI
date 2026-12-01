@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { api, getToken, go, match, onUnauthorized, queryParam, setToken, useRoute } from './lib'
 import { Icon, PageLoading, ToastProvider } from './components/ui'
 import { AuthPage, ChooseExam, Today, Trail } from './pages/Start'
-import { QuestionsPage, ReviewPage, TopicPage } from './pages/Study'
+import { QuestionsPage, ReviewPage, FlashcardLibrary, TopicPage } from './pages/Study'
 import { Account, DiscursivaPage, Discursivas, ExamRun, Simulados, StatsPage } from './pages/Exams'
 import { AdminEdital, AdminHome, AdminProva, AdminQuestions, AdminRole, AdminTopic } from './pages/Admin'
 import { ContentQualityPage } from './pages/Quality'
@@ -26,7 +26,7 @@ const GROUPS: Record<string, string[]> = {
   '/hoje': ['/', '/hoje'],
   '/estudar': ['/estudar', '/trilha', '/topico/', '/associacoes'],
   '/praticar': ['/praticar', '/questoes', '/simulados', '/simulado/', '/provas-access', '/prova-access/', '/discursivas', '/discursiva/'],
-  '/revisao': ['/revisao'],
+  '/revisao': ['/revisao', '/flashcards'],
   '/desempenho': ['/desempenho'],
 }
 const navActive = (href: string, path: string) => (GROUPS[href] || []).some(p => p.endsWith('/') && p !== '/' ? path.startsWith(p) : path.split('?')[0] === p)
@@ -93,6 +93,7 @@ function Root() {
   else if ((m = match('/topico/:id', path))) page = <TopicPage key={`${me.user.id}:${m.id}`} id={Number(m.id)} userId={me.user.id} />
   else if (path.startsWith('/questoes')) page = <QuestionsPage aiEnabled={me.ai.enabled} />
   else if (path === '/revisao') page = <ReviewPage aiEnabled={me.ai.enabled} />
+  else if (path === '/flashcards') page = <FlashcardLibrary />
   else if (path === '/simulados') page = <Simulados me={me} />
   else if ((m = match('/simulado/:id', path))) page = <ExamRun key={m.id} id={Number(m.id)} />
   else if (path === '/desempenho') page = <StatsPage />

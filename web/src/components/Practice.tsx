@@ -206,6 +206,8 @@ export type Card = { id: number; front: string; back: string; topic?: string; su
 export function FlashcardSession({ cards, onDone }: { cards: Card[]; onDone?: () => void }) {
   const [i, setI] = useState(0)
   const [show, setShow] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const lock = useRef(false)
   const toast = useToast()
   useEffect(() => { setI(0); setShow(false) }, [cards])
   if (!cards.length) return <div className="panel"><Empty title="Sem flashcards">Este tópico ainda não tem cartões.</Empty></div>
@@ -220,8 +222,11 @@ export function FlashcardSession({ cards, onDone }: { cards: Card[]; onDone?: ()
   }
   const c = cards[i]
   async function grade(g: number) {
-    try { await api(`/flashcards/${c.id}/grade`, { body: { grade: g } }) } catch (e) { toast((e as Error).message, true) }
-    setShow(false); setI(i + 1)
+    if (lock.current) return
+    lock.current = true; setSaving(true)
+    try { await api(`/flashcards/${c.id}/grade`, { body: { grade: g } }); setShow(false); setI(i + 1) }
+    catch (e) { toast((e as Error).message, true) }
+    finally { lock.current = false; setSaving(false) }
   }
   return (
     <div className="stack">
@@ -234,10 +239,10 @@ export function FlashcardSession({ cards, onDone }: { cards: Card[]; onDone?: ()
         <button className="btn btn-primary btn-lg btn-block" onClick={() => setShow(true)} autoFocus>Mostrar resposta</button>
       ) : (
         <div className="grade-row">
-          <button className="btn" onClick={() => grade(0)}>Errei<small>amanhã</small></button>
-          <button className="btn" onClick={() => grade(1)}>Difícil<small>em breve</small></button>
-          <button className="btn" onClick={() => grade(2)}>Bom<small>alguns dias</small></button>
-          <button className="btn" onClick={() => grade(3)}>Fácil<small>mais tarde</small></button>
+          <button className="btn" disabled={saving} onClick={() => grade(0)}>Errei<small>amanhã</small></button>
+          <button className="btn" disabled={saving} onClick={() => grade(1)}>Difícil<small>em breve</small></button>
+          <button className="btn" disabled={saving} onClick={() => grade(2)}>Bom<small>alguns dias</small></button>
+          <button className="btn" disabled={saving} onClick={() => grade(3)}>Fácil<small>mais tarde</small></button>
         </div>
       )}
     </div>

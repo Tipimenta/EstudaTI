@@ -564,6 +564,62 @@ def review_queue():
     return {"items": items}
 
 
+@bp.get("/flashcards/library")
+@login_required
+def flashcard_library():
+    uid = g.user["id"]
+    with tx() as db:
+        role = active_enrollment(db, uid)["role_id"]
+        rows = db.q("""
+            SELECT s.id, s.name, COUNT(f.id) AS total,
+                   SUM(CASE WHEN rv.item_id IS NULL THEN 1 ELSE 0 END) AS new,
+                   SUM(CASE WHEN rv.due<=? THEN 1 ELSE 0 END) AS due
+            FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+            JOIN subjects s ON s.id=t.subject_id JOIN flashcards f ON f.topic_id=t.id
+            LEFT JOIN reviews rv ON rv.user_id=? AND rv.item_type='f' AND rv.item_id=f.id
+            WHERE rt.role_id=? AND f.status='publicada'
+            GROUP BY s.id,s.name ORDER BY s.name
+        """, (today(), uid, role))
+    return {"subjects": rows, "total": sum(r["total"] for r in rows),
+            "new": sum(r["new"] for r in rows), "due": sum(r["due"] for r in rows)}
+
+
+@bp.get("/flashcards/session")
+@login_required
+def flashcard_session():
+    uid = g.user["id"]
+    mode = request.args.get("mode", "all")
+    if mode not in ("all", "new", "due"):
+        raise ApiError(400, "Modo de flashcards inválido.")
+    try:
+        limit = int(request.args.get("limit", 20))
+        sid = int(request.args.get("subject_id", 0))
+    except (TypeError, ValueError):
+        raise ApiError(400, "Filtro inválido.")
+    if limit not in (10,20,30,50) or sid < 0:
+        raise ApiError(400, "Filtro inválido.")
+    with tx() as db:
+        role = active_enrollment(db, uid)["role_id"]
+        conditions = ["rt.role_id=?", "f.status='publicada'"]
+        params = [uid, role]
+        if sid:
+            conditions.append("s.id=?")
+            params.append(sid)
+        if mode == "new":
+            conditions.append("rv.item_id IS NULL")
+        elif mode == "due":
+            conditions.append("rv.due<=?")
+            params.append(today())
+        params.append(limit)
+        cards = db.q("""
+            SELECT f.id,f.front,f.back,t.name AS topic,s.name AS subject
+            FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+            JOIN subjects s ON s.id=t.subject_id JOIN flashcards f ON f.topic_id=t.id
+            LEFT JOIN reviews rv ON rv.user_id=? AND rv.item_type='f' AND rv.item_id=f.id
+            WHERE """ + " AND ".join(conditions) + " ORDER BY RANDOM() LIMIT ?", params)
+    return {"cards": cards}
+
+
 @bp.get("/topics/<int:tid>/flashcards")
 @login_required
 def topic_cards(tid: int):

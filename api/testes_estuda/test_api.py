@@ -1291,6 +1291,33 @@ def test_access_sugestoes_de_aulas_por_caderno():
     assert not _lesson_hint_terms("caderno-inexistente", 31)
 
 
+def test_flashcards_extra_e_biblioteca_birigui():
+    from db import tx
+    from conteudo.flashcards_birigui_extra import CARDS
+    from conteudo.flashcards_extra_seed import seed_flashcards_extra_once
+    assert len(CARDS) == 35 and sum(map(len,CARDS.values())) == 140
+    with tx() as db:
+        role = db.one("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE e.org=? AND r.name=?", ("Prefeitura de Birigui/SP","Analista de Tecnologia da Informação"))
+        topics = db.q("SELECT t.id,t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id WHERE rt.role_id=?", (role["id"],))
+        for title, cards in CARDS.items():
+            tid = next(t["id"] for t in topics if t["name"].partition(" · ")[2] == title)
+            stored = db.q("SELECT front,back FROM flashcards WHERE topic_id=? AND status='publicada'", (tid,))
+            assert all(any(r["front"] == f and r["back"] == b for r in stored) for f,b in cards)
+    assert seed_flashcards_extra_once()["installed"] is False
+    headers = auth("flashcards-teste@teste.com", "Teste Cartões")
+    assert c.post("/api/enrollments", json={"role_id": role["id"], "minutes_per_day": 60}, headers=headers).status_code == 200
+    library = c.get("/api/flashcards/library",headers=headers).get_json()
+    assert library["total"] >= 140 and library["new"] == library["total"]
+    sid = library["subjects"][0]["id"]
+    session = c.get(f"/api/flashcards/session?subject_id={sid}&mode=new&limit=10",headers=headers).get_json()["cards"]
+    assert 0 < len(session) <= 10 and len({x["id"] for x in session}) == len(session)
+    assert all(x["subject"] == library["subjects"][0]["name"] for x in session)
+    assert c.post(f"/api/flashcards/{session[0]['id']}/grade",json={"grade":2},headers=headers).status_code == 200
+    assert c.get("/api/flashcards/library",headers=headers).get_json()["new"] == library["new"]-1
+    assert c.get("/api/flashcards/session?limit=9999",headers=headers).status_code == 400
+    assert c.get("/api/flashcards/library").status_code == 401
+
+
 if __name__ == "__main__":
     import inspect
 

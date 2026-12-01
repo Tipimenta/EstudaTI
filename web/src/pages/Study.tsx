@@ -343,6 +343,49 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
 // ---------------------------------------------------------------------------
 type ReviewItem = { type: 'q'; question: Question } | { type: 'f'; card: Card }
 
+type CardSubject = { id: number; name: string; total: number; new: number; due: number }
+export function FlashcardLibrary() {
+  const { data, loading, error, reload } = useApi<{ subjects: CardSubject[]; total: number; new: number; due: number }>('/flashcards/library')
+  const [subject, setSubject] = useState(0)
+  const [mode, setMode] = useState('all')
+  const [limit, setLimit] = useState(20)
+  const [cards, setCards] = useState<Card[] | null>(null)
+  const [busy, setBusy] = useState(false)
+  const toast = useToast()
+  async function start() {
+    setBusy(true)
+    try {
+      const result = await api<{cards: Card[]}>(`/flashcards/session?subject_id=${subject}&mode=${mode}&limit=${limit}`)
+      if (!result.cards.length) { toast('Nenhum cartão neste filtro. Escolha outra opção.'); await reload(); return }
+      setCards(result.cards)
+    } catch (e) { toast((e as Error).message, true) }
+    finally { setBusy(false) }
+  }
+  function end() { setCards(null); reload() }
+  if (cards) return <div className="page narrow stack-lg">
+    <div className="row spread wrap"><h1>Flashcards</h1><button className="btn btn-sm" onClick={end}>Encerrar sessão</button></div>
+    <FlashcardSession cards={cards} onDone={end} />
+  </div>
+  if (loading && !data) return <PageLoading />
+  if (error || !data) return <div className="page narrow"><ErrorBox message={error || 'Biblioteca indisponível'} onRetry={reload}/></div>
+  const counts = data.subjects.find(s => s.id === subject) || data
+  return <div className="page narrow stack-lg">
+    <header className="page-head"><div><div className="eyebrow">Revisão ativa</div><h1>Biblioteca de flashcards</h1><p>Estude a qualquer hora, mesmo sem revisão pendente.</p></div><a className="btn btn-sm" href="#/revisao">Revisão de hoje</a></header>
+    <div className="flash-overview panel pad">
+      <div><span className="small muted">Disponíveis</span><strong>{data.total}</strong></div>
+      <div><span className="small muted">Inéditos</span><strong>{data.new}</strong></div>
+      <div><span className="small muted">Para revisar</span><strong>{data.due}</strong></div>
+    </div>
+    <section className="panel pad-lg stack-lg">
+      <label className="field"><span>Matéria</span><select className="select" value={subject} onChange={e => setSubject(Number(e.target.value))}><option value={0}>Todas as matérias ({data.total})</option>{data.subjects.map(s => <option key={s.id} value={s.id}>{s.name} ({s.total})</option>)}</select></label>
+      <div><div className="small muted" style={{marginBottom:8}}>Quais cartões?</div><div className="seg" role="group" aria-label="Tipo de cartão">{[['all', 'Todos'], ['new', 'Inéditos'], ['due', 'Para revisar']].map(([v,l]) => <button key={v} aria-pressed={mode===v} onClick={()=>setMode(v)}>{l}</button>)}</div></div>
+      <div><div className="small muted" style={{marginBottom:8}}>Quantidade por sessão</div><div className="seg" role="group" aria-label="Quantidade">{[10,20,30,50].map(n=><button key={n} aria-pressed={limit===n} onClick={()=>setLimit(n)}>{n}</button>)}</div></div>
+      <p className="small muted">{mode === 'new' ? counts.new : mode === 'due' ? counts.due : counts.total} cartões disponíveis neste filtro. Suas respostas alimentam a repetição espaçada.</p>
+      <button className="btn btn-primary btn-lg btn-block" disabled={busy || !(mode === 'new' ? counts.new : mode === 'due' ? counts.due : counts.total)} onClick={start}>{busy ? 'Preparando…' : 'Começar flashcards'}</button>
+    </section>
+  </div>
+}
+
 export function ReviewPage({ aiEnabled }: { aiEnabled: boolean }) {
   const { data, error, loading, reload } = useApi<{ items: ReviewItem[] }>('/review')
   const [i, setI] = useState(0)
@@ -354,8 +397,8 @@ export function ReviewPage({ aiEnabled }: { aiEnabled: boolean }) {
   const items = data?.items || []
   if (!items.length || i >= items.length) {
     return (
-      <div className="page narrow">
-        <div className="panel"><Empty title={items.length ? 'Revisão concluída' : 'Nada para revisar hoje'} action={<a className="btn btn-primary" href="#/hoje">Voltar para Hoje</a>}>
+      <div className="page narrow stack-lg">
+        <div className="panel"><Empty title={items.length ? 'Revisão concluída' : 'Nada para revisar hoje'} action={<div className="row wrap" style={{justifyContent:'center'}}><a className="btn btn-primary" href="#/flashcards">Estudar flashcards</a><a className="btn" href="#/hoje">Voltar ao início</a></div>}>
           {items.length ? `Você revisou ${plural(items.length, 'item', 'itens')}. Eles voltam na hora certa.` : 'Questões que você responde e aulas que conclui entram aqui nos dias certos para fixar o conteúdo.'}
         </Empty></div>
       </div>
@@ -369,7 +412,7 @@ export function ReviewPage({ aiEnabled }: { aiEnabled: boolean }) {
   }
   return (
     <div className="page narrow">
-      <div className="page-head"><div><h1>Revisão</h1><p>{i + 1} de {items.length}</p></div></div>
+      <div className="page-head"><div><h1>Revisão de hoje</h1><p>{i + 1} de {items.length}</p></div><a className="btn btn-sm" href="#/flashcards">Biblioteca de flashcards</a></div>
       <div className="progress-steps">{items.map((_, k) => <i key={k} className={k < i ? 'ok' : k === i ? 'now' : ''} />)}</div>
       {it.type === 'q' ? (
         <div className="panel pad-lg">

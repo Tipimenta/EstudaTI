@@ -534,3 +534,9 @@ h2 { font-size:1.35rem; } h3 { font-size:1.09rem; }
 .birigui-page .grid-2 > .panel { background:var(--paper); border-color:transparent; }
 .birigui-page .grid-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
 @media(max-width:600px) { .birigui-page .grid-2 { grid-template-columns:1fr; } .reader-tools { padding:6px; gap:4px; } }
+
+.flash-overview { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.flash-overview > div { display:grid; gap:4px; min-width:0; }
+.flash-overview strong { font-size:clamp(1.3rem,4vw,2rem); font-variant-numeric:tabular-nums; }
+.flash .front,.flash .back { overflow-wrap:anywhere; white-space:pre-wrap; }
+@media(max-width:420px) { .grade-row { grid-template-columns:repeat(2,minmax(0,1fr)); } .flash-overview .small { font-size:.75rem; } }
