@@ -633,36 +633,43 @@ def start_simulado():
         else:
             if not e:
                 raise ApiError(409, "Escolha um concurso para montar o simulado.")
-            n = max(5, min(120, int(b.get("n") or 40)))
-            subjects = db.q("SELECT subject_id, weight, questions FROM role_subjects WHERE role_id=?", (e["role_id"],))
-            role = db.one("SELECT r.name, r.question_style FROM roles r WHERE r.id=?", (e["role_id"],))
-            answered = {r["question_id"] for r in db.q("SELECT DISTINCT question_id FROM answers WHERE user_id=?", (uid,))}
-            # cota por matéria: nº de questões do edital ou peso
-            shares = {s["subject_id"]: (s["questions"] or s["weight"] or 1) for s in subjects}
-            total_share = sum(shares.values()) or 1
-            ids = []
-            pools = {}
-            for sid in shares:
-                pool = [r["id"] for r in db.q("SELECT id FROM questions WHERE subject_id=? AND status='publicada' AND kind=?",
-                                              (sid, role["question_style"]))]
-                random.shuffle(pool)
-                pool.sort(key=lambda i: i in answered)
-                pools[sid] = pool
-            for sid, share in shares.items():
-                k = round(n * share / total_share)
-                ids += pools[sid][:k]
-                pools[sid] = pools[sid][k:]
-            leftovers = [i for p in pools.values() for i in p]
-            random.shuffle(leftovers)
-            ids += leftovers[: max(0, n - len(ids))]
-            ids = ids[:n]
-            if len(ids) < 5:
-                raise ApiError(409, "Ainda não há questões suficientes para um simulado deste cargo. "
-                                    "Gere questões nos tópicos ou importe provas anteriores.")
-            title = f"Simulado personalizado — {role['name']}"
-            style = role["question_style"]
-            minutes = int(b.get("minutes") or round(len(ids) * (2 if style == "certo_errado" else 3)))
-            prior = None
+            if b.get("official_format"):
+                from conteudo.birigui_access_sim import build_official_format
+                ids, info = build_official_format(db, uid, e["role_id"])
+                title, style, minutes, prior = (
+                    info["title"], info["style"], info["minutes"], None
+                )
+            else:
+                n = max(5, min(120, int(b.get("n") or 40)))
+                subjects = db.q("SELECT subject_id, weight, questions FROM role_subjects WHERE role_id=?", (e["role_id"],))
+                role = db.one("SELECT r.name, r.question_style FROM roles r WHERE r.id=?", (e["role_id"],))
+                answered = {r["question_id"] for r in db.q("SELECT DISTINCT question_id FROM answers WHERE user_id=?", (uid,))}
+                # cota por matéria: nº de questões do edital ou peso
+                shares = {s["subject_id"]: (s["questions"] or s["weight"] or 1) for s in subjects}
+                total_share = sum(shares.values()) or 1
+                ids = []
+                pools = {}
+                for sid in shares:
+                    pool = [r["id"] for r in db.q("SELECT id FROM questions WHERE subject_id=? AND status='publicada' AND kind=?",
+                                                  (sid, role["question_style"]))]
+                    random.shuffle(pool)
+                    pool.sort(key=lambda i: i in answered)
+                    pools[sid] = pool
+                for sid, share in shares.items():
+                    k = round(n * share / total_share)
+                    ids += pools[sid][:k]
+                    pools[sid] = pools[sid][k:]
+                leftovers = [i for p in pools.values() for i in p]
+                random.shuffle(leftovers)
+                ids += leftovers[: max(0, n - len(ids))]
+                ids = ids[:n]
+                if len(ids) < 5:
+                    raise ApiError(409, "Ainda não há questões suficientes para um simulado deste cargo. "
+                                        "Gere questões nos tópicos ou importe provas anteriores.")
+                title = f"Simulado personalizado — {role['name']}"
+                style = role["question_style"]
+                minutes = int(b.get("minutes") or round(len(ids) * (2 if style == "certo_errado" else 3)))
+                prior = None
         aid = db.insert("attempts", {"user_id": uid, "role_id": e["role_id"] if e else None, "prior_exam_id": prior,
                                      "title": title, "style": style, "question_ids": dumps(ids), "responses": "{}",
                                      "duration_min": minutes, "started_at": now()})
