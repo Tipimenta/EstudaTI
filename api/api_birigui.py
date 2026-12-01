@@ -10,6 +10,7 @@ from conteudo.birigui_access_spec import (
     EDITAL_URL, PUBLICATIONS_URL, ROLE, EXAM_DATE, TIME, OFFICIAL_SECTIONS, TI_SUBJECTS,
 )
 from conteudo.birigui_access_sim import is_birigui_role
+from conteudo.birigui_auditoria import audit_items
 
 bp = Blueprint("birigui", __name__, url_prefix="/api")
 
@@ -69,6 +70,7 @@ def overview():
                 "completed": stats["completed"] or 0,
             })
         valid_role = bool(role and is_birigui_role(db, role["id"]))
+        audit = audit_items(db, role["id"]) if role else None
     days_left = max(0, (date.fromisoformat(EXAM_DATE) - date.today()).days)
     return {
         "exam": "Prefeitura de Birigui/SP — Analista de Tecnologia da Informação",
@@ -85,6 +87,7 @@ def overview():
         "format": {"total": 40, "alternatives": 4, "duration_minutes": 240,
                    "approval_minimum": 20, "min_each_group": 1},
         "groups": groups,
+        "audit": audit,
         "syllabus": [
             {"name": name, "items": [{"code": code, "title": title} for code, title in items]}
             for name, items in OFFICIAL_SECTIONS.items()
