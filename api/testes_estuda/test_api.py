@@ -927,6 +927,54 @@ def test_prova_anterior_pdf_publico_com_gabarito_e_alternativas_clicaveis(monkey
     assert payload["sources"]["gabarito"] == params["gabarito_url"]
     assert seen == [params["prova_url"], params["gabarito_url"]]
 
+
+def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
+    from conteudo.birigui_lacunas_ti_seed import KEY, build_pack, seed_lacunas_once
+    from conteudo.birigui_lacunas_ti import LESSONS
+    from db import tx, loads
+
+    assert len(LESSONS) == 8
+    pack = build_pack()
+    topics = [t for s in pack["subjects"] for t in s["topics"]]
+    assert len(topics) == 8
+    assert all(len(t["flashcards"]) == 4 and len(t["questions"]) == 1
+               for t in topics)
+    for topic in topics:
+        assert topic["lesson"]["origin"] == "ia"
+        assert len(topic["lesson"]["body"]) > 700
+        q = topic["questions"][0]
+        assert len(q["options"]) == 4
+        assert len(q["rationales"]) == 4
+        assert len(q["explanation"]) >= 70
+        assert "não oficial" in q["source"]
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM schema_migrations WHERE version=?", (KEY,), 0) == 1
+        topics_in_db = db.q("""
+            SELECT t.id, l.body FROM topics t
+            JOIN lessons l ON l.topic_id=t.id
+            WHERE t.name LIKE ?
+        """, ("%ACCESS 2027: TI · %",))
+        assert len(topics_in_db) == 8
+        old_answers = db.val("SELECT COUNT(*) FROM answers", (), 0)
+        for row in topics_in_db:
+            assert db.one("""
+                SELECT rt.role_id FROM role_topics rt JOIN roles r ON rt.role_id=r.id
+                JOIN exams e ON r.exam_id=e.id WHERE rt.topic_id=?
+                AND e.org='Prefeitura de Birigui/SP'
+                AND r.name='Analista de Tecnologia da Informação'
+            """, (row["id"],))
+            assert db.val("SELECT COUNT(*) FROM flashcards WHERE topic_id=?",
+                          (row["id"],), 0) == 4
+            questions = db.q(
+                "SELECT options,rationales FROM questions WHERE topic_id=?",
+                (row["id"],))
+            assert len(questions) == 1
+            assert len(loads(questions[0]["rationales"], [])) == 4
+    assert seed_lacunas_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM answers", (), 0) == old_answers
+
+
 if __name__ == "__main__":
     import inspect
 
