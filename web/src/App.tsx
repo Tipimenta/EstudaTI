@@ -7,11 +7,13 @@ import { Account, DiscursivaPage, Discursivas, ExamRun, Simulados, StatsPage } f
 import { AdminEdital, AdminHome, AdminProva, AdminQuestions, AdminRole, AdminTopic } from './pages/Admin'
 import { ContentQualityPage } from './pages/Quality'
 import { DiscoveryPage } from './pages/Discovery'
+import { BiriguiAccessPage } from './pages/Birigui'
 
 export type Enrollment = { id: number; role_id: number; exam_date: string | null; minutes_per_day: number; active: number; role: string; question_style: string; org: string; exam: string; banca: string }
 export type Me = { user: { id: number; name: string; email: string; is_admin: boolean }; enrollments: Enrollment[]; active: Enrollment | null; ai: { enabled: boolean } }
 
 const NAV: [string, string, string][] = [
+  ['/birigui', 'Birigui ACCESS', 'trilha'],
   ['/hoje', 'Hoje', 'hoje'], ['/trilha', 'Trilha', 'trilha'], ['/questoes', 'Questões', 'questoes'],
   ['/simulados', 'Simulados', 'simulados'], ['/desempenho', 'Desempenho', 'desempenho'],
 ]
@@ -44,11 +46,12 @@ function Root() {
   if (booting) return <div className="main"><PageLoading /></div>
   if (!me) return <AuthPage config={config} onLogin={() => { setBooting(true); loadMe().then(() => go('/hoje')) }} />
 
-  const needsExam = !me.active && !path.startsWith('/admin') && path !== '/conta' && path !== '/descobrir'
+  const needsExam = !me.active && !path.startsWith('/admin') && path !== '/conta' && path !== '/descobrir' && path !== '/birigui'
   let page: ReactNode
   let m: Record<string, string> | null
   if (needsExam || path === '/concurso') page = <ChooseExam me={me} onDone={loadMe} />
   else if (path === '/descobrir') page = <DiscoveryPage me={me} />
+  else if (path === '/birigui') page = <BiriguiAccessPage />
   else if (path === '/' || path === '/hoje') page = <Today me={me} />
   else if (path === '/trilha') page = <Trail />
   else if ((m = match('/topico/:id', path))) page = <TopicPage key={m.id} id={Number(m.id)} />
