@@ -23,7 +23,7 @@ const NAV: [string, string, string][] = [
 ]
 
 const GROUPS: Record<string, string[]> = {
-  '/hoje': ['/', '/hoje'],
+  '/hoje': ['/', '/hoje', '/pmsp'],
   '/estudar': ['/estudar', '/trilha', '/topico/', '/associacoes'],
   '/praticar': ['/praticar', '/questoes', '/simulados', '/simulado/', '/provas-access', '/prova-access/', '/discursivas', '/discursiva/'],
   '/revisao': ['/revisao', '/flashcards'],
@@ -37,7 +37,7 @@ function Hub({ study, me }: { study: boolean; me: Me }) {
     ['/associacoes', 'Aprender por associação', 'Conecte conceitos em atividades interativas.', 'trilha'],
   ] : [
     ['/questoes', 'Resolver questões', 'Treine por assunto, prioridade ou erros.', 'questoes'],
-    ['/provas-access', 'Provas anteriores ACCESS', 'Cadernos reais, cartão-resposta e 165 comentários.', 'simulados'],
+    ...(me.active?.banca.toLowerCase().includes('access') ? [['/provas-access', 'Provas anteriores ACCESS', 'Cadernos reais, cartão-resposta e 165 comentários.', 'simulados']] : []),
     ['/simulados', 'Simulados', 'Treine com tempo e acompanhe a pontuação.', 'timer'],
     ['/discursivas', 'Discursivas', 'Pratique respostas escritas e receba avaliação.', 'discursivas'],
   ]
@@ -47,6 +47,16 @@ function Hub({ study, me }: { study: boolean; me: Me }) {
       {items.map(([href, title, detail, icon]) => <a className="hub-row" href={`#${href}`} key={href}><span className="hub-icon"><Icon name={icon} size={23} /></span><span className="hub-copy"><strong>{title}</strong><span>{detail}</span></span><Icon name="chevron" size={18} /></a>)}
     </section>
     {study && me.active?.org.toLowerCase().includes('birigui') && <a href="#/birigui" className="goal-link panel"><span><strong>Preparação para Birigui</strong><span className="muted small">Edital, estratégia e cobertura dos conteúdos.</span></span><Icon name="chevron" size={18} /></a>}
+  </div>
+}
+
+function PmspGoal() {
+  const blocks = [['Português',20],['Matemática',15],['Conhecimentos gerais',15],['Informática básica',5],['Administração pública',5]] as const
+  return <div className="page narrow stack-lg">
+    <header className="page-head"><div><div className="eyebrow">Edital DP-4/321/26 · VUNESP</div><h1>Projeto PM-SP</h1><p>Aluno-Soldado · prova prevista em 28/02/2027.</p></div></header>
+    <section className="panel pad-lg stack"><h2>Como é a prova</h2><p>60 questões objetivas e redação de até 30 linhas; duração conjunta de 5 horas. Mínimos: 30/60 na objetiva e 20/40 na redação.</p>{blocks.map(([label,n])=><div key={label} className="row spread"><span>{label}</span><strong>{n}</strong></div>)}<a className="btn btn-primary" href="#/simulados">Fazer simulado de treino</a><a className="btn" href="#/discursivas">Treinar redação</a></section>
+    <section className="panel pad-lg stack"><h2>Seu plano de preparação</h2><p>Trilha inicial de fundamentos, aulas compartilhadas e questões autorais. Atualidades factuais, aprofundamento de legislação e provas anteriores ainda precisam de ampliação.</p><a className="btn" href="#/trilha">Ver matérias</a></section>
+    <details className="panel pad-lg disclosure"><summary>Demais etapas</summary><p>Exames de aptidão física, saúde e psicológicos, avaliação de conduta social, reputação e idoneidade, e análise de documentos. Consulte o edital e as convocações oficiais antes de cada fase.</p><a href="https://www.vunesp.com.br/">Consultar VUNESP</a></details>
   </div>
 }
 
@@ -90,12 +100,15 @@ function Root() {
   if (booting) return <div className="main"><PageLoading /></div>
   if (!me) return <AuthPage config={config} onLogin={() => { setBooting(true); loadMe().then(() => go('/hoje')) }} />
 
+  const birigui = !!me.active?.org.toLowerCase().includes('birigui')
+  const pmsp = me.active?.role === 'Aluno-Soldado PM' && !!me.active?.org.includes('Polícia Militar')
   const needsExam = !me.active && !path.startsWith('/admin') && path !== '/conta' && path !== '/descobrir' && path !== '/birigui'
   let page: ReactNode
   let m: Record<string, string> | null
   if (needsExam || path === '/concurso') page = <ChooseExam me={me} onDone={loadMe} />
   else if (path === '/descobrir') page = <DiscoveryPage me={me} />
-  else if (path === '/birigui') page = <BiriguiAccessPage isAdmin={me.user.is_admin} />
+  else if (path === '/birigui' && birigui) page = <BiriguiAccessPage isAdmin={me.user.is_admin} />
+  else if (path === '/pmsp' && pmsp) page = <PmspGoal />
   else if (path === '/estudar' || path === '/praticar') page = <Hub study={path === '/estudar'} me={me} />
   else if (path.split('?')[0] === '/associacoes') page = <AssociacoesPage key={path} />
   else if (path === '/provas-access') page = <ProvasAccessPage />
@@ -132,7 +145,7 @@ function Root() {
           {NAV.map(([h, l, i]) => <a key={h} className="nav-link" href={`#${h}`} aria-current={current(h)}><Icon name={i} />{l}{h === '/revisao' && reviews > 0 && <span className="count">{reviews}</span>}</a>)}
           <div className="rail-sep" />
           <div className="nav-heading">Seu objetivo</div>
-          <a className="nav-link" href="#/birigui" aria-current={path === '/birigui' ? 'page' : undefined}><Icon name="flag" />Projeto Birigui</a>
+          <a className="nav-link" href={birigui ? "#/birigui" : pmsp ? "#/pmsp" : "#/concurso"}><Icon name="flag" />{birigui ? "Projeto Birigui" : pmsp ? "Projeto PM-SP" : "Meu concurso"}</a>
           <a className="nav-link" href="#/descobrir" aria-current={path === '/descobrir' ? 'page' : undefined}><Icon name="search" />Buscar concursos</a>
           {me.user.is_admin && <><div className="rail-sep" /><div className="nav-heading">Gestão</div><a className="nav-link" href="#/admin" aria-current={path.startsWith('/admin') ? 'page' : undefined}><Icon name="admin" />Administração</a></>}
           <div className="rail-foot">
@@ -145,7 +158,7 @@ function Root() {
           <div className="mobile-top">
             <a className="brand" href="#/hoje" style={{ padding: 0 }}><span className="brand-mark" />Estuda</a>
             <div className="mobile-actions">
-              <a className="top-action" href="#/birigui" aria-label="Projeto Birigui"><Icon name="flag" size={20} /></a>
+              <a className="top-action" href={birigui ? "#/birigui" : pmsp ? "#/pmsp" : "#/concurso"} aria-label="Meu concurso"><Icon name="flag" size={20} /></a>
               <a className="top-action" href="#/descobrir" aria-label="Buscar concursos"><Icon name="search" size={20} /></a>
               {me.user.is_admin && <a className="top-action" href="#/admin" aria-label="Administração"><Icon name="admin" size={20} /></a>}
               <a className="top-action profile-action" href="#/conta" aria-label="Minha conta"><Icon name="user" size={20} /></a>

@@ -133,6 +133,7 @@ export function ChooseExam({ me, onDone }: { me: Me; onDone: () => void }) {
       </div>
       <div className="row wrap" style={{ marginBottom: 16, gap: 10 }}>
         <a className="btn btn-primary" href="#/descobrir"><Icon name="questoes" /> Buscar publicações na internet</a>
+        {me.user.is_admin && <a className="btn" href="#/admin/edital"><Icon name="book"/> Importar edital PDF</a>}
         <span className="small muted">Ou escolha uma trilha disponível abaixo.</span>
       </div>
       <input className="input" placeholder="Busque por órgão, cargo ou banca" value={q} onChange={e => setQ(e.target.value)} aria-label="Buscar concurso" style={{ marginBottom: 16 }} />

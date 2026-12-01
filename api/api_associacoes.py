@@ -35,18 +35,23 @@ def _task(a: dict) -> dict:
 @login_required
 def list_associations():
     with tx() as db:
+        e = db.one("SELECT role_id FROM enrollments WHERE user_id=? AND active=1", (g.user["id"],))
+        from conteudo.pmsp_2027_seed import is_pmsp_role
+        pm = bool(e and is_pmsp_role(db, e["role_id"]))
         progress = db.q(
             "SELECT activity_id, tries, best_score, last_score, last_at "
             "FROM association_results WHERE user_id=?",
             (g.user["id"],)
         )
-    by_id = {item["activity_id"]: item for item in progress if item["activity_id"] in INDEXED}
+    available = [a for a in ACTIVITIES if a["id"] in {"p-conectivos","p-sintaxe","p-interpretacao","p-crase","p-inferencia","p-analogia","m-operacoes","m-produtividade","m-contrapositiva","g-sustentabilidade","g-indicador","g-organismos"}] if pm else ACTIVITIES
+    allowed = {a["id"] for a in available}
+    by_id = {item["activity_id"]: item for item in progress if item["activity_id"] in allowed}
     return {
-        "activities": [_task(a) for a in ACTIVITIES],
+        "activities": [_task(a) for a in available],
         "progress": by_id,
-        "total": len(ACTIVITIES),
+        "total": len(available),
         "mastered": sum(float(p["best_score"]) >= 0.999 for p in by_id.values()),
-        "notice": "Exercícios autorais de raciocínio e associação, não itens oficiais da ACCESS. "
+        "notice": "Exercícios autorais de raciocínio e associação, não itens oficiais de banca. "
                   "O domínio é medido por tentativa, não equivale à aprovação.",
     }
 

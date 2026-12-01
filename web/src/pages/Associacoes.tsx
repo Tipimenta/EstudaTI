@@ -125,11 +125,11 @@ export function AssociacoesPage() {
     <div className="page stack-lg assoc-page">
       <div className="page-head">
         <div>
-          <div className="small muted">Projeto Birigui · Instituto ACCESS</div>
+          <div className="small muted">Aprendizado por associação</div>
           <h1>Aprender por Associação</h1>
           <p>Conecte ideias, monte processos e resolva situações — sem depender apenas de leitura e memorização.</p>
         </div>
-        <a className="btn" href="#/birigui">Voltar a Birigui</a>
+        <a className="btn" href="#/estudar">Voltar a Estudar</a>
       </div>
       <section className="panel pad-lg stack">
         <div className="row spread wrap">
@@ -273,7 +273,7 @@ export function AssociacoesPage() {
       <section className="panel pad-lg stack">
         <h2>Seu treino por matéria</h2>
         <div className="grid-2">
-          {AREAS.slice(1).map(name => {
+          {AREAS.slice(1).filter(name => data.activities.some(a => a.area === name)).map(name => {
             const subset = data.activities.filter(a => a.area === name)
             const mastered = subset.filter(a => (data.progress[a.id]?.best_score || 0) >= 0.999).length
             return <button key={name} className="assoc-area" onClick={() => changeFilters(name, 'todos')}>

@@ -38,9 +38,14 @@ def get_or_create_subject(db, name: str) -> int:
 def get_or_create_topic(db, subject_id: int, name: str, position: int = 0) -> int:
     name = " ".join(name.split())[:300]
     n = norm(name)
-    for t in db.q("SELECT id, name FROM topics WHERE subject_id=?", (subject_id,)):
+    rows = db.q("SELECT id, name FROM topics WHERE subject_id=?", (subject_id,))
+    for t in rows:
         if norm(t["name"]) == n:
             return t["id"]
+    # Reaproveita somente título final inequívoco e neutro, dentro da mesma matéria.
+    matches = [t for t in rows if " · " in t["name"] and not any(x in t["name"].upper() for x in ("ACCESS","PM-SP","VUNESP")) and norm(t["name"].split(" · ",1)[1]) == n]
+    if len(matches) == 1:
+        return matches[0]["id"]
     return db.insert("topics", {"subject_id": subject_id, "name": name, "position": position, "created_at": now()})
 
 
@@ -400,7 +405,7 @@ def subject_topics(sid: int):
 def _analyze_edital(text: str, role_hint: str, source_url: str = "") -> dict:
     if len(text.strip()) < 100:
         raise ApiError(400, "O PDF não contém texto programático suficiente. Envie as páginas do cargo.")
-    if ai.status()["enabled"]:
+    if ai.status()["enabled"] and request.form.get("local_only") != "1":
         proposal = ai.parse_edital(text, role_hint[:140])
         proposal["analysis_method"] = "ia"
     else:

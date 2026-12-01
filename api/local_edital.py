@@ -26,6 +26,9 @@ HEADINGS = {
     "LEGISLACAO": "Legislação e Governo Digital",
     "LEGISLACAO ESPECIFICA": "Legislação Específica",
     "NOCOES DE INFORMATICA": "Informática",
+    "NOCOES BASICAS DE INFORMATICA": "Noções Básicas de Informática",
+    "CONHECIMENTOS GERAIS": "Conhecimentos Gerais",
+    "NOCOES DE ADMINISTRACAO PUBLICA": "Noções de Administração Pública",
     "INFORMATICA": "Informática",
     "TECNOLOGIA DA INFORMACAO": "Tecnologia da Informação",
     "SEGURANCA DA INFORMACAO": "Segurança da Informação",
@@ -94,9 +97,13 @@ def parse_edital_local(text: str, role_hint: str = "") -> dict:
             current["topics"] = topics
             subjects.append(current)
 
-    for line in text.splitlines():
+    lines = text.splitlines()
+    markers = [i for i,line in enumerate(lines) if normalize(line) in ("CONTEUDO PROGRAMATICO", "PROGRAMA DE PROVA")]
+    if markers:
+        lines = lines[markers[-1]+1:]
+    for line in lines:
         line = line.strip()
-        if not line:
+        if not line or re.fullmatch(r"(?:fl\\.\\s*)?\\d+", line, re.I):
             continue
         candidate = _heading(line)
         if candidate:

@@ -13,7 +13,9 @@ type AttemptRow = { id: number; title: string; started_at: string; finished_at: 
 // ---------------------------------------------------------------------------
 export function Simulados({ me }: { me: Me }) {
   const { data, error, loading, reload } = useApi<{ exams: PriorExam[]; attempts: AttemptRow[] }>('/simulados')
-  const [n, setN] = useState(40)
+  const pmsp = me.active?.role === "Aluno-Soldado PM" && !!me.active?.org.includes("Polícia Militar")
+  const access = !!me.active?.banca.toLowerCase().includes("access")
+  const [n, setN] = useState(pmsp ? 60 : 40)
   const [busy, setBusy] = useState(false)
   const toast = useToast()
   async function start(body: object) {
@@ -38,15 +40,15 @@ export function Simulados({ me }: { me: Me }) {
       <div className="grid-2">
         <div className="stack-lg">
           <section className="panel pad-lg stack">
-            <div className="row wrap" style={{ justifyContent: "space-between", alignItems: "center" }}><h2>Simulado do seu edital</h2><a className="btn btn-sm" href="#/provas-access">Provas reais ACCESS</a></div>
+            <div className="row wrap" style={{ justifyContent: "space-between", alignItems: "center" }}><h2>Simulado do seu edital</h2>{access && <a className="btn btn-sm" href="#/provas-access">Provas reais ACCESS</a>}</div>
             <p className="muted">Questões sorteadas com o peso de cada matéria de {me.active?.role || 'seu cargo'}, priorizando as que você ainda não fez.</p>
             <div className="seg" role="group" aria-label="Número de questões">{[20, 40, 60, 80, 100].map(v => <button key={v} aria-pressed={n === v} onClick={() => setN(v)}>{v}</button>)}</div>
             <p className="tiny muted">Tempo: {fmtMinutes(Math.round(n * (me.active?.question_style === 'certo_errado' ? 2 : 3)))}</p>
-            <button className="btn btn-primary btn-lg" disabled={busy || !me.active} onClick={() => start({ n })}>Começar simulado</button>
+            {pmsp && <><button className="btn btn-primary btn-lg" disabled={busy} onClick={() => start({ official_format:true })}>Simulado PM-SP: 60 questões</button><p className="small muted">Treino objetivo autoral de 4 horas, com 1 hora sugerida à parte para redação; o edital prevê 5 horas conjuntas.</p></>}<button className={pmsp ? "btn" : "btn btn-primary btn-lg"} disabled={busy || !me.active} onClick={() => start({ n })}>Simulado personalizado</button>
           </section>
           <section>
             <h2 style={{ marginBottom: 12 }}>Provas anteriores</h2>
-            <p className="small muted"><a href="#/provas-access">Três provas reais da ACCESS já estão disponíveis para marcar respostas e corrigir sem importar PDF.</a> Outras provas importadas pela Administração aparecem abaixo.</p>
+            <p className="small muted">{access ? <a href="#/provas-access">Três provas reais da ACCESS disponíveis.</a> : pmsp ? "Provas anteriores da VUNESP serão exibidas quando importadas e conferidas." : "Provas publicadas pela Administração."}</p>
             <div className="panel">
               {data.exams.length ? data.exams.map(p => (
                 <div key={p.id} className="list-row">
