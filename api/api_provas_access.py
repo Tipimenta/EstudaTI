@@ -143,7 +143,7 @@ def save_paper_attempt(aid: int):
         for number, choice in response_data.items():
             if not isinstance(number, str) or not number.isdecimal() or not 1 <= int(number) <= len(p["answer_key"]):
                 raise ApiError(400, "Número de questão fora do caderno.")
-            if choice not in "ABCDE"[:p["options"]] or type(choice) is not str or len(choice) != 1:
+            if type(choice) is not str or len(choice) != 1 or choice not in "ABCDE"[:p["options"]]:
                 raise ApiError(400, "Alternativa inválida para esse tipo de prova.")
             clean[str(int(number))] = choice
         if len(flags) > len(p["answer_key"]) or any(
