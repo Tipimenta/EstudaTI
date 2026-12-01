@@ -21,8 +21,12 @@ def build_cards():
     return merged
 
 def seed_flashcards_v2_once():
+    return install_cards(KEY, build_cards())
+
+
+def install_cards(key, cards_by_topic):
     with tx() as db:
-        if db.one("SELECT version FROM schema_migrations WHERE version=?", (KEY,)):
+        if db.one("SELECT version FROM schema_migrations WHERE version=?", (key,)):
             return {"installed": False, "added": 0}
         role = db.one("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
                       (ROLE, "Prefeitura de Birigui/SP"))
@@ -32,18 +36,18 @@ def seed_flashcards_v2_once():
                          WHERE rt.role_id=?""", (role["id"],))
         existing = {(r["topic_id"], r["front"].strip().casefold()) for r in db.q("SELECT topic_id,front FROM flashcards")}
         rows = []
-        for title, cards in build_cards().items():
+        for title, cards in cards_by_topic.items():
             matches = [t for t in topics if t["name"] == title]
             if len(matches) != 1:
-                raise ValueError(f"Vínculo v2 de flashcard ambíguo ou ausente: {title}")
+                raise ValueError(f"Vínculo de flashcard ambíguo ou ausente: {title}")
             tid = matches[0]["id"]
             for front, back in cards:
-                key = (tid, front.strip().casefold())
-                if key not in existing:
+                identity = (tid, front.strip().casefold())
+                if identity not in existing:
                     rows.append((tid, front, back, "ia", "publicada", now()))
-                    existing.add(key)
+                    existing.add(identity)
         db.many("INSERT INTO flashcards(topic_id,front,back,origin,status,created_at) VALUES (?,?,?,?,?,?)", rows)
-        db.x("INSERT INTO schema_migrations(version,applied_at) VALUES (?,?)", (KEY, now()))
+        db.x("INSERT INTO schema_migrations(version,applied_at) VALUES (?,?)", (key, now()))
         total = db.val("""SELECT COUNT(f.id) FROM flashcards f JOIN role_topics rt ON rt.topic_id=f.topic_id
                           WHERE rt.role_id=? AND f.status='publicada'""", (role["id"],), 0)
         return {"installed": True, "added": len(rows), "total_birigui": total}

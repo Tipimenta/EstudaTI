@@ -1341,6 +1341,26 @@ def test_flashcards_v2_cobertura_e_idempotencia():
         assert db.val("SELECT COUNT(*) FROM flashcards", (), 0) == total
 
 
+def test_flashcards_v3_cobertura_e_idempotencia():
+    from db import tx
+    from conteudo.flashcards_v3_seed import build_cards, seed_flashcards_v3_once
+    cards = build_cards()
+    with tx() as db:
+        role = db.one("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE e.org=? AND r.name=?", ("Prefeitura de Birigui/SP", "Analista de Tecnologia da Informação"))
+        topics = db.q("SELECT t.id,t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id WHERE rt.role_id=?", (role["id"],))
+        total = db.val("SELECT COUNT(*) FROM flashcards", (), 0)
+        for title, pairs in cards.items():
+            matches = [t["id"] for t in topics if t["name"] == title]
+            assert len(matches) == 1, title
+            stored = db.q("SELECT front,back FROM flashcards WHERE topic_id=? AND status='publicada'", (matches[0],))
+            for front, back in pairs:
+                assert sum(r["front"].strip().casefold() == front.strip().casefold() for r in stored) == 1, front
+                assert any(r["front"] == front and r["back"] == back for r in stored), front
+    assert seed_flashcards_v3_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM flashcards", (), 0) == total
+
+
 if __name__ == "__main__":
     import inspect
 
