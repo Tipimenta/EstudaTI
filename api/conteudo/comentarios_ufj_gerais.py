@@ -372,7 +372,7 @@ EXPLANATIONS = {
       "Inclui I e omite II, embora as indenizações não se incorporem ao vencimento.",
       "Reúne II e III, coerentes com os arts. 49 e 50 do regime jurídico federal.",
       "As proposições II e III são verdadeiras, portanto não cabe dizer que nenhuma está correta.",
-      "A afirmação I apresenta uma categoria a mais que não consta da enumeração legal."
+      "A opção considera todas verdadeiras, mas I acrescenta remunerações à lista legal de vantagens."
     ],
     "notes": "",
     "editorial": "Comentário didático autoral baseado no caderno e no gabarito definitivo.",
@@ -385,7 +385,7 @@ EXPLANATIONS = {
       "Reconhece I e II conforme a redação histórica, rejeitando o prazo incorreto de III.",
       "Inclui III, que apresenta prazo de três anos, e omite a descrição válida da capacitação.",
       "Inclui III e exclui I, que descrevia as modalidades de desenvolvimento na carreira.",
-      "I e II eram compatíveis com a redação vigente à época da aplicação da prova.",
+      "Afirma que nenhuma proposição está correta, embora I e II fossem válidas na redação aplicável à prova.",
       "Não são todas verdadeiras, porque III altera indevidamente o prazo da progressão por mérito."
     ],
     "notes": "Questão histórica de 2023: a Lei 11.091 sofreu alterações posteriores, inclusive em 2025. Não utilize esta descrição como regra atual sem consultar o texto consolidado.",
