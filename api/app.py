@@ -47,6 +47,10 @@ def create_app() -> Flask:
         seed_lacunas_once()
         from conteudo.flashcards_extra_seed import seed_flashcards_extra_once
         seed_flashcards_extra_once()
+        from conteudo.flashcards_v2_seed import seed_flashcards_v2_once
+        flashcards_v2 = seed_flashcards_v2_once()
+        if flashcards_v2["installed"]:
+            print(f"Flashcards Birigui v2: +{flashcards_v2['added']} novos; total publicado={flashcards_v2['total_birigui']}", flush=True)
     from conteudo.migracao_editorial import migrate_editorial_once
     migrate_editorial_once()
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
