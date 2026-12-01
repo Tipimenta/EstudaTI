@@ -1,9 +1,9 @@
-"""Comentários pedagógicos verificados no PDF UFAC/ACCESS 2025, Tipo 1.
+"""Comentários pedagógicos baseados nos cadernos ACCESS cadastrados.
 
 Só publica comentário quando:
 - a prova corresponde ao identificador exato;
 - a questão foi efetivamente concluída pelo aluno;
-- há 5 razões individualizadas e conceito explicativo;
+- há razões para todas as alternativas individualizadas e conceito explicativo;
 - o gabarito não é confundido com anotação editorial.
 """
 from __future__ import annotations
@@ -13,6 +13,7 @@ from .comentarios_ufac_ti_b import EXPLANATIONS as B
 from .comentarios_ufac_ti_c import EXPLANATIONS as C
 from .comentarios_ufac_gerais_a import EXPLANATIONS as D
 from .comentarios_ufac_gerais_b import EXPLANATIONS as E
+from .comentarios_unipampa_ti import EXPLANATIONS as U
 from .provas_access_oficiais import PAPERS
 
 OFFICIAL_SLUG = "ufac-2025-analista-ti-tipo1"
@@ -33,23 +34,37 @@ for number, item in EXPLANATIONS.items():
     assert UFAC["answer_key"][number-1] in "ABCDEX"
 
 
+UNIPAMPA_SLUG = "unipampa-2026-ti-tipo1"
+PAPERS_BY_SLUG = {p["slug"]: p for p in PAPERS}
+BY_PAPER = {OFFICIAL_SLUG: EXPLANATIONS, UNIPAMPA_SLUG: {int(n): v for n, v in U.items()}}
+for slug, items in BY_PAPER.items():
+    paper = PAPERS_BY_SLUG[slug]
+    for number, item in items.items():
+        assert 1 <= number <= len(paper["answer_key"])
+        assert len(item["options"]) == paper["options"]
+        assert len(item["lesson"]) >= 120
+        assert all(len(v) >= 55 for v in item["options"])
+        assert len(set(item["options"])) == paper["options"]
+        assert paper["answer_key"][number-1] in "ABCD" + ("E" if paper["options"] == 5 else "") + "X"
+
+
 def coverage(paper_slug: str) -> dict:
-    matched = EXPLANATIONS if paper_slug == OFFICIAL_SLUG else {}
+    matched = BY_PAPER.get(paper_slug, {})
+    total = len(PAPERS_BY_SLUG[paper_slug]["answer_key"])
     return {
         "commented": len(matched),
-        "total": len(next(p["answer_key"] for p in PAPERS if p["slug"] == paper_slug)),
-        "status": "parcial" if matched and len(matched) < len(UFAC["answer_key"])
+        "total": total,
+        "status": "parcial" if matched and len(matched) < total
                   else "pendente" if not matched else "completo",
         "scope": "comentários autorais de teoria e alternativas, somente após entrega",
     }
 
 
 def get_explanation(paper_slug: str, question: int, answer: str) -> dict | None:
-    if paper_slug != OFFICIAL_SLUG:
-        return None
-    item = EXPLANATIONS.get(question)
+    item = BY_PAPER.get(paper_slug, {}).get(question)
     if item is None:
         return None
+    paper = PAPERS_BY_SLUG[paper_slug]
     annulled = answer == "X"
     return {
         "question": question,
@@ -66,7 +81,7 @@ def get_explanation(paper_slug: str, question: int, answer: str) -> dict | None:
         "answer": "ANULADA" if annulled else answer,
         "annulled": annulled,
         "caution": item.get("notes", ""),
-        "source": UFAC["exam"],
-        "official_key": UFAC["key_url"],
+        "source": paper["exam"],
+        "official_key": paper["key_url"],
         "editorial_status": "autoral — baseado na prova real e gabarito, não é comentário oficial da banca",
     }
