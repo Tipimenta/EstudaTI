@@ -282,7 +282,7 @@ export function ProvaAccessRun({ id }: { id: number }) {
         </div>
         <div className="stack" style={{ gap: 10 }}>
           <div className="row spread">
-            <strong>Marque a resposta da questão {current}</strong>
+            <strong>{finished ? `Resposta da questão ${current}` : `Marque a resposta da questão ${current}`}</strong>
             {!finished && <button className="btn btn-sm" onClick={flag}>
               {flagged.includes(current) ? 'Remover marcação' : 'Marcar para revisar'}
             </button>}
@@ -314,13 +314,13 @@ export function ProvaAccessRun({ id }: { id: number }) {
           <div className="row wrap spread" style={{ gap: 8 }}>
             <h3>Entenda todas as alternativas</h3>
             {!explanation && <button className="btn btn-primary" disabled={explainBusy} onClick={showExplanation}>
-              {explainBusy ? 'Abrindo comentário…' : 'Explicar alternativas A–' + options[options.length - 1]}
+              {explainBusy ? 'Abrindo comentário…' : 'Ver explicação A–' + options[options.length - 1]}
             </button>}
           </div>
           {explanation && !explanation.available && <div className="notice">
             {explanation.message} <a href={paper.exam} target="_blank" rel="noopener noreferrer">Caderno oficial</a>
           </div>}
-          {explanation?.available && <div className="panel pad stack-lg">
+          {explanation?.available && <div className="explanation-content stack-lg">
             <div className="stack">
               <span className="small muted">Questão {current} · {explanation.annulled ? 'ANULADA' : 'Gabarito ' + explanation.answer}</span>
               <h3>{explanation.topic}</h3>
@@ -329,13 +329,13 @@ export function ProvaAccessRun({ id }: { id: number }) {
             </div>
             <div className="stack" style={{ gap: 12 }}>
               {explanation.alternatives?.map(opt => <div key={opt.letter}
-                className="panel pad" style={{ borderLeft: opt.officially_correct ? '4px solid var(--ok)' : '4px solid var(--line-strong)' }}>
+                className={`explanation-option ${opt.officially_correct ? 'is-correct' : ''}`}>
                 <div className="row wrap spread" style={{ gap: 8, marginBottom: 8 }}>
                   <strong>Alternativa {opt.letter}</strong>
                   {opt.officially_correct && <span className="chip">Gabarito oficial</span>}
                   {grade?.chosen === opt.letter && <span className="small muted">Sua marcação</span>}
                 </div>
-                <p className="small">{opt.reason}</p>
+                <p>{opt.reason}</p>
               </div>)}
             </div>
             {!!explanation.suggested_lessons?.length && <div className="stack" style={{ gap: 8 }}>

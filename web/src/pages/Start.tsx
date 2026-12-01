@@ -182,7 +182,6 @@ const TASK: Record<string, { kind: string; cta: string; href: (t: Task) => strin
 
 export function Today({ me }: { me: Me }) {
   const { data, error, loading, reload } = useApi<Plan>('/today')
-  const trail = useApi<{ subjects: { topics: { id: number; status: string; name: string }[] }[] }>('/trail')
   if (loading && !data) return <PageLoading />
   if (error) return <div className="page"><ErrorBox message={error} onRetry={reload} /></div>
   if (!data) return null
@@ -190,9 +189,10 @@ export function Today({ me }: { me: Me }) {
   const first = me.user.name.split(' ')[0]
   const goal = Math.min(1, data.today.minutes / (data.minutes_per_day || 90))
   return (
-    <div className="page">
+    <div className="page today-page">
       <div className="page-head">
         <div>
+          <div className="eyebrow">{me.active?.org || "Seu plano de estudos"}</div>
           <h1>Bom estudo, {first}.</h1>
           <p>{data.days_left !== null && data.days_left >= 0 ? `Faltam ${plural(data.days_left, 'dia', 'dias')} para a prova. ` : ''}Seu plano de hoje cabe em {fmtMinutes(data.minutes_per_day)}.</p>
         </div>
@@ -201,7 +201,7 @@ export function Today({ me }: { me: Me }) {
         <div className="stack-lg">
           {next ? (
             <section className="next-task" aria-label="Próxima tarefa">
-              <span className="task-kind">{TASK[next.type]?.kind}, cerca de {fmtMinutes(next.minutes)}</span>
+              <span className="eyebrow">Próxima atividade</span><div className="task-kind">{TASK[next.type]?.kind} · {fmtMinutes(next.minutes)}</div>
               <h2>{next.title}</h2>
               <p className="muted">{next.detail}{next.type === 'reforco' && next.accuracy != null ? `: você está acertando ${pct(next.accuracy)}` : ''}</p>
               <a className="btn btn-primary btn-lg" style={{ marginTop: 20 }} href={`#${TASK[next.type]?.href(next)}`}>{TASK[next.type]?.cta}</a>
@@ -212,7 +212,7 @@ export function Today({ me }: { me: Me }) {
           )}
           {rest.length > 0 && (
             <section>
-              <h3 style={{ marginBottom: 6 }}>Depois</h3>
+              <h3 className="section-label">Depois, no seu plano</h3>
               <ul className="task-list panel" style={{ padding: '0 16px' }}>
                 {rest.map((t, i) => (
                   <li key={i}>
@@ -238,13 +238,11 @@ export function Today({ me }: { me: Me }) {
           </div>
           <div className="panel pad stack">
             <div className="row spread"><h3>Seu edital</h3><span className="big-num" style={{ fontSize: '1.5rem' }}>{pct(data.progress)}</span></div>
-            <div className="sheet" aria-label="Mapa dos tópicos">
-              {trail.data?.subjects.flatMap(s => s.topics).map(t => <a key={t.id} className={`sheet-dot ${t.status}`} href={`#/topico/${t.id}`} title={`${t.name}: ${STATUS_LABEL[t.status]}`} />)}
-            </div>
+            <Meter value={data.progress} />
             <div className="legend"><span><i className="sheet-dot" /> {data.counts.novo} a estudar</span><span><i className="sheet-dot estudando" /> {data.counts.estudando} estudando</span><span><i className="sheet-dot dominado" /> {data.counts.dominado} dominados</span>{data.counts.reforco > 0 && <span><i className="sheet-dot reforco" /> {data.counts.reforco} reforço</span>}</div>
-            <a className="small" href="#/trilha">Abrir a trilha completa</a>
+            <a className="small" href="#/trilha">Ver matérias e progresso</a>
           </div>
-          {me.active && <p className="tiny muted" style={{ padding: '0 4px' }}>{me.active.role}, {me.active.org}{me.active.exam_date ? `. Prova em ${fmtDate(me.active.exam_date)}` : ''}. <a href="#/conta">Ajustar</a></p>}
+          {me.active && <div className="panel pad stack"><div className="eyebrow">Objetivo ativo</div><strong>{me.active.role}</strong><span className="small muted">{me.active.org}{me.active.exam_date ? ` · Prova em ${fmtDate(me.active.exam_date)}` : ''}</span><a className="small" href="#/conta">Ajustar objetivo</a></div>}
         </aside>
       </div>
     </div>

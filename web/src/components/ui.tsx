@@ -3,6 +3,10 @@ import { md } from '../lib'
 
 // Ícones de traço simples, desenhados para o projeto (24x24, currentColor).
 const P: Record<string, ReactNode> = {
+  home: <><path d="M3 10.5 12 3l9 7.5M5.5 9v11h5v-6h3v6h5V9" /></>,
+  book: <><path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1ZM12 6v14" /></>,
+  search: <><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></>,
+  timer: <><circle cx="12" cy="14" r="7" /><path d="M12 14V9M9 2h6M12 2v5" /></>,
   hoje: <><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></>,
   trilha: <><circle cx="6" cy="6" r="2.5" /><circle cx="18" cy="12" r="2.5" /><circle cx="6" cy="18" r="2.5" /><path d="M8.3 7.2 15.7 10.8M15.7 13.2 8.3 16.8" /></>,
   questoes: <><circle cx="7" cy="7" r="3" /><circle cx="7" cy="17" r="3" /><path d="M13 7h7M13 17h7" /><circle cx="7" cy="7" r="1.2" fill="currentColor" /></>,

@@ -15,10 +15,40 @@ export type Enrollment = { id: number; role_id: number; exam_date: string | null
 export type Me = { user: { id: number; name: string; email: string; is_admin: boolean }; enrollments: Enrollment[]; active: Enrollment | null; ai: { enabled: boolean } }
 
 const NAV: [string, string, string][] = [
-  ['/birigui', 'Birigui ACCESS', 'trilha'],
-  ['/hoje', 'Hoje', 'hoje'], ['/trilha', 'Trilha', 'trilha'], ['/questoes', 'Questões', 'questoes'],
-  ['/simulados', 'Simulados', 'simulados'], ['/desempenho', 'Desempenho', 'desempenho'],
+  ['/hoje', 'Início', 'home'],
+  ['/estudar', 'Estudar', 'book'],
+  ['/praticar', 'Praticar', 'questoes'],
+  ['/revisao', 'Revisar', 'revisao'],
+  ['/desempenho', 'Evolução', 'desempenho'],
 ]
+
+const GROUPS: Record<string, string[]> = {
+  '/hoje': ['/', '/hoje', '/birigui'],
+  '/estudar': ['/estudar', '/trilha', '/topico/', '/associacoes'],
+  '/praticar': ['/praticar', '/questoes', '/simulados', '/simulado/', '/provas-access', '/prova-access/', '/discursivas', '/discursiva/'],
+  '/revisao': ['/revisao'],
+  '/desempenho': ['/desempenho'],
+}
+const navActive = (href: string, path: string) => (GROUPS[href] || []).some(p => p.endsWith('/') && p !== '/' ? path.startsWith(p) : path.split('?')[0] === p)
+
+function Hub({ study, me }: { study: boolean; me: Me }) {
+  const items = study ? [
+    ['/trilha', 'Aulas por matéria', 'Siga a trilha do seu edital, no seu ritmo.', 'book'],
+    ['/associacoes', 'Aprender por associação', 'Conecte conceitos em atividades interativas.', 'trilha'],
+  ] : [
+    ['/questoes', 'Resolver questões', 'Treine por assunto, prioridade ou erros.', 'questoes'],
+    ['/provas-access', 'Provas anteriores ACCESS', 'Cadernos reais, cartão-resposta e 165 comentários.', 'simulados'],
+    ['/simulados', 'Simulados', 'Treine com tempo e acompanhe a pontuação.', 'timer'],
+    ['/discursivas', 'Discursivas', 'Pratique respostas escritas e receba avaliação.', 'discursivas'],
+  ]
+  return <div className="page narrow hub-page">
+    <header className="page-head"><div><div className="eyebrow">{study ? 'Seu conhecimento' : 'Seu treinamento'}</div><h1>{study ? 'Estudar' : 'Praticar'}</h1><p>{study ? 'Escolha como quer aprender hoje.' : 'Coloque o que aprendeu em prática.'}</p></div></header>
+    <section className="hub-list panel" aria-label={study ? 'Métodos de estudo' : 'Tipos de prática'}>
+      {items.map(([href, title, detail, icon]) => <a className="hub-row" href={`#${href}`} key={href}><span className="hub-icon"><Icon name={icon} size={23} /></span><span className="hub-copy"><strong>{title}</strong><span>{detail}</span></span><Icon name="chevron" size={18} /></a>)}
+    </section>
+    {study && me.active?.banca?.toLowerCase().includes('access') && <a href="#/birigui" className="goal-link panel"><span><strong>Preparação para Birigui</strong><span className="muted small">Edital, estratégia e cobertura dos conteúdos.</span></span><Icon name="chevron" size={18} /></a>}
+  </div>
+}
 
 export default function App() {
   return <ToastProvider><Root /></ToastProvider>
@@ -54,6 +84,7 @@ function Root() {
   if (needsExam || path === '/concurso') page = <ChooseExam me={me} onDone={loadMe} />
   else if (path === '/descobrir') page = <DiscoveryPage me={me} />
   else if (path === '/birigui') page = <BiriguiAccessPage isAdmin={me.user.is_admin} />
+  else if (path === '/estudar' || path === '/praticar') page = <Hub study={path === '/estudar'} me={me} />
   else if (path === '/associacoes') page = <AssociacoesPage />
   else if (path === '/provas-access') page = <ProvasAccessPage />
   else if ((m = match('/prova-access/:id', path))) page = <ProvaAccessRun key={m.id} id={Number(m.id)} />
@@ -77,24 +108,22 @@ function Root() {
   else if (me.user.is_admin && (m = match('/admin/topico/:id', path))) page = <AdminTopic key={m.id} id={Number(m.id)} />
   else page = <div className="page"><h1>Página não encontrada</h1><p style={{ marginTop: 12 }}><a href="#/hoje">Voltar para Hoje</a></p></div>
 
-  const focus = path.startsWith('/simulado/')
-  const current = (h: string) => (path === h || (h === '/hoje' && path === '/') || (h === '/trilha' && path.startsWith('/topico')) ? 'page' : undefined)
+  const focus = path.startsWith('/simulado/') || path.startsWith('/prova-access/')
+  const current = (href: string) => navActive(href, path) ? 'page' : undefined
   return (
-    <div className="shell" style={focus ? { gridTemplateColumns: '1fr' } : undefined}>
+    <div className={focus ? "shell focus-shell" : "shell"}>
       {!focus && (
         <nav className="rail" aria-label="Principal">
           <a className="brand" href="#/hoje"><span className="brand-mark" />Estuda</a>
-          {NAV.map(([h, l, i]) => <a key={h} className="nav-link" href={`#${h}`} aria-current={current(h)}><Icon name={i} />{l}</a>)}
-          <a className="nav-link" href="#/descobrir" aria-current={current('/descobrir')}><Icon name="questoes" />Buscar concursos</a>
-          <a className="nav-link" href="#/revisao" aria-current={current('/revisao')}><Icon name="revisao" />Revisão{reviews > 0 && <span className="count">{reviews}</span>}</a>
-          <a className="nav-link" href="#/associacoes" aria-current={current('/associacoes')}><Icon name="trilha" />Aprender associando</a>
-          <a className="nav-link" href="#/provas-access" aria-current={current('/provas-access')}><Icon name="simulados" />Provas reais ACCESS</a>
-          <a className="nav-link" href="#/discursivas" aria-current={current('/discursivas')}><Icon name="discursivas" />Discursivas</a>
-          {me.user.is_admin && <><div className="rail-sep" /><a className="nav-link" href="#/admin" aria-current={path.startsWith('/admin') ? 'page' : undefined}><Icon name="admin" />Administração</a></>}
+          <div className="nav-heading">Estudos</div>
+          {NAV.map(([h, l, i]) => <a key={h} className="nav-link" href={`#${h}`} aria-current={current(h)}><Icon name={i} />{l}{h === '/revisao' && reviews > 0 && <span className="count">{reviews}</span>}</a>)}
+          <div className="rail-sep" />
+          <div className="nav-heading">Seu objetivo</div>
+          <a className="nav-link" href="#/birigui" aria-current={path === '/birigui' ? 'page' : undefined}><Icon name="flag" />Projeto Birigui</a>
+          <a className="nav-link" href="#/descobrir" aria-current={path === '/descobrir' ? 'page' : undefined}><Icon name="search" />Buscar concursos</a>
+          {me.user.is_admin && <><div className="rail-sep" /><div className="nav-heading">Gestão</div><a className="nav-link" href="#/admin" aria-current={path.startsWith('/admin') ? 'page' : undefined}><Icon name="admin" />Administração</a></>}
           <div className="rail-foot">
-            <a href="#/conta" className="rail-goal" style={{ textDecoration: 'none', display: 'block' }}>
-              <strong>{me.active?.role || 'Escolha um concurso'}</strong>{me.active?.org}
-            </a>
+            <a href="#/conta" className="nav-link account-link"><Icon name="user" /><span><strong>Minha conta</strong><small>{me.active?.org || 'Configurações'}</small></span></a>
           </div>
         </nav>
       )}
@@ -102,13 +131,11 @@ function Root() {
         {!focus && (
           <div className="mobile-top">
             <a className="brand" href="#/hoje" style={{ padding: 0 }}><span className="brand-mark" />Estuda</a>
-            <div className="row" style={{ gap: 4 }}>
-              <a className="btn btn-ghost btn-sm" href="#/descobrir" aria-label="Buscar concursos"><Icon name="questoes" /></a>
-              <a className="btn btn-ghost btn-sm" href="#/revisao" aria-label="Revisão"><Icon name="revisao" />{reviews > 0 && reviews}</a>
-              <a className="btn btn-ghost btn-sm" href="#/associacoes" aria-label="Aprender por associação"><Icon name="trilha" /></a>
-              <a className="btn btn-ghost btn-sm" href="#/provas-access" aria-label="Provas reais ACCESS"><Icon name="simulados" /></a>
-              {me.user.is_admin && <a className="btn btn-ghost btn-sm" href="#/admin" aria-label="Administração"><Icon name="admin" /></a>}
-              <a className="btn btn-ghost btn-sm" href="#/conta" aria-label="Conta"><Icon name="user" /></a>
+            <div className="mobile-actions">
+              <a className="top-action" href="#/birigui" aria-label="Projeto Birigui"><Icon name="flag" size={20} /></a>
+              <a className="top-action" href="#/descobrir" aria-label="Buscar concursos"><Icon name="search" size={20} /></a>
+              {me.user.is_admin && <a className="top-action" href="#/admin" aria-label="Administração"><Icon name="admin" size={20} /></a>}
+              <a className="top-action profile-action" href="#/conta" aria-label="Minha conta"><Icon name="user" size={20} /></a>
             </div>
           </div>
         )}
@@ -116,7 +143,7 @@ function Root() {
       </main>
       {!focus && (
         <nav className="tabbar" aria-label="Principal">
-          {NAV.map(([h, l, i]) => <a key={h} href={`#${h}`} aria-current={current(h)}><Icon name={i} />{l}</a>)}
+          {NAV.map(([h, l, i]) => <a key={h} href={`#${h}`} aria-current={current(h)}><span className="tab-icon"><Icon name={i} />{h === '/revisao' && reviews > 0 && <span className="tab-count">{reviews > 99 ? '99+' : reviews}</span>}</span><span>{l}</span></a>)}
         </nav>
       )}
     </div>
