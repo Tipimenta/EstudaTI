@@ -833,6 +833,100 @@ def test_birigui_resultado_simulado_mostra_quatro_blocos_e_meta_36():
     assert result["official_approval_minimum"] is False
 
 
+
+def test_birigui_28_questoes_adicionais_por_bloco_e_idempotencia():
+    from conteudo.birigui_access_casos_ii_seed import KEY, seed_cases_ii_once
+    from conteudo.birigui_access_casos_ii import QUESTIONS
+    from conteudo.birigui_access_casos_seed import build_pack
+    from db import tx, loads
+
+    assert len(QUESTIONS) == 28
+    from collections import Counter
+    groups = Counter(x[0] for x in QUESTIONS)
+    assert groups["Língua Portuguesa"] == 7
+    assert groups["Raciocínio Lógico"] == 7
+    assert groups["Conhecimentos Gerais"] == 7
+    assert sum(v for k, v in groups.items()
+               if k not in ("Língua Portuguesa", "Raciocínio Lógico", "Conhecimentos Gerais")) == 7
+    questions = [q for subj in build_pack(QUESTIONS)["subjects"]
+                 for topic in subj["topics"] for q in topic["questions"]]
+    assert len(questions) == 28
+    assert len({q["statement"] for q in questions}) == 28
+    assert all(len(q["options"]) == 4 and len(q["rationales"]) == 4 for q in questions)
+    assert all(q["source"].endswith("(NÃO oficial)") for q in questions)
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM schema_migrations WHERE version=?", (KEY,), 0) == 1
+        before = db.val("SELECT COUNT(*) FROM questions", (), 0)
+        qrows = db.q(
+            "SELECT statement, options, rationales, explanation, banca, status, source FROM questions WHERE statement IN ("
+            + ",".join("?" for _ in QUESTIONS) + ")",
+            [row[2] for row in QUESTIONS]
+        )
+        assert len(qrows) == 28
+        for q in qrows:
+            assert len(loads(q["options"], [])) == 4
+            assert len(loads(q["rationales"], [])) == 4
+            assert all(len(x) >= 20 for x in loads(q["rationales"], []))
+            assert len(q["explanation"]) > 65 and q["status"] == "publicada"
+            assert q["banca"] == "" and "NÃO oficial" in q["source"]
+    assert seed_cases_ii_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions", (), 0) == before
+
+
+def test_birigui_auditoria_apresenta_lacunas_sem_promessas():
+    enroll(ALUNO)
+    response = c.get("/api/birigui/overview", headers=ALUNO)
+    assert response.status_code == 200
+    result = response.get_json()
+    audit = result["audit"]
+    assert audit and audit["total"] == 52
+    assert len(audit["sections"]) == 4
+    assert "Não atesta cobertura" in audit["notice"]
+    codes = [(section["name"], item["code"]) for section in audit["sections"]
+             for item in section["items"]]
+    assert len(codes) == len(set(codes))
+    assert all(item["match_method"].startswith("heurístico")
+               for section in audit["sections"] for item in section["items"])
+    p2 = next(item for s in audit["sections"] for item in s["items"]
+              if item["code"] == "P2")
+    assert p2["lessons"] >= 1 and p2["questions"] >= 1
+    assert all("id" in t and "name" in t for t in p2["examples"])
+
+
+def test_prova_anterior_pdf_publico_com_gabarito_e_alternativas_clicaveis(monkeypatch):
+    import api_admin
+    prova = "\n".join(
+        f"{n}. Uma prova sobre a atuação do setor municipal perguntou qual opção é correta?\n"
+        "(A) item 1\n(B) item 2\n(C) item 3\n(D) item 4"
+        for n in range(1, 4)
+    )
+    seen = []
+    def fake_download(url):
+        seen.append(url)
+        return (b"PROVA" if "caderno" in url else b"GABARITO")
+    def fake_pdf(data, max_pages=200):
+        return prova if data == b"PROVA" else "1-A 2-C 3-D"
+    monkeypatch.setattr(api_admin, "download_public_pdf", fake_download)
+    monkeypatch.setattr(api_admin, "pdf_text", fake_pdf)
+    params = {
+        "prova_url": "https://example.gov.br/caderno.pdf",
+        "gabarito_url": "https://example.gov.br/gabarito.pdf",
+        "use_ai": "0",
+    }
+    assert c.post("/api/admin/prior-exams/extract", data=params,
+                  headers=ALUNO).status_code == 403
+    result = c.post("/api/admin/prior-exams/extract",
+                    data=params, headers=ADMIN)
+    assert result.status_code == 200, result.get_json()
+    payload = result.get_json()
+    assert len(payload["questions"]) == 3
+    assert [q["answer"] for q in payload["questions"]] == ["A", "C", "D"]
+    assert all(len(q["options"]) == 4 for q in payload["questions"])
+    assert payload["sources"]["prova"] == params["prova_url"]
+    assert payload["sources"]["gabarito"] == params["gabarito_url"]
+    assert seen == [params["prova_url"], params["gabarito_url"]]
+
 if __name__ == "__main__":
     import inspect
 
