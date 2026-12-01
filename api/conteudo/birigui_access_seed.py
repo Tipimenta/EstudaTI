@@ -17,12 +17,13 @@ from .birigui_portugues import LESSONS as PORTUGUESE
 def _build_subject(name: str, module: str, rows: list[list]) -> dict:
     topics = []
     for entry in rows:
-        title, concept, method, example, pitfall, prompt, options, answer, explanation = entry[:9]
+        title, concept, example, pitfall, prompt, options, answer, explanation = entry[:8]
+        method = example
         if len(options) != 4 or answer not in "ABCD":
             raise ValueError(f"Questão inválida (ACCESS exige quatro alternativas): {title}")
         if len(set(options)) != 4 or len(concept) < 95 or len(method) < 75:
             raise ValueError(f"Questão/teoria insuficiente: {title}")
-        source = entry[9] if len(entry) > 9 else ""
+        source = entry[8] if len(entry) > 8 else ""
         body = f"""# {title}
 
 **Foco de prova:** Birigui/SP · Instituto ACCESS · Edital 220/2026
@@ -31,11 +32,7 @@ def _build_subject(name: str, module: str, rows: list[list]) -> dict:
 
 {concept}
 
-## Como resolver ou aplicar
-
-{method}
-
-## Exemplo trabalhado
+## Como funciona — exemplo resolvido
 
 {example}
 
@@ -69,7 +66,7 @@ ao enunciado. Utilize os quatro flashcards para repetição espaçada.
             body += f"\n**Fonte de dados de referência:** {source}\n"
         card_details = [
             (f"O que é {title}?", concept),
-            (f"Como aplicar {title}?", method),
+            (f"Que procedimento aplicar em {title}?", method),
             (f"Reproduza o exemplo de {title}", example),
             (f"Que erro de prova evitar em {title}?", pitfall),
         ]
