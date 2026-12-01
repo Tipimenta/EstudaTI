@@ -1,0 +1,294 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { api, go, useApi } from '../lib'
+import { ErrorBox, Meter, PageLoading, useToast } from '../components/ui'
+
+type Block = [string, number, number]
+type Paper = {
+  slug: string; title: string; year: number; options: number; duration_min: number
+  total: number; exam: string; official: string; correction?: string
+  sections: Block[]; annulled_count: number; note: string
+}
+type Summary = {
+  total: number; points: number; percentage: number; annulled: number
+  answered: number; correct_valid: number; wrong_valid: number; blank_valid: number
+  precision_valid: number; method: string
+  blocks: { name: string; total: number; points: number; answered: number; annulled: number }[]
+  detail: { number: number; chosen: string; answer: string; annulled: boolean; correct: boolean }[]
+}
+type AttemptLink = {
+  id: number; slug: string; started_at: string; finished_at: string | null; result: Summary | null
+}
+type Catalog = { papers: Paper[]; attempts: AttemptLink[]; notice: string }
+type Attempt = {
+  id: number; paper: Paper; started_at: string; updated_at: string
+  finished_at: string | null; responses: Record<string, string>
+  flagged: number[]; result: Summary | null; answer_key?: string[]; key_url?: string
+}
+const ALL = ['A', 'B', 'C', 'D', 'E']
+
+function fmtTime(seconds: number) {
+  const m = Math.max(0, Math.floor(seconds / 60))
+  return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:${String(Math.max(0, seconds % 60)).padStart(2, '0')}`
+}
+function dateText(raw: string) {
+  try { return new Date(raw).toLocaleDateString('pt-BR') } catch { return raw }
+}
+
+export function ProvasAccessPage() {
+  const { data, error, loading, reload } = useApi<Catalog>('/provas-access')
+  const [busy, setBusy] = useState('')
+  const toast = useToast()
+  async function start(slug: string) {
+    setBusy(slug)
+    try {
+      const result = await api<{ id: number }>(`/provas-access/${slug}/start`, { body: {} })
+      go('/prova-access/' + result.id)
+    } catch (e) { toast((e as Error).message, true) }
+    finally { setBusy('') }
+  }
+  if (loading && !data) return <PageLoading />
+  if (error || !data) return <div className="page"><ErrorBox message={error || 'Erro ao obter as provas'} onRetry={reload} /></div>
+  return <div className="page stack-lg">
+    <div className="page-head">
+      <div>
+        <div className="small muted">Preparação Birigui · provas reais da mesma banca</div>
+        <h1>Provas anteriores ACCESS — interativas</h1>
+        <p>Caderno oficial com alternativas clicáveis no cartão-resposta, cronômetro e correção pelo gabarito definitivo.</p>
+      </div>
+      <a className="btn" href="#/birigui">Voltar a Birigui</a>
+    </div>
+    <div className="notice">
+      <strong>Sem confusão com provas inéditas:</strong> estas são provas publicadas pela banca para outros órgãos.
+      O enunciado permanece no PDF oficial; você assinala A–D ou A–E dentro do Estuda.
+      Questões anuladas recebem ponto no resultado de treinamento.
+    </div>
+    <div className="stack-lg">
+      {data.papers.map(p => {
+        const history = data.attempts.filter(a => a.slug === p.slug)
+        const active = history.find(a => !a.finished_at)
+        const best = Math.max(0, ...history.filter(a => !!a.result).map(a => a.result?.percentage || 0))
+        return <section className="panel pad-lg stack" key={p.slug}>
+          <div className="row spread wrap" style={{ gap: 12 }}>
+            <div className="stack" style={{ gap: 6 }}>
+              <h2>{p.title}</h2>
+              <span className="small muted">{p.total} questões · {p.options} alternativas · {p.duration_min} minutos · {p.annulled_count} anulada(s)</span>
+            </div>
+            <div className="row wrap" style={{ gap: 8 }}>
+              {active && <a className="btn btn-primary" href={`#/prova-access/${active.id}`}>Continuar</a>}
+              <button className="btn" disabled={busy === p.slug} onClick={() => start(p.slug)}>
+                {busy === p.slug ? 'Criando…' : history.length ? 'Nova tentativa' : 'Começar prova clicável'}
+              </button>
+            </div>
+          </div>
+          <div className="row wrap" style={{ gap: 12 }}>
+            <a className="small" href={p.exam} target="_blank" rel="noopener noreferrer">Abrir PDF oficial do caderno</a>
+            <a className="small" href={p.official} target="_blank" rel="noopener noreferrer">Portal da banca</a>
+            {p.correction && <a className="small" href={p.correction} target="_blank" rel="noopener noreferrer">Anulações e reexame</a>}
+          </div>
+          <p className="small muted">Blocos: {p.sections.map(x => x[0]).join(' · ')}</p>
+          {history.length > 0 && <p className="small">Tentativas: {history.length}
+            {history.some(x => x.result) && <> · Melhor pontuação: <strong>{best.toFixed(1)}%</strong></>}
+          </p>}
+          {history.filter(a => a.finished_at).slice(0, 2).map(a =>
+            <a className="small" href={`#/prova-access/${a.id}`} key={a.id}>
+              Revisar tentativa de {dateText(a.started_at)} — {a.result?.points}/{a.result?.total} pontos
+            </a>
+          )}
+        </section>
+      })}
+    </div>
+    <p className="small muted">{data.notice}</p>
+  </div>
+}
+
+export function ProvaAccessRun({ id }: { id: number }) {
+  const { data, error, loading, reload } = useApi<Attempt>(`/provas-access/attempts/${id}`)
+  const toast = useToast()
+  const [answers, setAnswers] = useState<Record<string, string>>({})
+  const [flagged, setFlagged] = useState<number[]>([])
+  const [current, setCurrent] = useState(1)
+  const [saving, setSaving] = useState(false)
+  const [finishing, setFinishing] = useState(false)
+  const [time, setTime] = useState(0)
+  const initialized = useRef<number | null>(null)
+  const answersRef = useRef<Record<string, string>>({})
+  const flagsRef = useRef<number[]>([])
+  const queueRef = useRef<Promise<void>>(Promise.resolve())
+
+  useEffect(() => {
+    if (!data || initialized.current === data.id) return
+    initialized.current = data.id
+    answersRef.current = data.responses || {}
+    flagsRef.current = data.flagged || []
+    setAnswers(answersRef.current)
+    setFlagged(flagsRef.current)
+    setCurrent(1)
+  }, [data])
+  useEffect(() => {
+    if (!data || data.finished_at) return
+    const tick = () => setTime(Math.max(0, data.paper.duration_min * 60 -
+      Math.floor((Date.now() - Date.parse(data.started_at)) / 1000)))
+    tick()
+    const timer = window.setInterval(tick, 1000)
+    return () => window.clearInterval(timer)
+  }, [data?.id, data?.finished_at, data?.paper.duration_min, data?.started_at])
+
+  const finished = Boolean(data?.finished_at)
+  const marked = Object.values(answers).filter(Boolean).length
+  const detail = data?.result?.detail || []
+  const detailByNum = useMemo(() => Object.fromEntries(detail.map(d => [d.number, d])), [detail])
+  const grade = detailByNum[current]
+  const currentBlock = data?.paper.sections.find(([_, a, z]) => current >= a && current <= z)
+  function persist(nextAns: Record<string, string>, nextFlag: number[]) {
+    if (finished) return
+    answersRef.current = nextAns
+    flagsRef.current = nextFlag
+    setAnswers(nextAns)
+    setFlagged(nextFlag)
+    setSaving(true)
+    queueRef.current = queueRef.current.catch(() => {}).then(async () => {
+      await api(`/provas-access/attempts/${id}`, {
+        method: 'PATCH', body: { responses: answersRef.current, flagged: flagsRef.current },
+      })
+    }).catch(e => toast('Falha ao salvar: ' + (e as Error).message, true))
+      .finally(() => setSaving(false))
+  }
+  function setAnswer(letter: string) {
+    const next = { ...answersRef.current }
+    if (next[String(current)] === letter) delete next[String(current)]
+    else next[String(current)] = letter
+    persist(next, flagsRef.current)
+  }
+  function flag() {
+    const next = flagsRef.current.includes(current)
+      ? flagsRef.current.filter(x => x !== current)
+      : [...flagsRef.current, current]
+    persist(answersRef.current, next)
+  }
+  async function finish() {
+    if (finishing || !data || finished) return
+    const left = data.paper.total - marked
+    if (!window.confirm(left
+      ? `Ainda restam ${left} questão(ões) sem marcação. Entregar mesmo assim?`
+      : 'Entregar a prova e revelar o gabarito?')) return
+    setFinishing(true)
+    try {
+      await queueRef.current
+      await api(`/provas-access/attempts/${id}`, {
+        method: 'PATCH', body: { responses: answersRef.current, flagged: flagsRef.current },
+      })
+      await api(`/provas-access/attempts/${id}/finish`, { body: {} })
+      await reload()
+      toast('Prova entregue. Gabarito e pontuação disponíveis!')
+    } catch (e) { toast((e as Error).message, true) }
+    finally { setFinishing(false) }
+  }
+
+  if (loading && !data) return <PageLoading />
+  if (error || !data) return <div className="page"><ErrorBox message={error || 'Prova indisponível'} onRetry={reload} /></div>
+  const paper = data.paper
+  const options = ALL.slice(0, paper.options)
+
+  return <div className="page stack-lg">
+    <div className="page-head">
+      <div>
+        <div className="small muted">Instituto ACCESS · Prova anterior oficial</div>
+        <h1>{paper.title}</h1>
+        <p>Leia a questão no PDF e marque a alternativa correspondente no cartão digital.</p>
+      </div>
+      <a className="btn" href="#/provas-access">Todas as provas</a>
+    </div>
+    {finished && data.result ? <section className="panel pad-lg stack">
+      <div className="row spread wrap">
+        <div>
+          <h2>Resultado conferido pelo gabarito</h2>
+          <p><strong style={{ fontSize: '1.6rem' }}>{data.result.points}/{data.result.total}</strong>
+            {' '}pontos · {data.result.percentage}%</p>
+        </div>
+        <a className="btn" target="_blank" rel="noopener noreferrer" href={data.key_url}>Conferir gabarito original</a>
+      </div>
+      <p className="small muted">
+        {data.result.correct_valid} acertos nas válidas · {data.result.wrong_valid} erros ·
+        {' '}{data.result.blank_valid} em branco · {data.result.annulled} anuladas
+        (ponto de treino automático). Precisão nas válidas: {data.result.precision_valid}%.
+      </p>
+      <div className="grid-2" style={{ gap: 10 }}>
+        {data.result.blocks.map(b => <div className="panel pad stack" key={b.name}>
+          <strong>{b.name}</strong>
+          <span className="small">{b.points}/{b.total} pontos · {b.annulled} anuladas</span>
+          <Meter value={b.total ? b.points / b.total : 0} />
+        </div>)}
+      </div>
+      <p className="tiny muted">Essa nota é de treinamento com prova de outro órgão e não é previsão de classificação em Birigui.</p>
+    </section> : <section className="panel pad stack">
+      <div className="row spread wrap">
+        <strong>{marked}/{paper.total} questões marcadas</strong>
+        <strong className={time < 600 ? 'bad' : ''}>Cronômetro: {fmtTime(time)}</strong>
+        <span className="small muted">{saving ? 'Salvando…' : 'Respostas salvas automaticamente'}</span>
+      </div>
+      <Meter value={paper.total ? marked / paper.total : 0} />
+      {time === 0 && <p className="notice">Tempo recomendado encerrado. Entregue a prova para consultar a correção.</p>}
+    </section>}
+    <div className="access-layout">
+      <section className="panel pad stack">
+        <div className="row wrap spread">
+          <h2>Caderno oficial (PDF)</h2>
+          <a className="btn btn-sm" href={paper.exam} target="_blank" rel="noopener noreferrer">Abrir em nova aba</a>
+        </div>
+        <p className="small muted">Se o PDF não carregar no quadro abaixo, abra em outra aba. No celular, usar duas abas pode ser mais confortável.</p>
+        <iframe className="access-pdf" src={paper.exam} title={`Caderno oficial ${paper.title}`} loading="lazy" />
+      </section>
+      <section className="panel pad-lg stack access-card">
+        <div>
+          <h2>Cartão-resposta digital</h2>
+          <p className="small muted">Questão {current} de {paper.total} · {currentBlock?.[0]}</p>
+        </div>
+        <div className="access-numbers">
+          {Array.from({ length: paper.total }, (_, i) => {
+            const n = i + 1, result = detailByNum[n]
+            return <button type="button" key={n}
+              aria-label={`Questão ${n}`}
+              aria-current={current === n ? 'true' : undefined}
+              className={'access-num ' +
+                (current === n ? 'selected ' : '') +
+                (answers[String(n)] ? 'answered ' : '') +
+                (flagged.includes(n) ? 'flagged ' : '') +
+                (finished && result ? (result.annulled ? 'annulled ' : result.correct ? 'correct ' : 'wrong ') : '')}
+              onClick={() => setCurrent(n)}>{n}</button>
+          })}
+        </div>
+        <div className="stack" style={{ gap: 10 }}>
+          <div className="row spread">
+            <strong>Marque a resposta da questão {current}</strong>
+            {!finished && <button className="btn btn-sm" onClick={flag}>
+              {flagged.includes(current) ? 'Remover marcação' : 'Marcar para revisar'}
+            </button>}
+          </div>
+          <div className="access-letters" role="group" aria-label="Alternativas">
+            {options.map(letter => <button key={letter} type="button"
+              aria-pressed={answers[String(current)] === letter}
+              className={'access-letter ' + (answers[String(current)] === letter ? 'selected' : '')}
+              disabled={finished} onClick={() => setAnswer(letter)}>{letter}</button>)}
+          </div>
+          {finished && grade && <div className={'assoc-feedback ' + (grade.correct ? 'is-good' : 'is-bad')}>
+            <strong>{grade.annulled ? 'Questão anulada pela banca' : grade.correct ? 'Correta' : 'Incorreta'}</strong>
+            <span className="small">Marcada: {grade.chosen || 'em branco'} · Gabarito: {grade.annulled ? 'ANULADA' : grade.answer}</span>
+            {grade.annulled && <p className="small">A questão recebe ponto na nota de treinamento, independentemente da resposta.</p>}
+          </div>}
+          <div className="row wrap spread" style={{ gap: 8 }}>
+            <button className="btn" disabled={current <= 1} onClick={() => setCurrent(n => Math.max(1, n - 1))}>Anterior</button>
+            <button className="btn btn-primary" disabled={current >= paper.total}
+              onClick={() => setCurrent(n => Math.min(paper.total, n + 1))}>Próxima questão</button>
+          </div>
+        </div>
+        {!finished && <div className="stack" style={{ gap: 8 }}>
+          <button className="btn btn-primary btn-lg" disabled={finishing} onClick={finish}>
+            {finishing ? 'Conferindo respostas…' : 'Entregar e corrigir prova'}
+          </button>
+          <p className="tiny muted">Você pode sair e continuar mais tarde. O relógio considera o tempo desde o início da tentativa.</p>
+        </div>}
+        {finished && <a className="btn" href="#/provas-access">Refazer ou escolher outra prova</a>}
+      </section>
+    </div>
+  </div>
+}
