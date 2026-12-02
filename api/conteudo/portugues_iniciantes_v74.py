@@ -197,7 +197,7 @@ def repair(db):
     for p in PATCHES:
         row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
                        JOIN subjects s ON s.id=t.subject_id
-                       WHERE t.name=? AND s.name='Língua Portuguesa' AND l.status='publicado' AND l.origin='autoral'""",(p["title"],))
+                       WHERE t.name=? AND s.name='Língua Portuguesa' AND l.status='publicado' AND l.origin IN ('autoral','ia')""",(p["title"],))
         if not row:
             stats["missing_or_changed"]+=1
             continue
