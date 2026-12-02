@@ -71,6 +71,628 @@ MATCH = {
     "7.3": ["lai", "acesso a informacao", "transparencia"],
     "7.4": ["governo digital", "14.129"],
 }
+# Facetas editoriais independentes: indícios por título, não certificação.
+FACETS = {
+  "P1": [
+    [
+      "Interpretação e inferência",
+      "interpretacao",
+      "inferencia",
+      "compreensao textual"
+    ],
+    [
+      "Semântica",
+      "semantica",
+      "denotacao",
+      "conotacao"
+    ],
+    [
+      "Regência",
+      "regencia"
+    ],
+    [
+      "Crase",
+      "crase"
+    ],
+    [
+      "Figuras de linguagem",
+      "figuras"
+    ],
+    [
+      "Coesão",
+      "coesao",
+      "coerencia"
+    ],
+    [
+      "Gêneros e tipologia",
+      "genero",
+      "tipologia"
+    ],
+    [
+      "Morfossintaxe",
+      "morfossintaxe",
+      "morfologia",
+      "sintaxe",
+      "classes de palavras"
+    ],
+    [
+      "Pontuação",
+      "pontuacao"
+    ],
+    [
+      "Concordância",
+      "concordancia"
+    ]
+  ],
+  "M1": [
+    [
+      "Primeiro grau",
+      "equacoes do 1",
+      "equacao do 1"
+    ],
+    [
+      "Segundo grau",
+      "equacoes do 2",
+      "equacao do 2"
+    ]
+  ],
+  "M2": [
+    [
+      "Primeiro grau",
+      "inequacoes do 1"
+    ],
+    [
+      "Segundo grau",
+      "inequacoes do 2"
+    ]
+  ],
+  "M3": [
+    [
+      "Primeiro grau",
+      "funcao do 1"
+    ],
+    [
+      "Segundo grau",
+      "funcao do 2"
+    ]
+  ],
+  "M5": [
+    [
+      "Combinatória",
+      "combinatoria",
+      "permutacao",
+      "arranjos"
+    ],
+    [
+      "Probabilidade",
+      "probabilidade"
+    ]
+  ],
+  "M12": [
+    [
+      "Matrizes",
+      "matrizes"
+    ],
+    [
+      "Determinantes",
+      "determinantes"
+    ],
+    [
+      "Sistemas lineares",
+      "sistemas lineares"
+    ]
+  ],
+  "M15": [
+    [
+      "PA",
+      "aritmetica",
+      "progressao aritmetica"
+    ],
+    [
+      "PG",
+      "geometrica",
+      "progressao geometrica"
+    ]
+  ],
+  "M17": [
+    [
+      "Plana",
+      "geometria plana"
+    ],
+    [
+      "Espacial",
+      "geometria espacial",
+      "plana e espacial"
+    ]
+  ],
+  "G1": [
+    [
+      "Política",
+      "politica"
+    ],
+    [
+      "Economia",
+      "economia",
+      "inflacao"
+    ],
+    [
+      "Sociedade",
+      "sociedade"
+    ],
+    [
+      "Educação",
+      "educacao"
+    ],
+    [
+      "Tecnologia",
+      "tecnologia"
+    ],
+    [
+      "Energia",
+      "energia"
+    ],
+    [
+      "Relações internacionais",
+      "relacoes internacionais"
+    ],
+    [
+      "Sustentabilidade",
+      "sustentabilidade",
+      "meio ambiente"
+    ],
+    [
+      "Segurança",
+      "seguranca"
+    ],
+    [
+      "Artes e literatura",
+      "arte",
+      "literatura"
+    ],
+    [
+      "Âmbito municipal",
+      "birigui",
+      "municipal"
+    ],
+    [
+      "Âmbito regional",
+      "regional",
+      "sao paulo"
+    ]
+  ],
+  "1.1": [
+    [
+      "Governança",
+      "governanca"
+    ],
+    [
+      "Gestão",
+      "gestao de ti"
+    ],
+    [
+      "Estratégia",
+      "planejamento estrategico",
+      "alinhamento estrategico"
+    ]
+  ],
+  "1.3": [
+    [
+      "Incidentes",
+      "incidente"
+    ],
+    [
+      "Problemas",
+      "problema"
+    ],
+    [
+      "Mudanças",
+      "mudanca"
+    ],
+    [
+      "Níveis de serviço",
+      "sla",
+      "nivel de servico",
+      "niveis de servico"
+    ]
+  ],
+  "1.4": [
+    [
+      "Projetos",
+      "projeto"
+    ],
+    [
+      "Scrum",
+      "scrum"
+    ],
+    [
+      "Kanban",
+      "kanban"
+    ]
+  ],
+  "2.1": [
+    [
+      "Arquitetura",
+      "arquitetura de computadores",
+      "processadores"
+    ],
+    [
+      "Servidores físicos",
+      "servidores fisicos",
+      "hardware"
+    ],
+    [
+      "Servidores virtuais",
+      "servidores virtuais",
+      "virtualizacao",
+      "hipervisor"
+    ]
+  ],
+  "2.2": [
+    [
+      "Virtualização",
+      "virtualizacao",
+      "hipervisor"
+    ],
+    [
+      "Nuvem",
+      "nuvem"
+    ]
+  ],
+  "2.3": [
+    [
+      "Windows",
+      "windows",
+      "active directory",
+      "gpo"
+    ],
+    [
+      "Linux",
+      "linux",
+      "systemd"
+    ],
+    [
+      "Serviços",
+      "servicos",
+      "systemd",
+      "active directory"
+    ]
+  ],
+  "2.4": [
+    [
+      "Armazenamento",
+      "armazenamento",
+      "raid"
+    ],
+    [
+      "Disponibilidade",
+      "disponibilidade",
+      "redundancia"
+    ],
+    [
+      "Desempenho",
+      "desempenho"
+    ],
+    [
+      "Backup",
+      "backup"
+    ],
+    [
+      "Recuperação",
+      "recuperacao",
+      "pitr"
+    ]
+  ],
+  "3.1": [
+    [
+      "OSI",
+      "osi"
+    ],
+    [
+      "TCP/IP",
+      "tcp/ip"
+    ]
+  ],
+  "3.2": [
+    [
+      "IPv4",
+      "ipv4"
+    ],
+    [
+      "IPv6",
+      "ipv6"
+    ],
+    [
+      "Sub-redes",
+      "cidr",
+      "sub-redes",
+      "subnetting"
+    ],
+    [
+      "Roteamento",
+      "roteamento"
+    ]
+  ],
+  "3.3": [
+    [
+      "LAN",
+      "lan",
+      "redes locais"
+    ],
+    [
+      "WLAN",
+      "wlan",
+      "wi-fi",
+      "wireless"
+    ],
+    [
+      "WAN",
+      "wan",
+      "redes de longa distancia"
+    ]
+  ],
+  "3.4": [
+    [
+      "DNS",
+      "dns"
+    ],
+    [
+      "DHCP",
+      "dhcp"
+    ],
+    [
+      "HTTP/HTTPS",
+      "http"
+    ],
+    [
+      "Serviços de rede",
+      "servicos de rede",
+      "dns",
+      "dhcp"
+    ]
+  ],
+  "3.5": [
+    [
+      "Equipamentos",
+      "equipamentos",
+      "switch",
+      "roteador"
+    ],
+    [
+      "Monitoramento",
+      "monitoramento de redes",
+      "snmp",
+      "diagnostico de rede"
+    ]
+  ],
+  "4.1": [
+    [
+      "Engenharia",
+      "engenharia de software"
+    ],
+    [
+      "Requisitos",
+      "requisitos"
+    ]
+  ],
+  "4.2": [
+    [
+      "Ciclo de vida",
+      "ciclo de vida"
+    ],
+    [
+      "Modelagem",
+      "modelagem",
+      "uml"
+    ],
+    [
+      "Testes",
+      "testes"
+    ],
+    [
+      "Implantação",
+      "implantacao",
+      "ci/cd"
+    ],
+    [
+      "Manutenção",
+      "manutencao"
+    ],
+    [
+      "Documentação",
+      "documentacao"
+    ]
+  ],
+  "4.3": [
+    [
+      "Orientação a objetos",
+      "orientada a objetos",
+      "poo"
+    ],
+    [
+      "APIs",
+      "api",
+      "rest"
+    ],
+    [
+      "Integração",
+      "integracao"
+    ]
+  ],
+  "4.4": [
+    [
+      "Relacional",
+      "relacional"
+    ],
+    [
+      "Modelagem",
+      "modelagem",
+      "normalizacao"
+    ],
+    [
+      "SQL",
+      "sql",
+      "join"
+    ],
+    [
+      "Transações",
+      "transac"
+    ],
+    [
+      "Integridade",
+      "integridade",
+      "restricoes"
+    ],
+    [
+      "Índices",
+      "indice",
+      "b-tree"
+    ]
+  ],
+  "5.1": [
+    [
+      "Confidencialidade",
+      "confidencialidade"
+    ],
+    [
+      "Integridade",
+      "integridade"
+    ],
+    [
+      "Disponibilidade",
+      "disponibilidade"
+    ],
+    [
+      "Autenticidade",
+      "autenticidade"
+    ],
+    [
+      "Não repúdio",
+      "nao repudio"
+    ]
+  ],
+  "5.2": [
+    [
+      "Identidades",
+      "identidades",
+      "autenticacao"
+    ],
+    [
+      "Controle de acesso",
+      "controle de acesso",
+      "autorizacao"
+    ]
+  ],
+  "5.3": [
+    [
+      "Criptografia",
+      "criptografia",
+      "cifra"
+    ],
+    [
+      "Certificados",
+      "certificados",
+      "pki"
+    ],
+    [
+      "Autenticação",
+      "autenticacao",
+      "mfa"
+    ]
+  ],
+  "5.4": [
+    [
+      "Vulnerabilidades",
+      "vulnerabilidade"
+    ],
+    [
+      "Ameaças",
+      "ameaca"
+    ],
+    [
+      "Malware",
+      "maliciosos",
+      "malware",
+      "ransomware"
+    ],
+    [
+      "Incidentes",
+      "incidente"
+    ]
+  ],
+  "5.5": [
+    [
+      "Firewall",
+      "firewall"
+    ],
+    [
+      "Endpoints",
+      "endpoint"
+    ],
+    [
+      "Logs",
+      "logs"
+    ],
+    [
+      "Monitoramento",
+      "monitoramento"
+    ],
+    [
+      "Continuidade",
+      "continuidade",
+      "rto",
+      "rpo"
+    ],
+    [
+      "Recuperação",
+      "recuperacao",
+      "backup"
+    ]
+  ],
+  "6.2": [
+    [
+      "ETP",
+      "etp",
+      "estudo tecnico preliminar"
+    ],
+    [
+      "TR",
+      "termo de referencia"
+    ],
+    [
+      "Especificação",
+      "especificacao tecnica"
+    ]
+  ],
+  "6.3": [
+    [
+      "Gestão de contratos",
+      "gestao de contratos",
+      "contratos de ti"
+    ],
+    [
+      "Fiscalização",
+      "fiscalizacao"
+    ]
+  ],
+  "7.2": [
+    [
+      "Poder Público",
+      "poder publico",
+      "setor publico",
+      "administracao publica"
+    ],
+    [
+      "Segurança de dados",
+      "seguranca de dados",
+      "seguranca da informacao"
+    ],
+    [
+      "Governança de dados",
+      "governanca de dados"
+    ]
+  ]
+}
+
 TI_NAMES = {name for name, _ in TI_SUBJECTS}
 AREA_SUBJECTS = {
     "Português": {"Língua Portuguesa"},
@@ -90,9 +712,9 @@ def audit_items(db, role_id: int) -> dict:
         SELECT t.id, t.name AS topic, s.name AS subject,
                LENGTH(COALESCE(l.body,'')) AS content_chars,
                (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id
-                  AND q.kind='multipla' AND q.status='publicada') AS questions,
+                  AND q.kind='multipla' AND q.status='publicada' AND q.answer<>'X') AS questions,
                (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id
-                  AND q.status='publicada' AND q.rationales NOT IN ('','[]')) AS reasoned,
+                  AND q.kind='multipla' AND q.status='publicada' AND q.answer<>'X' AND q.rationales NOT IN ('','[]')) AS reasoned,
                (SELECT COUNT(*) FROM flashcards f WHERE f.topic_id=t.id
                   AND f.status='publicada') AS cards
         FROM role_topics rt
@@ -129,7 +751,14 @@ def audit_items(db, role_id: int) -> dict:
             else:
                 label = "avaliar qualidade e praticar"
                 urgency = "revisao"
+            facets=[]
+            for name,*keywords in FACETS.get(code,[]):
+                candidates=[r for r in rows if r["subject"] in allowed and any(k in norm(r["topic"]) for k in keywords)]
+                facets.append({"name":name,"lessons":sum(bool(r["content_chars"]) for r in candidates),
+                    "questions":sum(r["questions"] or 0 for r in candidates),
+                    "examples":[{"id":r["id"],"name":r["topic"],"subject":r["subject"]} for r in candidates[:3]]})
             section["items"].append({
+                "facets":facets,
                 "code": code, "title": title, "status": label,
                 "urgency": urgency, "lessons": sum(bool(r["content_chars"]) for r in matched),
                 "questions": q_count, "cards": f_count,
@@ -150,6 +779,8 @@ def audit_items(db, role_id: int) -> dict:
         "published_lessons":sum(t["has_lesson"] for t in inventory), "under_15":sum(x["questions"]<15 for x in inventory),
         "without_material": sum(it["urgency"] == "alta" for it in all_items),
         "needs_questions": sum(it["urgency"] == "media" for it in all_items),
+        "facets_total":sum(len(it["facets"]) for it in all_items),
+        "facets_without_lesson":sum(not f["lessons"] for it in all_items for f in it["facets"]),
         "notice": "Diagnóstico preliminar de títulos e contagens. Não atesta cobertura "
                   "integral do edital, atualização legal, correção ou profundidade.",
     }
