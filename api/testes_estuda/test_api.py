@@ -2529,13 +2529,13 @@ def test_pratica_inteligente_sem_matricula_aceita_questao_sem_topico():
             db.x("DELETE FROM questions WHERE id=?",(qid,))
 
 
-def test_pratica_reforcos_v16_a_v22_integridade_e_instalacao():
+def test_pratica_reforcos_v16_a_v23_integridade_e_instalacao():
     from importlib import import_module
     from conteudo.aulas_guiadas import GUIDES
     from db import tx
     role=enroll(ALUNO)
     total=0
-    for version,count in ((16,28),(17,32),(18,28),(19,20),(20,24),(21,24),(22,32)):
+    for version,count in ((16,28),(17,32),(18,28),(19,20),(20,24),(21,24),(22,32),(23,28)):
         module=import_module(f"conteudo.birigui_pratica_v{version}")
         seed=import_module(f"conteudo.birigui_pratica_v{version}_seed")
         rows=module.build()
@@ -2550,7 +2550,7 @@ def test_pratica_reforcos_v16_a_v22_integridade_e_instalacao():
             assert db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
                 WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(module.SOURCE,role["id"]))==count
         total+=count
-    assert total==188
+    assert total==216
 
 
 if __name__ == "__main__":
