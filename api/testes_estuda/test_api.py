@@ -2872,6 +2872,39 @@ def test_pratica_v30_reforco_36_topicos_prioritarios():
             assert loads(saved["rationales"],[])==q["rationales"]
 
 
+def test_editorial_v66_corrige_15_justificativas_identificadas():
+    from conteudo.birigui_editorial_v66 import ROWS,repair,seed_editorial_v66_once
+    from conteudo.birigui_auditoria import audit_items,question_quality
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx,loads,dumps,fingerprint
+    assert len(ROWS)==len({q["fingerprint"] for q in ROWS})==15
+    assert seed_editorial_v66_once()["installed"] is False
+    with tx() as db:
+        for q in ROWS:
+            assert fingerprint(q["statement"],q["options"])==q["fingerprint"]
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(q["fingerprint"],))
+            assert row and row["answer"]==q["answer"] and row["explanation"]==q["explanation"]
+            assert loads(row["options"],[])==q["options"]
+            assert loads(row["rationales"],[])==q["rationales"]
+            assert question_quality(row)==(True,True)
+        assert repair(db)["updated"]==0
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        audit=audit_items(db,rid)
+        assert audit["incomplete_rationales"]==0 and audit["invalid_questions"]==0
+        q=ROWS[0]
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(q["fingerprint"],))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(q["old_rationales"]),qid))
+        assert repair(db)["updated"]==1
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==q["rationales"]
+        assert db.val("SELECT answer FROM questions WHERE id=?",(qid,))==q["answer"]
+        custom=["Comentário personalizado A","Comentário personalizado B","Comentário personalizado C","Comentário personalizado D"]
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(custom),qid))
+        assert repair(db)["updated"]==0
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==custom
+        db.rollback()
+
+
 if __name__ == "__main__":
     import inspect
 
