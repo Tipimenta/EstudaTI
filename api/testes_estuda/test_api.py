@@ -1109,8 +1109,8 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
     assert PAPERS[2]["answer_key"][31] == "X"
     assert PAPERS[2]["answer_key"][39] == "E"
     assert PAPERS[2]["answer_key"][42] == "D"
-    assert all(x["exam"].startswith("https://anexos") and
-               x["key_url"].startswith("https://anexos") for x in PAPERS)
+    assert all(x["exam"].startswith(("https://anexos", "https://www.apiai.sp.leg.br/arquivo/")) and
+               x["key_url"].startswith(("https://anexos", "https://www.apiai.sp.leg.br/arquivo/")) for x in PAPERS)
     assert c.get("/api/provas-access").status_code == 401
     data = c.get("/api/provas-access", headers=ALUNO).get_json()
     assert len(data["papers"]) == 5
@@ -1883,6 +1883,36 @@ def test_birigui_pratica_v7():
             assert note in content
             if url:
                 assert url in content
+
+
+def test_apiai_comentarios_prioritarios():
+    from conteudo.comentarios_access import coverage,get_explanation
+    from conteudo.provas_access_oficiais import PAPERS
+    slug="apiai-2024-assistente-ti"
+    paper=next(p for p in PAPERS if p["slug"]==slug)
+    assert coverage(slug)["commented"]==36
+    for n in list(range(1,11))+[17,19,28,29]+list(range(21,26))+list(range(31,48)):
+        exp=get_explanation(slug,n,paper["answer_key"][n-1])
+        assert exp and len(exp["alternatives"])==4
+        assert sum(a["officially_correct"] for a in exp["alternatives"])==1
+    assert get_explanation(slug,39,"D")["caution"]
+    assert get_explanation(slug,48,"C") is None
+
+
+def test_birigui_pratica_v8():
+    from conteudo.birigui_pratica_v8 import build, NOTES, SOURCE
+    from conteudo.birigui_pratica_v8_seed import seed_birigui_pratica_v8_once
+    from db import tx
+    rows=build()
+    assert len(rows)==32 and len({q["statement"] for _,q in rows})==32
+    assert len({title for title,_ in rows})==16
+    assert all(len(set(q["options"]))==len(q["rationales"])==4 and q["answer"] in "ABCD" for _,q in rows)
+    assert seed_birigui_pratica_v8_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==32
+        for title,url,note in NOTES:
+            content=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
+            assert note in content
 
 
 if __name__ == "__main__":
