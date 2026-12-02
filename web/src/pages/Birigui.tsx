@@ -157,7 +157,7 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
 
       <section className="panel pad-lg stack">
         <h2>Pratique com provas reais</h2>
-        <p className="muted">Quatro cadernos oficiais do Instituto ACCESS. 205 itens possuem comentários pedagógicos; 40 do CRM-PA abrangem português, matemática e TI.</p>
+        <p className="muted">Cinco cadernos oficiais da ACCESS, incluindo Apiaí/SP 2024. Consulte a cobertura de comentários em cada prova.</p>
         <div className="row wrap"><a className="btn btn-primary" href="#/questoes-access">Questões oficiais avulsas</a><a className="btn" href="#/provas-access">Escolher uma prova inteira</a></div>
       </section>
 
