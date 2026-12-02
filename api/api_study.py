@@ -222,7 +222,8 @@ def topic(tid: int):
             lesson = None
         if lesson and lesson["status"] == "publicado":
             from conteudo.aulas_guiadas import guide_for
-            lesson = {**lesson, "guided": guide_for(t["name"]),
+            from conteudo.aulas_revisao_fontes import review_for
+            lesson = {**lesson, "guided": guide_for(t["name"]), "source_review": review_for(t["name"]),
                       "recall_cards": db.q("""SELECT id,front,back FROM flashcards
                           WHERE topic_id=? AND status='publicada' ORDER BY id LIMIT 4""",(tid,))}
         prog = db.one("SELECT done_at, notes FROM lesson_progress WHERE user_id=? AND topic_id=?", (uid, tid))

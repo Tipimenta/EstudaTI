@@ -2,7 +2,7 @@ import { matchingVisuals } from '../visual/catalog'
 import { LessonVisual } from '../components/LessonVisual'
 import { saveOfflineLesson, type OfflineLesson } from '../offline'
 import { LessonAudio } from '../components/LessonAudio'
-import { GuidedIntro, LessonText, QuickRecall, narratedGuide, type GuidedLesson } from '../components/GuidedLesson'
+import { GuidedIntro, LessonText, QuickRecall, SourceReview, narratedGuide, type GuidedLesson, type LessonSourceReview } from '../components/GuidedLesson'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { api, go, pct, plural, prefetch, queryParam, STATUS_LABEL, useApi } from '../lib'
 import { Drawer, Empty, ErrorBox, Icon, Markdown, PageLoading, Spinner, useToast } from '../components/ui'
@@ -10,7 +10,7 @@ import { FlashcardSession, FlashcardTurn, FlashRecallSummary, PracticeSession, Q
 
 type TopicData = {
   id: number; name: string; subject: string; subject_id: number; done: boolean; notes: string; ai: boolean
-  lesson: { body: string; summary: string; minutes: number; origin: string; editorial_revision?: string; guided?: GuidedLesson | null; recall_cards?: {id:number;front:string;back:string}[] } | null
+  lesson: { body: string; summary: string; minutes: number; origin: string; editorial_revision?: string; guided?: GuidedLesson | null; source_review?: LessonSourceReview | null; recall_cards?: {id:number;front:string;back:string}[] } | null
   stats: { status: string; accuracy: number | null; answered: number; attempts: number; study_days: number; stable_cards: number; next_step: string }
   n_questions: number; n_cards: number
   related?: { id: number; name: string; reason: string }[]
@@ -144,6 +144,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
           <div ref={articleRef} className="reader-article" style={{ '--reading-size': `${size}px` } as CSSProperties}>
             {data.lesson.guided&&<GuidedIntro key={id} guide={data.lesson.guided}/>}
             <LessonVisual key={id} name={data.name}/>
+            {data.lesson.source_review&&<SourceReview key={'source-'+id} review={data.lesson.source_review}/>}
             <LessonText key={id} body={data.lesson.body} topicId={id}/>
             {!!data.lesson.recall_cards?.length&&<QuickRecall key={id} cards={data.lesson.recall_cards}/>}
           </div>

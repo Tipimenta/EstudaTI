@@ -1988,6 +1988,24 @@ def test_aulas_guiadas_preservam_material():
     assert all(t["name"] in GUIDES for s in build_pack()["subjects"] for t in s["topics"])
 
 
+def test_revisao_de_fontes():
+    from conteudo.aulas_revisao_fontes import NOTES,review_for
+    from db import tx
+    role=enroll(ALUNO)
+    assert len(NOTES)==36 and review_for("inexistente") is None
+    with tx() as db:
+        topics=db.q("""SELECT t.id,t.name,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+          JOIN lessons l ON l.topic_id=t.id AND l.status='publicado' WHERE rt.role_id=?""",(role["id"],))
+    by_name={t["name"]:t for t in topics}
+    assert set(NOTES)<=set(by_name),set(NOTES)-set(by_name)
+    for name,note in NOTES.items():
+        assert note["scope"] and note["answer"] and note["question"]
+        assert note["urls"] and all(url.startswith("https://") for url in note["urls"])
+        t=by_name[name]
+        lesson=c.get(f"/api/topics/{t['id']}",headers=ALUNO).get_json()["lesson"]
+        assert lesson["source_review"]==note and lesson["body"]==t["body"]
+
+
 if __name__ == "__main__":
     import inspect
 

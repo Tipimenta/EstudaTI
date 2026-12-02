@@ -1,0 +1,444 @@
+"""Notas editoriais de pontos específicos conferidos em referências primárias. Não certificam revisão integral."""
+NOTES = {
+  "Lei 14.129 e governo digital": {
+    "title": "Aplicabilidade aos municípios",
+    "reference": "Lei 14.129/2021, art. 2º, III",
+    "urls": [
+      "https://planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14129.htm"
+    ],
+    "explanation": "A lei alcança os demais entes federativos quando adotada por atos normativos próprios. Não presuma adoção por Birigui sem verificar norma municipal.",
+    "question": "Uma prefeitura está automaticamente submetida a todos os comandos da Lei 14.129 apenas por ser ente federativo?",
+    "answer": "Não. O art. 2º, III, estabelece condição de adoção por ato normativo próprio.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Transparência · Governo Digital: simplificação e acesso": {
+    "title": "Aplicabilidade aos municípios",
+    "reference": "Lei 14.129/2021, art. 2º, III",
+    "urls": [
+      "https://planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14129.htm"
+    ],
+    "explanation": "A lei alcança os demais entes federativos quando adotada por atos normativos próprios. Não presuma adoção por Birigui sem verificar norma municipal.",
+    "question": "Uma prefeitura está automaticamente submetida a todos os comandos da Lei 14.129 apenas por ser ente federativo?",
+    "answer": "Não. O art. 2º, III, estabelece condição de adoção por ato normativo próprio.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "LGPD: bases legais e setor público": {
+    "title": "Finalidade pública e dados sensíveis",
+    "reference": "LGPD, arts. 7º, 11, 23 e 26",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm"
+    ],
+    "explanation": "O tratamento pelo Poder Público deve estar ligado às competências e finalidades públicas pertinentes. Dados sensíveis têm hipóteses próprias; integração técnica não cria base legal.",
+    "question": "Um dado de saúde pode ser tratado automaticamente pela mesma hipótese do art. 7º usada para um dado comum?",
+    "answer": "Não. Examine especificamente as hipóteses do art. 11.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "LGPD e administração pública": {
+    "title": "Finalidade pública e dados sensíveis",
+    "reference": "LGPD, arts. 7º, 11, 23 e 26",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm"
+    ],
+    "explanation": "O tratamento pelo Poder Público deve estar ligado às competências e finalidades públicas pertinentes. Dados sensíveis têm hipóteses próprias; integração técnica não cria base legal.",
+    "question": "Um dado de saúde pode ser tratado automaticamente pela mesma hipótese do art. 7º usada para um dado comum?",
+    "answer": "Não. Examine especificamente as hipóteses do art. 11.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Oficina: LGPD no atendimento público: base, finalidade e transparência": {
+    "title": "Finalidade pública e dados sensíveis",
+    "reference": "LGPD, arts. 7º, 11, 23 e 26",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm"
+    ],
+    "explanation": "O tratamento pelo Poder Público deve estar ligado às competências e finalidades públicas pertinentes. Dados sensíveis têm hipóteses próprias; integração técnica não cria base legal.",
+    "question": "Um dado de saúde pode ser tratado automaticamente pela mesma hipótese do art. 7º usada para um dado comum?",
+    "answer": "Não. Examine especificamente as hipóteses do art. 11.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "LGPD: direitos dos titulares": {
+    "title": "Direitos e conservação",
+    "reference": "LGPD, arts. 16, 18 e 23, § 3º",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm"
+    ],
+    "explanation": "Eliminação por consentimento tem ressalvas de conservação. No Poder Público, prazos e procedimentos também observam legislação específica.",
+    "question": "Todo pedido de exclusão de dados exige apagar imediatamente todo registro?",
+    "answer": "Não. Avalie o direito invocado e a conservação permitida ou exigida.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Proteção de dados · LGPD: direitos, retenção e eliminação": {
+    "title": "Direitos e conservação",
+    "reference": "LGPD, arts. 16, 18 e 23, § 3º",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm"
+    ],
+    "explanation": "Eliminação por consentimento tem ressalvas de conservação. No Poder Público, prazos e procedimentos também observam legislação específica.",
+    "question": "Todo pedido de exclusão de dados exige apagar imediatamente todo registro?",
+    "answer": "Não. Avalie o direito invocado e a conservação permitida ou exigida.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Lei de Acesso à Informação (LAI)": {
+    "title": "Prazos, pedido e acesso parcial",
+    "reference": "LAI, arts. 7º, 10, 11 e 15",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm"
+    ],
+    "explanation": "Acesso imediato quando disponível; caso contrário, resposta em até 20 dias, prorrogável por 10 com justificativa comunicada. Não se exige motivação para informação de interesse público. Preserve acesso à parte não sigilosa; recurso inicial em 10 dias da ciência.",
+    "question": "O órgão pode exigir que o cidadão explique por que deseja informação de interesse público?",
+    "answer": "Não, conforme art. 10, § 3º.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Transparência · LAI: transparência ativa, passiva e restrições": {
+    "title": "Prazos, pedido e acesso parcial",
+    "reference": "LAI, arts. 7º, 10, 11 e 15",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm"
+    ],
+    "explanation": "Acesso imediato quando disponível; caso contrário, resposta em até 20 dias, prorrogável por 10 com justificativa comunicada. Não se exige motivação para informação de interesse público. Preserve acesso à parte não sigilosa; recurso inicial em 10 dias da ciência.",
+    "question": "O órgão pode exigir que o cidadão explique por que deseja informação de interesse público?",
+    "answer": "Não, conforme art. 10, § 3º.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "LAI, Governo Digital e transparência com privacidade (aprofundamento)": {
+    "title": "Prazos, pedido e acesso parcial",
+    "reference": "LAI, arts. 7º, 10, 11 e 15",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2011/lei/l12527.htm"
+    ],
+    "explanation": "Acesso imediato quando disponível; caso contrário, resposta em até 20 dias, prorrogável por 10 com justificativa comunicada. Não se exige motivação para informação de interesse público. Preserve acesso à parte não sigilosa; recurso inicial em 10 dias da ciência.",
+    "question": "O órgão pode exigir que o cidadão explique por que deseja informação de interesse público?",
+    "answer": "Não, conforme art. 10, § 3º.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Lei 14.133: fases e planejamento": {
+    "title": "Ordem das fases",
+    "reference": "Lei 14.133/2021, arts. 17 e 18",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    ],
+    "explanation": "Sequência geral: preparação, edital, propostas/lances, julgamento, habilitação, recursos, homologação. A habilitação pode ser antecipada com motivação e previsão no edital, nas condições legais.",
+    "question": "Julgamento sempre ocorre após habilitação na Lei 14.133?",
+    "answer": "Não. Na ordem geral vem antes; existe possibilidade de inversão.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Contratações públicas · Lei 14.133: fases e planejamento": {
+    "title": "Ordem das fases",
+    "reference": "Lei 14.133/2021, arts. 17 e 18",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    ],
+    "explanation": "Sequência geral: preparação, edital, propostas/lances, julgamento, habilitação, recursos, homologação. A habilitação pode ser antecipada com motivação e previsão no edital, nas condições legais.",
+    "question": "Julgamento sempre ocorre após habilitação na Lei 14.133?",
+    "answer": "Não. Na ordem geral vem antes; existe possibilidade de inversão.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Lei 14.133: ETP, TR e fiscalização": {
+    "title": "Responsabilidade pela fiscalização",
+    "reference": "Lei 14.133/2021, art. 117",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    ],
+    "explanation": "A execução é fiscalizada por representantes designados pela Administração. Terceiros podem prestar apoio e informações, sem substituir a atribuição própria dos fiscais.",
+    "question": "A contratação de apoio técnico transfere automaticamente toda responsabilidade do fiscal ao terceiro?",
+    "answer": "Não. O apoio subsidia a fiscalização, observadas as regras legais.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Contratações públicas · ETP, termo de referência e fiscalização": {
+    "title": "Responsabilidade pela fiscalização",
+    "reference": "Lei 14.133/2021, art. 117",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    ],
+    "explanation": "A execução é fiscalizada por representantes designados pela Administração. Terceiros podem prestar apoio e informações, sem substituir a atribuição própria dos fiscais.",
+    "question": "A contratação de apoio técnico transfere automaticamente toda responsabilidade do fiscal ao terceiro?",
+    "answer": "Não. O apoio subsidia a fiscalização, observadas as regras legais.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Oficina: ETP, termo de referência e fiscalização de contratação de TI": {
+    "title": "Responsabilidade pela fiscalização",
+    "reference": "Lei 14.133/2021, art. 117",
+    "urls": [
+      "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm"
+    ],
+    "explanation": "A execução é fiscalizada por representantes designados pela Administração. Terceiros podem prestar apoio e informações, sem substituir a atribuição própria dos fiscais.",
+    "question": "A contratação de apoio técnico transfere automaticamente toda responsabilidade do fiscal ao terceiro?",
+    "answer": "Não. O apoio subsidia a fiscalização, observadas as regras legais.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "IPv6 e SLAAC": {
+    "title": "Endereço, prefixo e rota padrão",
+    "reference": "RFC 4861 e RFC 4862",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc4861.html",
+      "https://www.rfc-editor.org/rfc/rfc4862.html"
+    ],
+    "explanation": "SLAAC configura endereços conforme informações anunciadas. A descoberta automática do roteador padrão usa RA e seu Router Lifetime; ter prefixo não basta para provar rota utilizável.",
+    "question": "Um RA informa prefixo, mas Router Lifetime é zero. Esse anúncio basta para manter o emissor como roteador padrão?",
+    "answer": "Não. Lifetime zero indica que ele não deve permanecer como roteador padrão por esse anúncio.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Modelo OSI e TCP/IP": {
+    "title": "IPv6 e fragmentação",
+    "reference": "RFC 8200, seção 4.5",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc8200.html"
+    ],
+    "explanation": "Em IPv6, roteadores não fragmentam pacotes em trânsito. A origem pode empregar o cabeçalho de fragmentação quando necessário.",
+    "question": "Um roteador IPv6 deve fragmentar um pacote porque a MTU do próximo enlace é menor?",
+    "answer": "Não. A origem precisa lidar com a limitação de MTU.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "OSI, TCP/IP e encapsulamento (aprofundamento)": {
+    "title": "IPv6 e fragmentação",
+    "reference": "RFC 8200, seção 4.5",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc8200.html"
+    ],
+    "explanation": "Em IPv6, roteadores não fragmentam pacotes em trânsito. A origem pode empregar o cabeçalho de fragmentação quando necessário.",
+    "question": "Um roteador IPv6 deve fragmentar um pacote porque a MTU do próximo enlace é menor?",
+    "answer": "Não. A origem precisa lidar com a limitação de MTU.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "TCP: conexão e controle de fluxo": {
+    "title": "Sequência, SYN e ACK",
+    "reference": "RFC 9293, seção 3",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc9293.html"
+    ],
+    "explanation": "ACK indica o próximo número de sequência esperado. SYN e FIN ocupam uma posição no espaço de sequência; ACK sem dados, SYN ou FIN não ocupa.",
+    "question": "SYN enviado com sequência 100: qual reconhecimento esperado para ele?",
+    "answer": "101, pois SYN consome uma posição.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Protocolos · TCP: handshake, sequência, ACK e retransmissão": {
+    "title": "Sequência, SYN e ACK",
+    "reference": "RFC 9293, seção 3",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc9293.html"
+    ],
+    "explanation": "ACK indica o próximo número de sequência esperado. SYN e FIN ocupam uma posição no espaço de sequência; ACK sem dados, SYN ou FIN não ocupa.",
+    "question": "SYN enviado com sequência 100: qual reconhecimento esperado para ele?",
+    "answer": "101, pois SYN consome uma posição.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "REST: recursos e métodos HTTP": {
+    "title": "Segurança semântica e idempotência",
+    "reference": "RFC 9110, seções 9.2 e 15",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html"
+    ],
+    "explanation": "Métodos seguros têm intenção de leitura; PUT e DELETE são idempotentes, embora não seguros. Idempotência trata do efeito solicitado, não de códigos iguais ou ausência de logs.",
+    "question": "DELETE retorna 204 e, repetido, 404. A diferença de status invalida a idempotência?",
+    "answer": "Não. O efeito pretendido continua sendo ausência do recurso.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "APIs REST, idempotência e HTTP": {
+    "title": "Segurança semântica e idempotência",
+    "reference": "RFC 9110, seções 9.2 e 15",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html"
+    ],
+    "explanation": "Métodos seguros têm intenção de leitura; PUT e DELETE são idempotentes, embora não seguros. Idempotência trata do efeito solicitado, não de códigos iguais ou ausência de logs.",
+    "question": "DELETE retorna 204 e, repetido, 404. A diferença de status invalida a idempotência?",
+    "answer": "Não. O efeito pretendido continua sendo ausência do recurso.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "APIs · HTTP, REST, idempotência e erros": {
+    "title": "Segurança semântica e idempotência",
+    "reference": "RFC 9110, seções 9.2 e 15",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html"
+    ],
+    "explanation": "Métodos seguros têm intenção de leitura; PUT e DELETE são idempotentes, embora não seguros. Idempotência trata do efeito solicitado, não de códigos iguais ou ausência de logs.",
+    "question": "DELETE retorna 204 e, repetido, 404. A diferença de status invalida a idempotência?",
+    "answer": "Não. O efeito pretendido continua sendo ausência do recurso.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "REST, HTTP, APIs e autenticação web (aprofundamento)": {
+    "title": "401, 403 e 404",
+    "reference": "RFC 9110, seções 15.5.2–15.5.5",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html"
+    ],
+    "explanation": "401 indica falta de credenciais válidas; 403 indica recusa da solicitação compreendida. Um servidor pode usar 404 para não revelar a existência de recurso proibido.",
+    "question": "Um servidor sempre precisa devolver 403 em vez de 404 para recurso proibido?",
+    "answer": "Não. Pode ocultar a existência do recurso com 404.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "HTTP, HTTPS e códigos de resposta": {
+    "title": "401, 403 e 404",
+    "reference": "RFC 9110, seções 15.5.2–15.5.5",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc9110.html"
+    ],
+    "explanation": "401 indica falta de credenciais válidas; 403 indica recusa da solicitação compreendida. Um servidor pode usar 404 para não revelar a existência de recurso proibido.",
+    "question": "Um servidor sempre precisa devolver 403 em vez de 404 para recurso proibido?",
+    "answer": "Não. Pode ocultar a existência do recurso com 404.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "ACID e isolamento transacional": {
+    "title": "SQL padrão versus PostgreSQL",
+    "reference": "PostgreSQL 18, capítulo 13.2",
+    "urls": [
+      "https://www.postgresql.org/docs/18/transaction-iso.html"
+    ],
+    "explanation": "No PostgreSQL, READ UNCOMMITTED funciona como READ COMMITTED. Sua implementação de REPEATABLE READ impede leituras fantasmas, embora ainda possa permitir anomalias de serialização. Não generalize para todo SGBD.",
+    "question": "Selecionar READ UNCOMMITTED no PostgreSQL permite leitura suja?",
+    "answer": "Não. Ele se comporta como READ COMMITTED.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Transações · ACID, isolamento e concorrência MVCC": {
+    "title": "SQL padrão versus PostgreSQL",
+    "reference": "PostgreSQL 18, capítulo 13.2",
+    "urls": [
+      "https://www.postgresql.org/docs/18/transaction-iso.html"
+    ],
+    "explanation": "No PostgreSQL, READ UNCOMMITTED funciona como READ COMMITTED. Sua implementação de REPEATABLE READ impede leituras fantasmas, embora ainda possa permitir anomalias de serialização. Não generalize para todo SGBD.",
+    "question": "Selecionar READ UNCOMMITTED no PostgreSQL permite leitura suja?",
+    "answer": "Não. Ele se comporta como READ COMMITTED.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "ACID, isolamento, concorrência e índices (aprofundamento)": {
+    "title": "SQL padrão versus PostgreSQL",
+    "reference": "PostgreSQL 18, capítulo 13.2",
+    "urls": [
+      "https://www.postgresql.org/docs/18/transaction-iso.html"
+    ],
+    "explanation": "No PostgreSQL, READ UNCOMMITTED funciona como READ COMMITTED. Sua implementação de REPEATABLE READ impede leituras fantasmas, embora ainda possa permitir anomalias de serialização. Não generalize para todo SGBD.",
+    "question": "Selecionar READ UNCOMMITTED no PostgreSQL permite leitura suja?",
+    "answer": "Não. Ele se comporta como READ COMMITTED.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "OWASP Top 10 e aplicações": {
+    "title": "OWASP 2021 versus 2025",
+    "reference": "OWASP Top 10, edições 2021 e 2025",
+    "urls": [
+      "https://top10.owasp.org/2021/pt-BR/index.html",
+      "https://top10.owasp.org/2025/0x00_2025-Introduction/"
+    ],
+    "explanation": "Controle de acesso quebrado permanece A01 nas duas edições. Injeção era A03 em 2021 e passou a A05 em 2025. Responda de acordo com a edição solicitada.",
+    "question": "Uma questão cita explicitamente a edição 2021. Qual código de injeção?",
+    "answer": "A03:2021. Na edição 2025, é A05:2025.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Aplicações · SQL Injection, XSS e validação contextual": {
+    "title": "OWASP 2021 versus 2025",
+    "reference": "OWASP Top 10, edições 2021 e 2025",
+    "urls": [
+      "https://top10.owasp.org/2021/pt-BR/index.html",
+      "https://top10.owasp.org/2025/0x00_2025-Introduction/"
+    ],
+    "explanation": "Controle de acesso quebrado permanece A01 nas duas edições. Injeção era A03 em 2021 e passou a A05 em 2025. Responda de acordo com a edição solicitada.",
+    "question": "Uma questão cita explicitamente a edição 2021. Qual código de injeção?",
+    "answer": "A03:2021. Na edição 2025, é A05:2025.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "NIST CSF 2.0 e governança": {
+    "title": "Govern e funções complementares",
+    "reference": "NIST CSF 2.0, FAQ oficial",
+    "urls": [
+      "https://www.nist.gov/cyberframework/faqs"
+    ],
+    "explanation": "Govern foi acrescentada ao CSF 2.0. As seis funções representam resultados de segurança complementares, não uma fila rígida de atividades.",
+    "question": "A função Govern substitui Identify no CSF 2.0?",
+    "answer": "Não. Govern integra as seis funções e orienta prioridades e estratégia.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "NIST CSF 2.0 e função Govern": {
+    "title": "Govern e funções complementares",
+    "reference": "NIST CSF 2.0, FAQ oficial",
+    "urls": [
+      "https://www.nist.gov/cyberframework/faqs"
+    ],
+    "explanation": "Govern foi acrescentada ao CSF 2.0. As seis funções representam resultados de segurança complementares, não uma fila rígida de atividades.",
+    "question": "A função Govern substitui Identify no CSF 2.0?",
+    "answer": "Não. Govern integra as seis funções e orienta prioridades e estratégia.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Governança · NIST CSF 2.0: Govern, Identify, Protect, Detect, Respond, Recover": {
+    "title": "Govern e funções complementares",
+    "reference": "NIST CSF 2.0, FAQ oficial",
+    "urls": [
+      "https://www.nist.gov/cyberframework/faqs"
+    ],
+    "explanation": "Govern foi acrescentada ao CSF 2.0. As seis funções representam resultados de segurança complementares, não uma fila rígida de atividades.",
+    "question": "A função Govern substitui Identify no CSF 2.0?",
+    "answer": "Não. Govern integra as seis funções e orienta prioridades e estratégia.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Agilidade: Scrum e Kanban": {
+    "title": "Guia Scrum de 2020",
+    "reference": "Scrum Guide 2020, eventos e compromissos",
+    "urls": [
+      "https://scrumguides.org/scrum-guide.html",
+      "https://scrumguides.org/revisions"
+    ],
+    "explanation": "Planning trata por que, o que e como; Review inspeciona resultados; Retrospective melhora a eficácia. Definition of Done é compromisso do Incremento. Review não é portão obrigatório de liberação.",
+    "question": "É necessário esperar Sprint Review para liberar incremento que atende à DoD?",
+    "answer": "Não. Um incremento utilizável pode ser liberado antes do evento.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Processos · Scrum: papéis, eventos, incremento e DoD": {
+    "title": "Guia Scrum de 2020",
+    "reference": "Scrum Guide 2020, eventos e compromissos",
+    "urls": [
+      "https://scrumguides.org/scrum-guide.html",
+      "https://scrumguides.org/revisions"
+    ],
+    "explanation": "Planning trata por que, o que e como; Review inspeciona resultados; Retrospective melhora a eficácia. Definition of Done é compromisso do Incremento. Review não é portão obrigatório de liberação.",
+    "question": "É necessário esperar Sprint Review para liberar incremento que atende à DoD?",
+    "answer": "Não. Um incremento utilizável pode ser liberado antes do evento.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "Ágil, Scrum, Kanban e métricas de entrega (aprofundamento)": {
+    "title": "Guia Scrum de 2020",
+    "reference": "Scrum Guide 2020, eventos e compromissos",
+    "urls": [
+      "https://scrumguides.org/scrum-guide.html",
+      "https://scrumguides.org/revisions"
+    ],
+    "explanation": "Planning trata por que, o que e como; Review inspeciona resultados; Retrospective melhora a eficácia. Definition of Done é compromisso do Incremento. Review não é portão obrigatório de liberação.",
+    "question": "É necessário esperar Sprint Review para liberar incremento que atende à DoD?",
+    "answer": "Não. Um incremento utilizável pode ser liberado antes do evento.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido; não revisão integral da aula"
+  }
+}
+
+def review_for(title):
+    return NOTES.get(title)
