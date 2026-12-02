@@ -45,6 +45,18 @@ def main():
                 print(f"\n{subject}: {len(items)} tópicos; {dict(sorted(bands.items()))}")
                 for r in sorted(items,key=lambda r:(r["questions"],r["name"]))[:10]:
                     print(f"  {r['questions']:3} questões | {r['reasoned']:3} justificadas | {r['name']}")
+            print("\n=== QUESTÕES COM PENDÊNCIA ESTRUTURAL (somente banco temporário) ===")
+            from conteudo.birigui_auditoria import question_quality
+            import json
+            for q in db.q("""SELECT q.id,q.fingerprint,q.statement,q.options,q.answer,q.explanation,
+                                    q.rationales,q.source,q.origin,t.name AS topic,s.name AS subject
+                             FROM role_topics rt JOIN questions q ON q.topic_id=rt.topic_id
+                             JOIN topics t ON t.id=q.topic_id JOIN subjects s ON s.id=q.subject_id
+                             WHERE rt.role_id=? AND q.kind='multipla' AND q.status='publicada'
+                               AND q.answer<>'X' ORDER BY q.id""",(rid,)):
+                valid,reasoned=question_quality(q)
+                if not reasoned:
+                    print("PENDENCIA_QUESTAO "+json.dumps(dict(q),ensure_ascii=False,sort_keys=True))
             print("\n=== COMPONENTES SEM AULA IDENTIFICADA PELO TÍTULO ===")
             for section in result["sections"]:
                 for item in section["items"]:
