@@ -302,7 +302,7 @@ export function Today({ me }: { me: Me }) {
 // ---------------------------------------------------------------------------
 // Trilha
 // ---------------------------------------------------------------------------
-type TrailTopic = { id: number; name: string; status: string; accuracy: number | null; answered: number; has_lesson: number; n_questions: number; read: boolean }
+type TrailTopic = { id: number; name: string; status: string; accuracy: number | null; answered: number; has_lesson: number; n_questions: number; read: boolean; attempts?: number; study_days?: number; stable_cards?: number; next_step?: string }
 type TrailSubject = { id: number; name: string; weight: number; progress: number; mastered: number; topics: TrailTopic[] }
 
 export function Trail() {
@@ -315,7 +315,16 @@ export function Trail() {
   if (error) return <div className="page"><ErrorBox message={error} onRetry={reload} /></div>
   if (!data) return null
   const keyword = search.trim().toLocaleLowerCase('pt-BR')
-  const isOpen = (id: number) => open[id] ?? (Boolean(keyword) || id === firstOpen)
+  const isOpen = (id: number) => open[id] ?? (Boolean(keyword) || filter !== 'todos' || id === firstOpen)
+  const priorities = data.subjects.flatMap(s=>s.topics.map(t=>({topic:t,subject:s.name,weight:s.weight})))
+    .filter(({topic:t})=>t.status!=='dominado'&&t.has_lesson>0)
+    .map(x=>{
+      const t=x.topic
+      const reason=t.status==='reforco'?'Reforço urgente':!t.read?'Aula pendente':!t.answered?'Sem prática':(t.accuracy??0)<.75?'Acertos abaixo da meta':'Consolidar em outro dia'
+      const score=(t.status==='reforco'?500:!t.read?200:!t.answered?300:(t.accuracy??0)<.75?400:100)+Math.min(50,Math.max(0,x.weight)*10)
+      const tab=!t.read?'aula':t.n_questions>0?'questoes':'aula'
+      return {...x,reason,score,tab}
+    }).sort((a,b)=>b.score-a.score||b.weight-a.weight||a.topic.id-b.topic.id).slice(0,5)
   let displayed = 0
   return (
     <div className="page">
@@ -325,6 +334,17 @@ export function Trail() {
           {([['todos', 'Tudo'], ['pendentes', 'A estudar'], ['reforco', 'Reforço']] as const).map(([v, l]) => <button key={v} aria-pressed={filter === v} onClick={() => setFilter(v)}>{l}</button>)}
         </div>
       </div>
+      {!keyword && filter==='todos' && <section className="panel pad stack" style={{marginBottom:14}}>
+        <div className="row spread wrap"><h2>Seu foco agora</h2><span className="chip ink">Até 5 prioridades</span></div>
+        <p className="small muted">Prioriza dificuldades comprovadas, lacunas de prática e aulas pendentes. Usa o peso cadastrado da matéria como desempate aproximado; não é previsão de nota.</p>
+        {!priorities.length ? <p>Não há tópicos com aula disponível pendentes de domínio nesta trilha. Mantenha as revisões.</p> : priorities.map(({topic:t,subject,reason,tab})=><div key={t.id} className="stack" style={{gap:6,padding:'12px 0',borderTop:'1px solid var(--line)'}}>
+          <div className="row spread wrap"><span className="small muted">{subject}</span><span className={'chip '+(t.status==='reforco'?'mark':'')}>{reason}</span></div>
+          <strong>{t.name.split(' · ').pop()}</strong>
+          <p className="small muted">{t.answered>0?pct(t.accuracy)+' de acertos em '+t.answered+' questões distintas':'Ainda sem respostas'} · {t.study_days??0} dia(s) de prática · {t.stable_cards??0} cartão(ões) estabilizado(s)</p>
+          {t.next_step&&<p className="small">{t.next_step}</p>}
+          <a className="btn btn-sm" href={'#/topico/'+t.id+'?aba='+tab}>{tab==='aula'?'Estudar aula':'Praticar assunto'}</a>
+        </div>)}
+      </section>}
       <div className="panel pad" style={{ marginBottom: 14 }}>
         <label className="field">
           <span>Encontrar módulo ou aula no seu concurso</span>
