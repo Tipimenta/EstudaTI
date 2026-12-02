@@ -54,7 +54,7 @@ export function Simulados({ me }: { me: Me }) {
           </section>
           <section>
             <h2 style={{ marginBottom: 12 }}>Provas anteriores</h2>
-            <p className="small muted">{access ? <a href="#/provas-access">Três provas reais da ACCESS disponíveis.</a> : pmsp ? "Provas anteriores da VUNESP serão exibidas quando importadas e conferidas." : "Provas publicadas pela Administração."}</p>
+            <p className="small muted">{access ? <a href="#/provas-access">Provas reais da ACCESS disponíveis.</a> : pmsp ? "Provas anteriores da VUNESP serão exibidas quando importadas e conferidas." : "Provas publicadas pela Administração."}</p>
             <div className="panel">
               {data.exams.length ? data.exams.map(p => (
                 <div key={p.id} className="list-row">
