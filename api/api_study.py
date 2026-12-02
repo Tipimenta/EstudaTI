@@ -220,6 +220,9 @@ def topic(tid: int):
         lesson = db.one("SELECT body, summary, minutes, origin, status, updated_at FROM lessons WHERE topic_id=?", (tid,))
         if lesson and lesson["status"] != "publicado" and not g.user["is_admin"]:
             lesson = None
+        if lesson and lesson["status"] == "publicado":
+            from conteudo.aulas_guiadas import guide_for
+            lesson = {**lesson, "guided": guide_for(t["name"])}
         prog = db.one("SELECT done_at, notes FROM lesson_progress WHERE user_id=? AND topic_id=?", (uid, tid))
         stats = planner.topic_stats(db, uid, [tid])[tid]
         n_q = db.val("SELECT COUNT(*) FROM questions WHERE topic_id=? AND status='publicada'", (tid,), 0)
