@@ -271,9 +271,9 @@ NOTES = {
     "urls": [
       "https://www.rfc-editor.org/rfc/rfc9110.html"
     ],
-    "explanation": "Métodos seguros têm intenção de leitura; PUT e DELETE são idempotentes, embora não seguros. Idempotência trata do efeito solicitado, não de códigos iguais ou ausência de logs.",
-    "question": "DELETE retorna 204 e, repetido, 404. A diferença de status invalida a idempotência?",
-    "answer": "Não. O efeito pretendido continua sendo ausência do recurso.",
+    "explanation": "Métodos seguros têm intenção de leitura; PUT e DELETE são idempotentes, embora não seguros. Idempotência trata do efeito solicitado, não de códigos iguais ou ausência de logs. Requisições condicionais com If-Match permitem evitar atualização de versão desatualizada. Se a precondição falha, a regra geral é 412; a RFC prevê tratamento específico quando o servidor comprova que a alteração já foi aplicada.",
+    "question": "Uma versão mudou desde a leitura e o PUT com If-Match falha. Qual resposta geral?",
+    "answer": "412 Precondition Failed. O servidor não deve aplicar a alteração sob a precondição falsa, ressalvadas as regras específicas da RFC.",
     "date": "2026-12-02",
     "scope": "ponto específico conferido; não revisão integral da aula"
   },
@@ -295,9 +295,9 @@ NOTES = {
     "urls": [
       "https://www.rfc-editor.org/rfc/rfc9110.html"
     ],
-    "explanation": "401 indica falta de credenciais válidas; 403 indica recusa da solicitação compreendida. Um servidor pode usar 404 para não revelar a existência de recurso proibido.",
-    "question": "Um servidor sempre precisa devolver 403 em vez de 404 para recurso proibido?",
-    "answer": "Não. Pode ocultar a existência do recurso com 404.",
+    "explanation": "401 indica falta de credenciais válidas; 403 indica recusa da solicitação compreendida. Um servidor pode usar 404 para não revelar a existência de recurso proibido. Em GET condicional com If-None-Match correspondente à representação atual, 304 permite reaproveitar a representação previamente armazenada.",
+    "question": "Qual diferença entre 304 numa consulta condicional e 412 numa alteração cuja precondição falhou?",
+    "answer": "304 informa que a representação consultada não mudou; 412 informa que uma precondição requerida não foi satisfeita.",
     "date": "2026-12-02",
     "scope": "ponto específico conferido; não revisão integral da aula"
   },
@@ -489,6 +489,110 @@ NOTES = {
     "answer": "Não. É expectativa do mercado no momento da pesquisa, que pode mudar e divergir da decisão futura.",
     "date": "2026-12-02",
     "scope": "ponto específico conferido em fonte oficial; dados datados, não revisão integral"
+  },
+  "Modelagem · Modelo entidade-relacionamento e cardinalidade": {
+    "title": "UNIQUE não equivale a chave primária",
+    "reference": "PostgreSQL 18 — constraints e índices únicos",
+    "urls": [
+      "https://www.postgresql.org/docs/18/ddl-constraints.html",
+      "https://www.postgresql.org/docs/18/indexes-unique.html"
+    ],
+    "explanation": "No PostgreSQL 18, PRIMARY KEY exige unicidade e ausência de NULL. UNIQUE, sem NOT NULL e sem NULLS NOT DISTINCT, permite múltiplos valores nulos. A chave estrangeira deve respeitar as regras de referência; nem toda chave candidata precisa ser escolhida como chave primária.",
+    "question": "Dois registros com email NULL violam necessariamente uma restrição UNIQUE comum no PostgreSQL?",
+    "answer": "Não. Por padrão, NULL é tratado como distinto para unicidade; uma restrição diferente pode alterar esse comportamento.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Normalização e integridade": {
+    "title": "UNIQUE não equivale a chave primária",
+    "reference": "PostgreSQL 18 — constraints e índices únicos",
+    "urls": [
+      "https://www.postgresql.org/docs/18/ddl-constraints.html",
+      "https://www.postgresql.org/docs/18/indexes-unique.html"
+    ],
+    "explanation": "No PostgreSQL 18, PRIMARY KEY exige unicidade e ausência de NULL. UNIQUE, sem NOT NULL e sem NULLS NOT DISTINCT, permite múltiplos valores nulos. A chave estrangeira deve respeitar as regras de referência; nem toda chave candidata precisa ser escolhida como chave primária.",
+    "question": "Dois registros com email NULL violam necessariamente uma restrição UNIQUE comum no PostgreSQL?",
+    "answer": "Não. Por padrão, NULL é tratado como distinto para unicidade; uma restrição diferente pode alterar esse comportamento.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Desempenho · Índices B-tree, composto e EXPLAIN": {
+    "title": "Índices e restrições no PostgreSQL",
+    "reference": "PostgreSQL 18 — índices únicos e definição de restrições",
+    "urls": [
+      "https://www.postgresql.org/docs/18/indexes-unique.html",
+      "https://www.postgresql.org/docs/18/ddl-constraints.html"
+    ],
+    "explanation": "O PostgreSQL cria automaticamente índice único para garantir uma restrição UNIQUE ou PRIMARY KEY. Não crie outro índice idêntico apenas porque existe essa restrição. Ao otimizar, considere planos, carga de leitura e de escrita e custos de manutenção.",
+    "question": "Uma chave primária já possui índice único. Criar manualmente o mesmo índice oferece ganho garantido?",
+    "answer": "Não. O índice adicional seria redundante e acrescentaria custo de armazenamento e manutenção.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Índices e planos de execução": {
+    "title": "Índices e restrições no PostgreSQL",
+    "reference": "PostgreSQL 18 — índices únicos e definição de restrições",
+    "urls": [
+      "https://www.postgresql.org/docs/18/indexes-unique.html",
+      "https://www.postgresql.org/docs/18/ddl-constraints.html"
+    ],
+    "explanation": "O PostgreSQL cria automaticamente índice único para garantir uma restrição UNIQUE ou PRIMARY KEY. Não crie outro índice idêntico apenas porque existe essa restrição. Ao otimizar, considere planos, carga de leitura e de escrita e custos de manutenção.",
+    "question": "Uma chave primária já possui índice único. Criar manualmente o mesmo índice oferece ganho garantido?",
+    "answer": "Não. O índice adicional seria redundante e acrescentaria custo de armazenamento e manutenção.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Índices, B-tree e custo de consulta": {
+    "title": "Índices e restrições no PostgreSQL",
+    "reference": "PostgreSQL 18 — índices únicos e definição de restrições",
+    "urls": [
+      "https://www.postgresql.org/docs/18/indexes-unique.html",
+      "https://www.postgresql.org/docs/18/ddl-constraints.html"
+    ],
+    "explanation": "O PostgreSQL cria automaticamente índice único para garantir uma restrição UNIQUE ou PRIMARY KEY. Não crie outro índice idêntico apenas porque existe essa restrição. Ao otimizar, considere planos, carga de leitura e de escrita e custos de manutenção.",
+    "question": "Uma chave primária já possui índice único. Criar manualmente o mesmo índice oferece ganho garantido?",
+    "answer": "Não. O índice adicional seria redundante e acrescentaria custo de armazenamento e manutenção.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Proteção de dados · LGPD: bases legais e dados sensíveis": {
+    "title": "Comunicação de incidente com dados pessoais",
+    "reference": "Resolução CD/ANPD nº 15/2024, arts. 4, 6 e 9",
+    "urls": [
+      "https://bibliotecadigital.mj.gov.br/bitstream/1/12879/2/RES_ANPD_2024_15.html",
+      "https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis"
+    ],
+    "explanation": "Quando o incidente pode causar risco ou dano relevante aos titulares, o controlador deve comunicá-lo à ANPD e aos titulares. A regra geral é três dias úteis, contados do conhecimento pelo controlador de que o incidente afetou dados pessoais, ressalvados prazos específicos em legislação aplicável. Nem todo incidente de TI se enquadra automaticamente nessa obrigação.",
+    "question": "O controlador deve aguardar a investigação completa para só então iniciar a contagem do prazo?",
+    "answer": "Não. O marco é o conhecimento do incidente que afetou dados pessoais, observadas as condições do regulamento; a obrigação não aguarda o encerramento de toda investigação.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Resposta a incidentes e evidências": {
+    "title": "Comunicação de incidente com dados pessoais",
+    "reference": "Resolução CD/ANPD nº 15/2024, arts. 4, 6 e 9",
+    "urls": [
+      "https://bibliotecadigital.mj.gov.br/bitstream/1/12879/2/RES_ANPD_2024_15.html",
+      "https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis"
+    ],
+    "explanation": "Quando o incidente pode causar risco ou dano relevante aos titulares, o controlador deve comunicá-lo à ANPD e aos titulares. A regra geral é três dias úteis, contados do conhecimento pelo controlador de que o incidente afetou dados pessoais, ressalvados prazos específicos em legislação aplicável. Nem todo incidente de TI se enquadra automaticamente nessa obrigação.",
+    "question": "O controlador deve aguardar a investigação completa para só então iniciar a contagem do prazo?",
+    "answer": "Não. O marco é o conhecimento do incidente que afetou dados pessoais, observadas as condições do regulamento; a obrigação não aguarda o encerramento de toda investigação.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Incidentes, continuidade, RTO/RPO e recuperação (aprofundamento)": {
+    "title": "Comunicação de incidente com dados pessoais",
+    "reference": "Resolução CD/ANPD nº 15/2024, arts. 4, 6 e 9",
+    "urls": [
+      "https://bibliotecadigital.mj.gov.br/bitstream/1/12879/2/RES_ANPD_2024_15.html",
+      "https://www.gov.br/anpd/pt-br/canais_atendimento/agente-de-tratamento/comunicado-de-incidente-de-seguranca-cis"
+    ],
+    "explanation": "Quando o incidente pode causar risco ou dano relevante aos titulares, o controlador deve comunicá-lo à ANPD e aos titulares. A regra geral é três dias úteis, contados do conhecimento pelo controlador de que o incidente afetou dados pessoais, ressalvados prazos específicos em legislação aplicável. Nem todo incidente de TI se enquadra automaticamente nessa obrigação.",
+    "question": "O controlador deve aguardar a investigação completa para só então iniciar a contagem do prazo?",
+    "answer": "Não. O marco é o conhecimento do incidente que afetou dados pessoais, observadas as condições do regulamento; a obrigação não aguarda o encerramento de toda investigação.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
   }
 }
 
