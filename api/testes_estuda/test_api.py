@@ -2242,6 +2242,32 @@ def test_cobertura_edital_ativo():
     assert all("answer" not in q for q in practice.get_json()["questions"])
 
 
+def test_game_recompensa_repetida_e_virada():
+    import game
+    from db import tx
+    from datetime import date,timedelta
+    from unittest.mock import patch
+    headers=auth("game-v24@teste.local","Carteira V24")
+    uid=c.get("/api/me",headers=headers).get_json()["user"]["id"]
+    day=date(2027,2,1)
+    with patch.object(game,"local_day",return_value=day):
+        with tx() as db:
+            assert game.reward(db,uid,"lesson",1)["crystals"]==10
+            assert game.reward(db,uid,"association","a")["crystals"]==15
+            assert game.reward(db,uid,"question",1)["crystals"]==17
+    with patch.object(game,"local_day",return_value=day+timedelta(days=1)):
+        with tx() as db:
+            assert game.reward(db,uid,"lesson",1)["crystals"]==17
+            assert game.reward(db,uid,"association","a")["crystals"]==17
+            w=game.reward(db,uid,"question",1)
+            assert w["crystals"]==17 and w["lives"]==1
+            assert w["counts"]["question"]==0
+    with patch.object(game,"local_day",return_value=day+timedelta(days=2)):
+        with tx() as db:
+            w=game.reward(db,uid,"question",1)
+            assert w["crystals"]==19 and w["lives"]==0
+            assert w["counts"]["question"]==1
+
 if __name__ == "__main__":
     import inspect
 
