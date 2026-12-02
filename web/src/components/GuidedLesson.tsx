@@ -47,15 +47,15 @@ export function GuidedIntro({ guide }: {guide: GuidedLesson}) {
 }
 
 /** Índice baseado nos títulos reais renderizados pelo Markdown. Não reescreve o material. */
-export function LessonText({ body, topicId }: {body:string; topicId:number}) {
+export function LessonText({ body, topicId, userId, cards=[] }: {body:string; topicId:number; userId:number; cards?:{id:number;front:string;back:string}[]}) {
   const root=useRef<HTMLDivElement>(null)
   const [headings,setHeadings]=useState<{id:string; title:string; level:number}[]>([])
   const [format,setFormat]=useState<'steps'|'sections'|'continuous'>('steps')
   const sections=splitLesson(body)
   const steps=splitLesson(body,true)
   // Save reading position locally, not completion or mastery. Reset after content changes.
-  const signature=body.length+'-'+Array.from(body.slice(0,500)).reduce((h,ch)=>(Math.imul(h,31)+ch.charCodeAt(0))|0,0)
-  const storageKey='estudati:lesson-position:'+topicId+':'+signature
+  const signature=body.length+'-'+Array.from(body).reduce((h,ch)=>(Math.imul(h,31)+ch.charCodeAt(0))|0,0)
+  const storageKey='estudati:lesson-position:'+userId+':'+topicId+':'+signature
   const [position,setPosition]=useState(0)
   const [ready,setReady]=useState(false)
   useEffect(()=>{
@@ -106,6 +106,7 @@ export function LessonText({ body, topicId }: {body:string; topicId:number}) {
         <Markdown text={s.markdown}/>
       </section>):<Markdown text={body}/>}
     </div>
+    {format==='steps'&&steps.length>1&&index>0&&index<steps.length-1&&index%3===0&&cards.length>0&&<details key={index} className="guided-block lesson-checkpoint"><summary>Checkpoint opcional · tente lembrar sem consultar</summary><p className="tiny muted">Pergunta de revisão desta aula, não necessariamente desta seção.</p><QuickRecall key={index} cards={[cards[Math.floor(index/3-1)%cards.length]]}/></details>}
     {format==='steps'&&steps.length>0&&<div className="row spread wrap lesson-step-nav">
       <button className="btn" disabled={index===0} onClick={()=>move(index-1)}>Anterior</button>
       {index<steps.length-1?<button className="btn btn-primary" onClick={()=>move(index+1)}>Próxima etapa</button>:<span className="small muted">Última etapa · faça a fixação abaixo</span>}
