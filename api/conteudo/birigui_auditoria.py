@@ -144,6 +144,7 @@ def audit_items(db, role_id: int) -> dict:
     return {
         "sections": sections, "total": len(all_items), "inventory":inventory,
         "guided_lessons":sum(t["guided"] for t in inventory),
+        "adapted_lessons":sum(bool(t["guided"] and guide_for(t["name"]).get("adapted_from")) for t in inventory),
         "published_lessons":sum(t["has_lesson"] for t in inventory), "under_15":sum(x["questions"]<15 for x in inventory),
         "without_material": sum(it["urgency"] == "alta" for it in all_items),
         "needs_questions": sum(it["urgency"] == "media" for it in all_items),
