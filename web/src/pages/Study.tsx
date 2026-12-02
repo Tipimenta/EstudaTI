@@ -354,11 +354,22 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
     const sid=found?f?.subjects.find(s=>s.name===found.subject)?.id:undefined
     setSubject(sid?String(sid):'');setTopic(topicId?String(topicId):'');setBanca('');setOrigin('');setMode(nextMode);setRun(Date.now())
   }
+  const coverage=useApi<{total:number;without_lesson:number;without_guide:number;without_questions:number;few_questions:number;without_cards:number;topics:{topic_id:number;topic:string;subject:string;subject_id:number;lesson:boolean;guided:boolean;questions:number;official:number;cards:number}[]}>(!run?'/practice/coverage':null)
   const counts=useApi<{total:number;new:number;answered:number;wrong:number}>(!run?'/practice/counts?'+countParams.toString():null)
   return (
     <div className="page narrow">
       <div className="page-head"><div><h1>Questões</h1><p>Monte uma lista e resolva com correção na hora.</p></div></div>
       {!run&&f?.access_practice&&<section className="panel pad stack" style={{marginBottom:16}}><strong>Questões reais ACCESS, avulsas</strong><p className="small muted">Escolha prova e bloco, responda uma por vez e receba correção imediatamente.</p><a className="btn" href="#/questoes-access">Praticar questões oficiais</a></section>}
+      {!run&&coverage.data&&<section className="panel pad-lg stack" style={{marginBottom:16}}>
+        <h2>Cobertura do conteúdo</h2>
+        <p className="small muted">Inventário do edital ativo. Quantidade de material não comprova qualidade nem domínio.</p>
+        <div className="grid-2">{[["Assuntos",coverage.data.total],["Sem aula",coverage.data.without_lesson],["Sem guia",coverage.data.without_guide],["Sem questões",coverage.data.without_questions],["Com 1 a 4 questões",coverage.data.few_questions],["Sem flashcards",coverage.data.without_cards]].map(([label,value])=><div key={label}><span className="small muted">{label}</span><h3>{value}</h3></div>)}</div>
+        <details><summary>Ver lacunas por assunto</summary><div className="stack" style={{marginTop:12}}>
+          {coverage.data.topics.filter(t=>!t.lesson||!t.guided||t.questions<5||!t.cards).map(t=><div key={t.topic_id} className="panel pad stack"><strong>{t.topic}</strong><p className="small muted">{t.subject} · {t.lesson?'Aula disponível':'Sem aula'} · {t.guided?'Com guia':'Sem guia'} · {t.questions} questões ({t.official} oficiais) · {t.cards} cartões</p><div className="row wrap">{t.lesson&&<a className="btn btn-sm" href={'#/topico/'+t.topic_id}>Estudar</a>}{t.questions>0&&<button className="btn btn-sm" onClick={()=>{setSubject(String(t.subject_id));setTopic(String(t.topic_id));setOrigin('');setBanca('');setMode('inteligente');setRun(Date.now())}}>Praticar</button>}</div></div>)}
+          {!coverage.data.topics.some(t=>!t.lesson||!t.guided||t.questions<5||!t.cards)&&<p className="small muted">Nenhuma lacuna quantitativa nesses critérios.</p>}
+        </div></details>
+      </section>}
+      {!run&&coverage.error&&<p className="small muted">Não foi possível consultar a cobertura do conteúdo.</p>}
       {!run&&notebook.data&&<section className="panel pad-lg stack" style={{marginBottom:16}}>
         <h2>Caderno permanente de erros</h2>
         <p className="small muted">Histórico das questões individuais do edital ativo. Um acerto posterior mantém a questão no histórico, mas não comprova domínio definitivo.</p>
@@ -380,7 +391,7 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
               {[['inteligente', 'Prioridade'], ['progressivo','Progressivo'], ['novas', 'Inéditas'], ['erradas', 'Que errei'], ['historico_erros','Histórico de erros'], ['recorrentes','Recorrentes'], ['favoritas','Favoritas'], ['anotadas','Com anotações'], ['todas', 'Qualquer']].map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}
             </div>
             {mode==='progressivo'&&<label className="field"><span>Dificuldade</span><select className="select" value={stage} onChange={e=>setStage(e.target.value)}><option value="basica">Básica</option><option value="intermediaria">Intermediária</option><option value="avancada">Avançada</option></select></label>}
-            <small>{mode==='progressivo'?'Níveis baseados no acerto de pelo menos 10 outros alunos. Questões sem amostra aparecem identificadas, sem classificação presumida.':mode === 'inteligente' ? 'Primeiro as que você nunca fez, depois as que errou.' : mode === 'erradas' ? 'Só as questões cuja última resposta foi errada.' : mode === 'historico_erros' ? 'Todas que você errou ao menos uma vez, incluindo recuperadas.' : mode === 'recorrentes' ? 'Questões com dois ou mais erros registrados.' : mode === 'favoritas' ? 'Questões que você favoritou.' : mode === 'anotadas' ? 'Questões com uma anotação pessoal salva.' : mode === 'novas' ? 'Só questões que você nunca respondeu.' : 'Sorteio entre todas.'}</small>
+            <small>{mode==='progressivo'?'Níveis baseados no acerto de pelo menos 10 outros alunos. Questões sem amostra aparecem identificadas, sem classificação presumida.':mode === 'inteligente' ? 'Revisões vencidas e erros primeiro; depois questões inéditas, priorizando assuntos frágeis.' : mode === 'erradas' ? 'Só as questões cuja última resposta foi errada.' : mode === 'historico_erros' ? 'Todas que você errou ao menos uma vez, incluindo recuperadas.' : mode === 'recorrentes' ? 'Questões com dois ou mais erros registrados.' : mode === 'favoritas' ? 'Questões que você favoritou.' : mode === 'anotadas' ? 'Questões com uma anotação pessoal salva.' : mode === 'novas' ? 'Só questões que você nunca respondeu.' : 'Sorteio entre todas.'}</small>
           </div>
           <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <label className="field"><span>Matéria</span>
