@@ -1746,6 +1746,22 @@ def test_crmpa_comentarios_prioritarios():
     assert get_explanation(slug,11,"X") is None
 
 
+def test_birigui_pratica_v3():
+    from conteudo.birigui_pratica_v3 import build,NOTES,SOURCE
+    from conteudo.birigui_pratica_v3_aplicacao import build_application
+    from conteudo.birigui_pratica_v3_seed import seed_birigui_pratica_v3_once
+    from db import tx
+    assert len(build())==57 and len(build_application())==144
+    rows=build()+build_application()
+    assert len(set(q["statement"] for _,q in rows))==len(rows)==201
+    assert seed_birigui_pratica_v3_once()["installed"] is False
+    assert all(len(set(q["options"]))==len(q["rationales"])==4 and q["answer"] in "ABCD" for _,q in rows)
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==201
+        for title,url,note in NOTES:
+            body=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
+            assert note in body and url in body
+
 if __name__ == "__main__":
     import inspect
 
