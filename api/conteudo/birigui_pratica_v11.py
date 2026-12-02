@@ -98,7 +98,7 @@ CASES = [
     [
       [
         "Comunicar ANPD e titulares em três dias úteis conforme o marco legal de conhecimento do incidente",
-        "O regulamento define comunicação ao controlador no prazo de três dias úteis, nas condições aplicáveis."
+        "O regulamento define comunicação pelo controlador no prazo de três dias úteis, nas condições aplicáveis."
       ],
       [
         "Comunicar apenas à ANPD",
@@ -722,7 +722,7 @@ def calculation_cases():
         a,b=k,k+3
         add(m+"Equações do 2º grau",f"Uma área retangular tem lados x e x+3 e área {a*b} m². Qual é o comprimento positivo x?",a,f"x²+3x−{a*b}=0; raízes {a} e −{b}. Comprimento é positivo.",[(b,"É o outro lado."),(-b,"Raiz negativa sem significado físico."),(a*b,"É a área, não o comprimento.")])
         add(m+"Inequações do 2º grau",f"Qual conjunto satisfaz (x−{k})(x−{k+4})>0?",f"x<{k} ou x>{k+4}","Produto positivo quando os dois fatores têm o mesmo sinal; zeros excluídos.",[(f"{k}<x<{k+4}","Entre raízes o produto é negativo."),(f"x≤{k} ou x≥{k+4}","Inclui raízes, mas a desigualdade é estrita."),(f"x>{k}","Inclui parte do intervalo negativo.")])
-        add(m+"Função do 2º grau",f"Uma função de resultado é f(x)=−x²+{2*k}x+5. Qual seu valor máximo no domínio real?",k*k+5,f"Vértice em x={k}; f({k})={k*k+5}.",[(k,"É a abscissa do vértice."),(5,"É o intercepto no eixo y."),(k*k,"Omitiu o termo constante.")])
+        add(m+"Função do 2º grau",f"Uma função de resultado é f(x)=−x²+{2*k}x+5. Qual seu valor máximo no domínio real?",k*k+5,f"Vértice em x={k}; f({k})={k*k+5}.",[(k,"É a abscissa do vértice."),(-5,"Inverteu o sinal do intercepto."),(k*k,"Omitiu o termo constante.")])
         n=k+5
         add(m+"Análise combinatória",f"Uma equipe tem {n} servidores. Devem ser escolhidos 3 para comissão sem cargos distintos, e 2 já indicados não podem participar. Quantas comissões?",comb(n-2,3),f"C({n-2},3)={comb(n-2,3)}.",[(comb(n,3),"Inclui os dois impedidos."),(comb(n-2,3)*6,"Conta ordens como diferentes."),(comb(n-2,2),"Escolhe duas pessoas em vez de três.")])
         # Evita coincidência C(n,3) com 6*C(n-2,3) nas escolhas acima.
