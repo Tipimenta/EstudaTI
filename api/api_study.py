@@ -470,6 +470,39 @@ def practice_counts():
             return {"total":n,"new":n-seen,"answered":seen,"wrong":sum(r["answered"] and not r["correct"] for r in items)}
         return summary(rows)
 
+@bp.get("/practice/error-notebook")
+@login_required
+def error_notebook():
+    """Histórico permanente das respostas do próprio aluno, sem replicar dados."""
+    uid=g.user["id"]
+    with tx() as db:
+        e=active_enrollment(db,uid)
+        rows=db.q("""SELECT q.id,q.topic_id,t.name AS topic,s.name AS subject,
+             h.mistakes,la.correct AS last_correct
+             FROM (SELECT question_id,MAX(id) AS last_id,
+               SUM(CASE WHEN correct=0 THEN 1 ELSE 0 END) AS mistakes
+               FROM answers WHERE user_id=? GROUP BY question_id
+               HAVING SUM(CASE WHEN correct=0 THEN 1 ELSE 0 END)>0) h
+             JOIN answers la ON la.id=h.last_id
+             JOIN questions q ON q.id=h.question_id
+             JOIN topics t ON t.id=q.topic_id JOIN subjects s ON s.id=q.subject_id
+             WHERE q.status='publicada' AND q.answer<>'X'
+               AND EXISTS (SELECT 1 FROM role_topics rt WHERE rt.role_id=? AND rt.topic_id=q.topic_id)
+             ORDER BY h.mistakes DESC,q.id""",(uid,e["role_id"]))
+    grouped={}
+    for r in rows:
+        g0=grouped.setdefault(r["topic_id"],{"topic_id":r["topic_id"],"topic":r["topic"],
+            "subject":r["subject"],"total":0,"pending":0,"recovered":0,"recurrent":0,"mistakes":0})
+        g0["total"]+=1
+        g0["pending"]+=int(not r["last_correct"])
+        g0["recovered"]+=int(bool(r["last_correct"]))
+        g0["recurrent"]+=int(r["mistakes"]>=2)
+        g0["mistakes"]+=int(r["mistakes"])
+    topics=sorted(grouped.values(),key=lambda r:(-r["pending"],-r["mistakes"],r["topic"]))
+    return {"total":len(rows),"pending":sum(t["pending"] for t in topics),
+        "recovered":sum(t["recovered"] for t in topics),"recurrent":sum(t["recurrent"] for t in topics),
+        "topics":topics}
+
 @bp.get("/practice")
 @login_required
 def practice():
@@ -506,6 +539,10 @@ def practice():
         last: dict[int, tuple[int, str]] = {}
         for r in db.q("SELECT question_id, correct, created_at FROM answers WHERE user_id=? ORDER BY id", (uid,)):
             last[r["question_id"]] = (r["correct"], r["created_at"])
+        errors = {}
+        if mode in ("historico_erros","recorrentes"):
+            errors={r["question_id"]:int(r["n"]) for r in db.q(
+                "SELECT question_id,COUNT(*) AS n FROM answers WHERE user_id=? AND correct=0 GROUP BY question_id",(uid,))}
     random.shuffle(rows)
     if mode == "progressivo":
         # Dificuldade observada, não estimada pela extensão do enunciado.
@@ -525,6 +562,10 @@ def practice():
         rows = [r for r in rows if r["id"] not in last]
     elif mode == "erradas":
         rows = [r for r in rows if r["id"] in last and not last[r["id"]][0]]
+    elif mode in ("historico_erros","recorrentes"):
+        minimum=2 if mode=="recorrentes" else 1
+        rows=[r for r in rows if errors.get(r["id"],0)>=minimum]
+        rows.sort(key=lambda r:(bool(last[r["id"]][0]),-errors[r["id"]],last[r["id"]][1]))
     elif mode == "inteligente":
         def prio(r):
             if r["id"] not in last:
