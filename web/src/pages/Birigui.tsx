@@ -10,7 +10,8 @@ type Syllabus = { name: string; items: { code: string; title: string }[] }
 type AuditTopic = { id: number; name: string; subject: string }
 type AuditItem = { code: string; title: string; status: string; urgency: string; lessons: number; questions: number; cards: number; explained: number; examples: AuditTopic[] }
 type AuditSection = { name: string; missing: number; weak: number; items: AuditItem[] }
-type Audit = { sections: AuditSection[]; total: number; without_material: number; needs_questions: number; notice: string }
+type InventoryTopic={id:number;name:string;subject:string;questions:number;reasoned:number;has_lesson:boolean;review:{date:string;source:string;kind:string}|null}
+type Audit = { inventory?:InventoryTopic[];under_15?:number;sections: AuditSection[]; total: number; without_material: number; needs_questions: number; notice: string }
 type Overview = {
   exam: string; banca: string; edital: string; edital_url: string
   publications_url: string; exam_date: string; time: string
@@ -52,6 +53,8 @@ const ACCESS_PRIOR = [
 export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
   const { data, error, loading, reload } = useApi<Overview>('/birigui/overview')
   const [busy, setBusy] = useState(false)
+  const [inventorySubject,setInventorySubject]=useState("")
+  const [inventoryMode,setInventoryMode]=useState("weak")
   const toast = useToast()
 
   async function startOfficialExam() {
@@ -154,8 +157,8 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
 
       <section className="panel pad-lg stack">
         <h2>Pratique com provas reais</h2>
-        <p className="muted">Três cadernos oficiais do Instituto ACCESS, com cartão-resposta e explicações para as 165 questões.</p>
-        <a className="btn btn-primary" href="#/provas-access">Escolher uma prova</a>
+        <p className="muted">Quatro cadernos oficiais do Instituto ACCESS. 165 itens dos três primeiros possuem comentários; o CRM-PA tem gabarito definitivo e comentários ainda pendentes.</p>
+        <div className="row wrap"><a className="btn btn-primary" href="#/questoes-access">Questões oficiais avulsas</a><a className="btn" href="#/provas-access">Escolher uma prova inteira</a></div>
       </section>
 
       <details className="panel pad-lg stack disclosure">
@@ -217,6 +220,7 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
         ))}
       </details>}
 
+      {data.audit?.inventory&&<details className="panel pad-lg stack disclosure"><summary>Inventário de conteúdo e revisões</summary><p className="small muted">Meta editorial inicial: 15 questões por tópico prioritário. {data.audit.under_15} de {data.audit.inventory.length} tópicos têm menos de 15 questões cadastradas. O número não mede qualidade nem cobertura completa.</p><div className="row wrap"><select className="select" aria-label="Matéria" value={inventorySubject} onChange={e=>setInventorySubject(e.target.value)}><option value="">Todas as matérias</option>{Array.from(new Set(data.audit.inventory.map(x=>x.subject))).sort().map(x=><option key={x}>{x}</option>)}</select><select className="select" aria-label="Filtro editorial" value={inventoryMode} onChange={e=>setInventoryMode(e.target.value)}><option value="weak">Menos de 15 questões</option><option value="reviewed">Revisões com fonte</option><option value="all">Todos os tópicos</option></select></div><div className="stack">{data.audit.inventory.filter(x=>(!inventorySubject||x.subject===inventorySubject)&&(inventoryMode==="all"||inventoryMode==="weak"&&x.questions<15||inventoryMode==="reviewed"&&x.review)).map(x=><div key={x.id} className="row spread wrap" style={{borderBottom:"1px solid var(--line)",padding:"8px 0"}}><div><a href={"#/topico/"+x.id}><strong>{x.name}</strong></a><p className="small muted">{x.subject} · {x.questions} questões · {x.reasoned} com justificativas</p>{x.review?<a className="tiny" href={x.review.source} target="_blank" rel="noopener noreferrer">Revisão registrada em 01/12/2026 · {x.review.kind}</a>:<span className="tiny muted">Sem revisão registrada neste lote</span>}</div><a className="btn btn-sm" href={"#/topico/"+x.id+"?aba=questoes"}>Praticar</a></div>)}</div></details>}
       <details className="panel pad-lg stack disclosure">
         <summary>Documentos oficiais e fontes das provas</summary>
         <p className="small muted">Use o PDF original e marque as respostas no cartão digital. O Estuda corrige pelo gabarito oficial do tipo certo, incluindo as anulações.</p>

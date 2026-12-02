@@ -1702,6 +1702,19 @@ def test_access_pratica_avulsa_gabarito_e_isolamento():
     assert c.get("/api/provas-access/practice").status_code==401
 
 
+def test_birigui_atualidades_inventory():
+    from conteudo.birigui_atualidades_v1 import ROWS,seed_birigui_atualidades_once
+    from db import tx
+    assert seed_birigui_atualidades_once()["installed"] is False
+    enroll(ALUNO)
+    inv=c.get("/api/birigui/overview",headers=ALUNO).get_json()["audit"]["inventory"]
+    assert len(inv)>150 and len({r["id"] for r in inv})==len(inv)
+    assert sum(bool(r["review"]) for r in inv)==11
+    with tx() as db:
+        for row in ROWS:
+            assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",("Atualidades 2026 — autoral | "+row["url"],))==len(row["qs"])
+
+
 if __name__ == "__main__":
     import inspect
 
