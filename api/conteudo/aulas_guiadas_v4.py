@@ -368,7 +368,7 @@ MORE_GUIDES = {
     "answer": "Não necessariamente; depende da alocação e do hipervisor.",
     "depth": "Hipervisores, virtualização e migração."
   },
-  "Cloud · IaaS, PaaS, SaaS e responsabilidade compartilhada": {
+  "Nuvem: IaaS, PaaS, SaaS": {
     "simple": "Na nuvem, o fornecedor gerencia diferentes camadas conforme o modelo de serviço.",
     "association": "Alugar infraestrutura é diferente de alugar plataforma pronta ou usar software completo.",
     "steps": [
