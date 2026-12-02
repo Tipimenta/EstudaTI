@@ -14,12 +14,13 @@ from db import now, tx
 from conteudo.associacoes_access import ACTIVITIES
 from conteudo.associacoes_v2 import ACTIVITIES_V2
 from conteudo.associacoes_v3 import ACTIVITIES_V3
+from conteudo.associacoes_v4 import ACTIVITIES_V4
 from conteudo.birigui_access_sim import is_birigui_role
 from conteudo.pmsp_2027_seed import is_pmsp_role
 
 bp = Blueprint("associacoes", __name__, url_prefix="/api")
 PERM = (2, 0, 3, 1)
-ALL_ACTIVITIES = ACTIVITIES + ACTIVITIES_V2 + ACTIVITIES_V3
+ALL_ACTIVITIES = ACTIVITIES + ACTIVITIES_V2 + ACTIVITIES_V3 + ACTIVITIES_V4
 INDEXED = {a["id"]: a for a in ALL_ACTIVITIES}
 
 if len(INDEXED) != len(ALL_ACTIVITIES):
@@ -35,10 +36,10 @@ def available_activities(db, uid):
     rid = e["role_id"]
     names = {r["name"].split(" · ",1)[-1] for r in db.q("SELECT t.name FROM topics t JOIN role_topics rt ON rt.topic_id=t.id WHERE rt.role_id=?",(rid,))}
     legacy = ACTIVITIES if is_birigui_role(db,rid) else [a for a in ACTIVITIES if a["id"] in PM_LEGACY] if is_pmsp_role(db,rid) else []
-    return legacy + [a for a in ACTIVITIES_V2+ACTIVITIES_V3 if names.intersection(a["topics"])]
+    return legacy + [a for a in ACTIVITIES_V2+ACTIVITIES_V3+ACTIVITIES_V4 if names.intersection(a["topics"])]
 
 def permutation(a, uid):
-    if not a["id"].startswith(("v2-","v3-")):
+    if not a["id"].startswith(("v2-","v3-","v4-")):
         return PERM
     seed = hashlib.sha256(f"{uid}:{a['id']}".encode()).digest()
     return tuple(random.Random(seed).sample(range(4),4))
