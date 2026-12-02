@@ -2801,6 +2801,52 @@ def test_editorial_v63_comentarios_portugues_logico_legado_preservam_identidade(
         db.rollback()
 
 
+def test_editorial_v64_auditoria_estrutura_questoes():
+    from conteudo.birigui_auditoria import question_quality
+    from db import dumps
+
+    q={"statement":"Pergunta?", "answer":"B", "options":dumps(["a","b","c","d"]),
+       "explanation":"Explicação.", "rationales":dumps(["um","dois","três","quatro"])}
+    assert question_quality(q)==(True,True)
+    for invalid in ("", "[]", "{}", "json inválido", dumps(["um","dois"]),
+                    dumps(["um","dois","três"," "]), dumps(["um","UM ","três","quatro"]),
+                    dumps(["um","dois","três",None])):
+        assert question_quality({**q,"rationales":invalid})==(True,False)
+    assert question_quality({**q,"explanation":" "})==(True,False)
+    assert question_quality({**q,"answer":"E"})==(False,False)
+    assert question_quality({**q,"options":dumps(["a","A ","c","d"])})==(False,False)
+    assert question_quality({**q,"statement":" "})==(False,False)
+
+
+def test_editorial_v64_auditoria_contagem_real_e_isolamento():
+    from conteudo.birigui_auditoria import audit_items
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx,dumps
+
+    with tx() as db:
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        before=audit_items(db,rid)
+        assert before["valid_questions"]==sum(t["questions"] for t in before["inventory"])
+        assert before["fully_reasoned_questions"]==sum(t["reasoned"] for t in before["inventory"])
+        assert before["incomplete_rationales"]==before["valid_questions"]-before["fully_reasoned_questions"]
+        qid=db.val("SELECT q.id FROM role_topics rt JOIN questions q ON q.topic_id=rt.topic_id WHERE rt.role_id=? AND q.kind='multipla' AND q.status='publicada' AND q.answer='B' AND q.rationales NOT IN ('','[]') LIMIT 1",(rid,))
+        assert qid
+        from conteudo.birigui_auditoria import question_quality
+        q=db.one("SELECT statement,answer,options,explanation,rationales FROM questions WHERE id=?",(qid,))
+        assert question_quality(q)==(True,True)
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(["um","dois","três"," "]),qid))
+        after=audit_items(db,rid)
+        assert after["valid_questions"]==before["valid_questions"]
+        assert after["fully_reasoned_questions"]==before["fully_reasoned_questions"]-1
+        assert after["incomplete_rationales"]==before["incomplete_rationales"]+1
+        db.x("UPDATE questions SET options=? WHERE id=?",(dumps(["a","a","b","c"]),qid))
+        after=audit_items(db,rid)
+        assert after["valid_questions"]==before["valid_questions"]-1
+        assert after["invalid_questions"]==before["invalid_questions"]+1
+        db.rollback()
+
+
 if __name__ == "__main__":
     import inspect
 
