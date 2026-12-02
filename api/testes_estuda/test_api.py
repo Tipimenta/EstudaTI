@@ -2006,6 +2006,34 @@ def test_revisao_de_fontes():
         assert lesson["source_review"]==note and lesson["body"]==t["body"]
 
 
+def test_ferramentas_de_aprendizagem():
+    from conteudo.aulas_glossario import TERMS,glossary_for
+    from conteudo.aulas_comparacoes import TABLES,comparison_for
+    from conteudo.aulas_prerequisitos import CHAINS,prerequisites_for
+    from db import tx
+    role=enroll(ALUNO)
+    assert len(TERMS)==98 and len({r[0] for r in TERMS})==98
+    assert len(TABLES)==15 and len(CHAINS)==22
+    assert glossary_for("sem termo","texto sem sigla")==[]
+    assert {r["term"] for r in glossary_for("DNS e DHCP","ARP DNS")}=={"DNS","DHCP","ARP"}
+    assert comparison_for("Assunto não cadastrado") is None
+    with tx() as db:
+        topics=db.q("""SELECT t.id,t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+             JOIN lessons l ON l.topic_id=t.id AND l.status='publicado' WHERE rt.role_id=?""",(role["id"],))
+    by_name={t["name"]:t for t in topics}
+    assert {name for chain in CHAINS for name in chain}<=set(by_name)
+    for chain in CHAINS:
+        assert len(set(chain))==len(chain)
+        topic=by_name[chain[-1]]
+        expected=prerequisites_for(topic,topics)
+        assert expected and all(x["id"]!=topic["id"] for x in expected)
+        result=c.get(f"/api/topics/{topic['id']}",headers=ALUNO).get_json()
+        assert [{k:x[k] for k in ("id","name")} for x in result["prerequisites"]]==expected
+        assert all(isinstance(x["done"],bool) for x in result["prerequisites"])
+        assert result["retention"]["scheduled"]>=result["retention"]["due"]>=0
+        assert len(result["lesson"]["glossary"])<=18
+
+
 if __name__ == "__main__":
     import inspect
 
