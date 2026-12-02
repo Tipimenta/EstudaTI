@@ -2382,6 +2382,18 @@ def test_editorial_v38_corrige_banco_antigo_sem_trocar_ids():
             assert loads(row["options"],[])==opts and loads(row["rationales"],[])==reasons and row["answer"]==answer
         assert not any(repair(db).values())
 
+def test_db_percentuais_literais_e_parametros():
+    from db import tx
+    with tx() as db:
+        assert db.val("SELECT 10 % 3")==1
+        assert db.val("SELECT 10 % ?",(3,))==1
+        assert bool(db.val("SELECT 'ESTUDA_TEMPLATE_V1' LIKE '%TEMPLATE%'"))
+        assert bool(db.val("SELECT ? LIKE '%TEMPLATE%'",("ESTUDA_TEMPLATE_V1",)))
+        assert bool(db.val("SELECT 'ESTUDA_TEMPLATE_V1' LIKE ?",("%TEMPLATE%",)))
+        assert db.val("SELECT ?",("100%",))=="100%"
+        assert not bool(db.val("SELECT ? LIKE '%TEMPLATE%'",("OUTRO",)))
+
+
 if __name__ == "__main__":
     import inspect
 
