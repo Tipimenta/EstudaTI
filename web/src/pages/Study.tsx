@@ -348,21 +348,39 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
   if (banca) params.set('banca', banca)
   if (origin) params.set('origin', origin)
   const countParams=new URLSearchParams(params);countParams.delete('mode');countParams.delete('limit');countParams.delete('stage')
+  const notebook=useApi<{total:number;pending:number;recovered:number;recurrent:number;topics:{topic_id:number;topic:string;subject:string;total:number;pending:number;recovered:number;recurrent:number;mistakes:number}[]}>(!run?'/practice/error-notebook':null)
+  function notebookPractice(nextMode:string,topicId?:number){
+    const found=topicId?notebook.data?.topics.find(t=>t.topic_id===topicId):undefined
+    const sid=found?f?.subjects.find(s=>s.name===found.subject)?.id:undefined
+    setSubject(sid?String(sid):'');setTopic(topicId?String(topicId):'');setBanca('');setOrigin('');setMode(nextMode);setRun(Date.now())
+  }
   const counts=useApi<{total:number;new:number;answered:number;wrong:number}>(!run?'/practice/counts?'+countParams.toString():null)
   return (
     <div className="page narrow">
       <div className="page-head"><div><h1>Questões</h1><p>Monte uma lista e resolva com correção na hora.</p></div></div>
       {!run&&f?.access_practice&&<section className="panel pad stack" style={{marginBottom:16}}><strong>Questões reais ACCESS, avulsas</strong><p className="small muted">Escolha prova e bloco, responda uma por vez e receba correção imediatamente.</p><a className="btn" href="#/questoes-access">Praticar questões oficiais</a></section>}
+      {!run&&notebook.data&&<section className="panel pad-lg stack" style={{marginBottom:16}}>
+        <h2>Caderno permanente de erros</h2>
+        <p className="small muted">Histórico das questões individuais do edital ativo. Um acerto posterior mantém a questão no histórico, mas não comprova domínio definitivo.</p>
+        <div className="grid-2">{[["Pendentes",notebook.data.pending],["Recuperadas",notebook.data.recovered],["Erros recorrentes",notebook.data.recurrent],["Já errei",notebook.data.total]].map(([label,value])=><div key={label}><span className="small muted">{label}</span><h3>{value}</h3></div>)}</div>
+        <div className="row wrap">
+          <button className="btn btn-primary" disabled={!notebook.data.pending} onClick={()=>notebookPractice('erradas')}>Reforçar pendentes</button>
+          <button className="btn" disabled={!notebook.data.recurrent} onClick={()=>notebookPractice('recorrentes')}>Erros recorrentes</button>
+          <button className="btn" disabled={!notebook.data.total} onClick={()=>notebookPractice('historico_erros')}>Revisar histórico</button>
+        </div>
+        {!!notebook.data.topics.length&&<details><summary>Diagnóstico por assunto · {notebook.data.topics.length}</summary><div className="stack" style={{marginTop:12}}>{notebook.data.topics.map(t=><div key={t.topic_id} className="panel pad stack"><strong>{t.topic}</strong><p className="small muted">{t.pending} pendentes · {t.recovered} recuperadas · {t.mistakes} erros registrados</p><div className="row wrap"><a href={'#/topico/'+t.topic_id} className="btn btn-sm">Reestudar aula</a><button className="btn btn-sm" onClick={()=>notebookPractice(t.pending?'erradas':'historico_erros',t.topic_id)}>Praticar assunto</button></div></div>)}</div></details>}
+      </section>}
+      {!run&&notebook.error&&<p className="small muted">Não foi possível consultar o caderno de erros.</p>}
       {!run ? (
         <div className="panel pad-lg stack-lg">
           {counts.data&&<section className="panel pad stack" aria-label="Banco de questões dos filtros selecionados"><div className="eyebrow">Prática individual · filtros atuais</div><div className="grid-2" style={{gridTemplateColumns:"1fr 1fr",gap:12}}>{[["Disponíveis",counts.data.total],["Inéditas",counts.data.new],["Respondidas",counts.data.answered],["Última resposta errada",counts.data.wrong]].map(([label,n])=><div key={label}><span className="small muted">{label}</span><h2>{Number(n).toLocaleString("pt-BR")}</h2></div>)}</div><p className="tiny muted">Contagem de questões distintas, sem provas em PDF; o modo progressivo pode restringir a lista.</p></section>}
           {counts.error&&<p className="small muted">Não foi possível consultar as contagens agora.</p>}
           <div className="field"><span>Quais questões?</span>
             <div className="seg" role="group" aria-label="Modo">
-              {[['inteligente', 'Prioridade'], ['progressivo','Progressivo'], ['novas', 'Inéditas'], ['erradas', 'Que errei'], ['todas', 'Qualquer']].map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}
+              {[['inteligente', 'Prioridade'], ['progressivo','Progressivo'], ['novas', 'Inéditas'], ['erradas', 'Que errei'], ['historico_erros','Histórico de erros'], ['recorrentes','Recorrentes'], ['todas', 'Qualquer']].map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}
             </div>
             {mode==='progressivo'&&<label className="field"><span>Dificuldade</span><select className="select" value={stage} onChange={e=>setStage(e.target.value)}><option value="basica">Básica</option><option value="intermediaria">Intermediária</option><option value="avancada">Avançada</option></select></label>}
-            <small>{mode==='progressivo'?'Níveis baseados no acerto de pelo menos 10 outros alunos. Questões sem amostra aparecem identificadas, sem classificação presumida.':mode === 'inteligente' ? 'Primeiro as que você nunca fez, depois as que errou.' : mode === 'erradas' ? 'Só as questões cuja última resposta foi errada.' : mode === 'novas' ? 'Só questões que você nunca respondeu.' : 'Sorteio entre todas.'}</small>
+            <small>{mode==='progressivo'?'Níveis baseados no acerto de pelo menos 10 outros alunos. Questões sem amostra aparecem identificadas, sem classificação presumida.':mode === 'inteligente' ? 'Primeiro as que você nunca fez, depois as que errou.' : mode === 'erradas' ? 'Só as questões cuja última resposta foi errada.' : mode === 'historico_erros' ? 'Todas que você errou ao menos uma vez, incluindo recuperadas.' : mode === 'recorrentes' ? 'Questões com dois ou mais erros registrados.' : mode === 'novas' ? 'Só questões que você nunca respondeu.' : 'Sorteio entre todas.'}</small>
           </div>
           <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <label className="field"><span>Matéria</span>
