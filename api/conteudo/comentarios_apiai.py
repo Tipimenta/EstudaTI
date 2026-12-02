@@ -251,3 +251,164 @@ ROWS = [
   ]
 ]
 EXPLANATIONS = {r[0]: {"topic":r[1],"lesson":r[2],"options":r[3],"notes":r[4] if len(r)>4 else "","reference":"https://www.apiai.sp.leg.br/arquivo/67fe43411ad4d.pdf#page="+str(7 if r[0]<=25 else 9 if r[0]<=37 else 10 if r[0]<=43 else 11)} for r in ROWS}
+
+MORE_ROWS = [
+  [
+    1,
+    "Compreensão literal",
+    "Compare a afirmação com a informação correspondente na passagem. Inversões de direção econômica e de setores são distratores. O texto admite uma possível relação entre automação e redução de empregos, sem estabelecer causalidade universal.",
+    [
+      "Inverte os efeitos econômicos descritos para a inteligência artificial analítica.",
+      "Troca os setores com maior e menor participação no investimento.",
+      "Reconhece a possibilidade de associação entre tecnologia e redução do emprego.",
+      "Confunde os riscos mencionados e inverte a questão da propriedade intelectual."
+    ]
+  ],
+  [
+    2,
+    "Reescrita semântica",
+    "Uma paráfrase precisa conservar o agente, a obrigação e a finalidade. Escolha palavras que sejam equivalentes no contexto; semelhança gráfica ou sonora não garante equivalência de significado.",
+    [
+      "Dissolver regras contradiz o dever de instituir orientações para a organização.",
+      "A formulação conserva a obrigação de estabelecer regras e medidas protetivas.",
+      "Dispensar princípios e agir de modo imprudente inverte o propósito original.",
+      "Prescindir e enjeitar introduzem sentidos de dispensa e rejeição indevidos."
+    ]
+  ],
+  [
+    3,
+    "Linguagem verbal",
+    "A linguagem verbal emprega palavras escritas ou faladas. A não verbal utiliza outros signos, como gestos ou imagens. A linguagem mista combina esses recursos em uma mesma comunicação.",
+    [
+      "A passagem organiza suas informações por palavras escritas, portanto é verbal.",
+      "A comunicação não ocorre exclusivamente por signos visuais sem palavras.",
+      "Não há combinação relevante entre códigos verbal e visual no trecho apresentado.",
+      "A classificação híbrida não corresponde ao predomínio de palavras escritas."
+    ]
+  ],
+  [
+    4,
+    "Tipologia textual",
+    "Gênero jornalístico e tipologia são classificações diferentes. O texto apresenta informações e evolução temporal, com forte componente expositivo. A banca escolheu a tipologia narrativa entre as opções, embora a categoria expositiva, ausente das alternativas, seja defensável.",
+    [
+      "A presença de citações não transforma a estrutura em diálogo predominante.",
+      "O texto noticia dados e opiniões, sem desenvolver sobretudo uma tese própria.",
+      "A banca considerou a progressão temporal dos acontecimentos como elemento narrativo.",
+      "Não predomina a apresentação de comandos ou instruções para o leitor."
+    ],
+    "Gabarito C; a classificação expositiva é defensável e não consta nas opções."
+  ],
+  [
+    5,
+    "Inferência",
+    "Uma inferência válida decorre de pistas textuais sem acrescentar conclusões absolutas. No texto, oportunidades econômicas convivem com riscos, de modo que reconhecer benefícios condicionados ao uso responsável é compatível com a mensagem.",
+    [
+      "Integra as oportunidades e os riscos sem exigir conclusão além da passagem.",
+      "A taxa de adoção empresarial não corresponde à proporção de trabalhadores substituídos.",
+      "O texto não atribui todas as demissões à adoção indiscriminada da tecnologia.",
+      "O texto identifica diferentes riscos e perspectivas, não uma visão única."
+    ]
+  ],
+  [
+    6,
+    "Pronomes demonstrativos",
+    "Demonstrativos localizam referentes no tempo, no espaço ou no próprio texto. Aquele e este pertencem a essa classe gramatical, ao contrário dos pronomes pessoais, possessivos ou indefinidos.",
+    [
+      "Não são pronomes pessoais oblíquos, como as formas me, lhe ou nos.",
+      "Ambos indicam referências situadas no tempo ou no contexto do discurso.",
+      "Não indicam quantidade imprecisa nem identidade indeterminada do referente.",
+      "Não exprimem uma relação de posse entre uma pessoa e determinado referente."
+    ]
+  ],
+  [
+    7,
+    "Crase em locuções",
+    "As locuções adverbiais femininas consagradas podem exigir acento grave. Compare expressões de modo e tempo com estruturas repetitivas e com construções em que o termo seguinte não aceita artigo definido feminino.",
+    [
+      "Na expressão repetitiva frente a frente não se emprega acento grave.",
+      "Cavalo é palavra masculina e a expressão usual a cavalo não recebe crase.",
+      "A locução feminina de modo segue a mesma regra da locução temporal do texto.",
+      "Cada é pronome que não admite artigo feminino definido nessa construção."
+    ]
+  ],
+  [
+    8,
+    "Concordância nominal",
+    "Adjetivos e particípios variáveis concordam com o termo a que se referem. Menos é invariável. Identifique o gênero e o número do referente antes de escolher a flexão apropriada na norma-padrão.",
+    [
+      "Quite varia em número e sua forma plural concorda com o pronome nós.",
+      "Menos não recebe flexão de gênero, mesmo diante de substantivo feminino.",
+      "Própria precisa flexionar no plural feminino para concordar com elas.",
+      "O particípio deve assumir o feminino plural para concordar com circunstâncias."
+    ]
+  ],
+  [
+    9,
+    "Acentuação",
+    "A grafia contemporânea distingue a flexão verbal e as regras de tonicidade. O acordo ortográfico suprimiu determinados acentos de ditongos abertos em paroxítonas e de sequências como oo, mas preservou outras regras.",
+    [
+      "A forma plural de conter e a acentuação de lírio estão corretas.",
+      "Paranoico e voo são grafados sem os acentos apresentados nessa opção.",
+      "O plural de ter exige têm; heróis também exige o acento agudo.",
+      "Ideias e assembleia não recebem os antigos acentos dos ditongos abertos."
+    ]
+  ],
+  [
+    10,
+    "Sujeito indeterminado",
+    "Com verbo transitivo indireto, o se pode atuar como índice de indeterminação do sujeito, mantendo o verbo no singular. O complemento exigido por preposição é objeto indireto; não constitui sujeito de passiva sintética.",
+    [
+      "O se com verbo transitivo indireto não é partícula apassivadora nesse caso.",
+      "O complemento introduzido por preposição não é o sujeito da oração.",
+      "O verbo precisar exige complemento preposicionado, que é objeto indireto.",
+      "Há sujeito indeterminado e o verbo permanece na terceira pessoa singular."
+    ]
+  ],
+  [
+    17,
+    "Burocracia weberiana",
+    "O modelo racional-legal associa hierarquia, competências definidas, regras impessoais e seleção profissional. O excesso de formalidades pode ser uma disfunção e não representa o objetivo central da burocracia ideal.",
+    [
+      "A impessoalidade orienta decisões por critérios objetivos em vez de favores.",
+      "Nepotismo favorece vínculos pessoais e contraria a seleção por critérios técnicos.",
+      "Flexibilidade não caracteriza o núcleo formal do modelo burocrático clássico.",
+      "Descentralização não é o princípio fundamental dentre as alternativas oferecidas."
+    ]
+  ],
+  [
+    19,
+    "Profissionalização da gestão",
+    "A gestão profissional combina competência, critérios de mérito, transparência e responsabilização. Na abordagem gerencial, também importam resultados e qualidade de serviços ao cidadão, sem abandonar controle institucional.",
+    [
+      "A rigidez administrativa não constitui a finalidade da profissionalização.",
+      "Mérito e transparência são compatíveis com a atuação profissional e responsável.",
+      "Interferência política arbitrária prejudica a autonomia das decisões técnicas.",
+      "Redução de eficiência e controle contradiz a busca de melhores resultados."
+    ]
+  ],
+  [
+    28,
+    "Pantanal",
+    "A planície pantaneira tem regime sazonal de inundação e seca associado à bacia do Paraguai. Secas intensas podem elevar a vulnerabilidade a incêndios; combine localização e dinâmica hídrica para identificar o bioma.",
+    [
+      "A Caatinga está relacionada principalmente ao semiárido da região Nordeste.",
+      "O Pampa brasileiro localiza-se no Rio Grande do Sul, com vegetação campestre.",
+      "A planície pantaneira corresponde à localização e à dinâmica hídrica descritas.",
+      "A Mata Atlântica possui distribuição e dinâmica diferentes da planície descrita."
+    ]
+  ],
+  [
+    29,
+    "G7",
+    "O G7 reúne Alemanha, Canadá, Estados Unidos, França, Itália, Japão e Reino Unido; a União Europeia também participa. Não confunda esse fórum com G20 ou BRICS. A Rússia deixou o antigo formato G8 após a suspensão em 2014.",
+    [
+      "Estados Unidos e Japão pertencem ao conjunto dos sete Estados membros do G7.",
+      "China e Brasil participam de outros fóruns, mas não são membros do G7.",
+      "A Itália é membro, mas a Rússia não integra o atual formato do G7.",
+      "O Canadá é integrante, porém a Argentina não faz parte desse fórum."
+    ]
+  ]
+]
+for r in MORE_ROWS:
+    page = 3 if r[0]<=2 else 4 if r[0]<=8 else 5 if r[0]<=10 else 6 if r[0]<=19 else 8
+    EXPLANATIONS[r[0]] = {"topic":r[1],"lesson":r[2],"options":r[3],"notes":r[4] if len(r)>4 else "","reference":"https://www.apiai.sp.leg.br/arquivo/67fe43411ad4d.pdf#page="+str(page)}
