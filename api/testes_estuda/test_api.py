@@ -2916,8 +2916,11 @@ def test_v67_baseline_estrutural_birigui_sem_exigir_expansao():
     result=audit["readiness"]
     assert result["structurally_ready"],result["blocking"]
     assert len(result["checks"])==9 and all(result["checks"].values())
-    assert result["topics_under_5"]>0 and result["topics_under_15"]>0
-    assert result["lessons_without_source_review"]>0
+    sample = {**audit["inventory"][0], "questions":3, "source_checked":False}
+    expansion = baseline_readiness({**audit,"inventory":[sample]})
+    assert expansion["structurally_ready"]
+    assert expansion["topics_under_5"]==1 and expansion["topics_under_15"]==1
+    assert expansion["lessons_without_source_review"]==1
     assert "não atesta correção factual" in result["notice"]
     assert audit["valid_questions"]>=2131
     assert baseline_readiness({**audit,"invalid_questions":1})["blocking"]==["questoes_validas"]
