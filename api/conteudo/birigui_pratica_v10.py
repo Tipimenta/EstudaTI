@@ -925,11 +925,81 @@ NOTES = [
     "### Oficina: contar operações\nUm percurso por n elementos com custo constante por elemento é linear. Dois laços independentes sequenciais de n iterações ainda são O(n), pois 2n cresce linearmente. Dois laços aninhados, cada um com n iterações, são O(n²). Busca binária em dados ordenados divide a região de busca sucessivamente, O(log n) em acesso aleatório apropriado. Big-O descreve limite assintótico, não segundos exatos de execução."
   ]
 ]
+def calculation_cases():
+    """4 parâmetros por modelo, com resolução calculada; não são provas oficiais."""
+    from ipaddress import IPv4Network
+    from fractions import Fraction
+    out=[]
+    def add(topic, statement, correct, reason, errors):
+        out.append([topic,statement,[[str(correct),reason]]+[[str(a),b] for a,b in errors]])
+    for k in range(2,6):
+        # Exercícios de conceitos diferentes dos lotes de endereços de rede
+        # e quantidade de hosts: último host utilizável, tamanho de bloco e alinhamento.
+        prefix=24+k
+        base=IPv4Network(f"172.20.{k}.0/{prefix}")
+        add("IP · IPv4: máscaras binárias, CIDR e VLSM",
+            f"Em {base}, considerando uma sub-rede IPv4 convencional, qual é o último endereço utilizável por host?",
+            base.broadcast_address-1,f"O broadcast é {base.broadcast_address}; o último host é uma unidade anterior.",
+            [(base.broadcast_address,"Este é o broadcast, reservado."),(base.network_address,"Identifica a rede."),(base.network_address+1,"É o primeiro host, não o último.")])
+        # Transmissão com perdas: ACK cumulativo não avança sobre uma lacuna.
+        start=1000*k
+        length=100+k*10
+        add("Protocolos · TCP: handshake, sequência, ACK e retransmissão",
+            f"Um receptor TCP espera o byte {start}. O segmento de {length} bytes iniciado nesse número se perde; chega o segmento seguinte de {length} bytes, iniciado em {start+length}. Qual ACK cumulativo ainda representa o primeiro byte ausente?",
+            start,f"O receptor ainda espera {start}; receber dados posteriores não preenche a lacuna.",
+            [(start+length,"É o início do segmento posterior, não o primeiro byte ausente."),(start+2*length,"Só seria cumulativo após receber todos os bytes anteriores."),(start-1,"ACK aponta o próximo byte esperado, não o último recebido.")])
+        # Cardinalidade e duplicação de agregação.
+        a,b=k+1,k+3
+        add("SQL · JOIN: INNER, LEFT e cardinalidade de relatórios",
+            f"Um pedido A vale R$ 120 e tem {a} itens; um pedido B vale R$ 90 e tem {b} itens. Uma consulta junta pedido e item por ID e soma pedido.total em todas as linhas. Qual resultado incorreto será produzido por essa consulta?",
+            120*a+90*b,f"Aparecem {a} cópias de 120 e {b} cópias de 90: {120*a+90*b}. O total verdadeiro dos pedidos seria 210.",
+            [(210,"É o total correto antes de multiplicar linhas pela junção."),(120*a+90,"Considera a multiplicidade apenas do pedido A."),(120+90*b,"Considera a multiplicidade apenas do pedido B.")])
+        # Disponibilidade: orçamento de interrupção, não cálculo da disponibilidade observada.
+        window=1000*k
+        budget=window//200
+        add("Serviços · ITIL 4: incidente, problema, mudança e requisição",
+            f"Em uma janela de {window} minutos, um serviço tem meta de disponibilidade de 99,5%, sem exclusões. Qual o máximo de minutos indisponíveis permitido pela meta?",
+            budget,f"A indisponibilidade máxima é 0,5% de {window}, isto é, {budget} minutos.",
+            [(2*budget,"Corresponde a 1% da janela."),(window-budget,"É o tempo mínimo disponível, não indisponível."),(window//20,"Corresponde a 5%, dez vezes o limite.")])
+        # Recuperação: comparar dois objetivos de maneira independente.
+        restore=15*k
+        loss=5*k
+        add("Continuidade · BIA, RTO, RPO e teste de recuperação",
+            f"Em um teste, o retorno funcional ocorre {restore} minutos após a falha e o último dado recuperado é de {loss} minutos antes da falha. O RTO é {restore+10} min e o RPO é {loss-5} min. Qual avaliação?",
+            "RTO atendido; RPO não atendido",f"Retorno {restore} ≤ {restore+10}; perda {loss} > {loss-5}. Os limites são independentes.",
+            [("Ambos atendidos","A perda temporal excede o RPO."),("RTO não atendido; RPO atendido","Inverte as duas comparações."),("Nenhum atendido","O retorno está dentro do RTO.")])
+        # Probabilidade condicional sobre um grupo, sem reposição implícita.
+        good=k+4
+        bad=k
+        add("ACCESS 2027: Matemática · Probabilidade",
+            f"Uma caixa tem {good} peças aprovadas e {bad} reprovadas. Retira-se uma peça e constata-se que ela é aprovada. Sem repor essa peça, qual a probabilidade de a próxima retirada ser reprovada?",
+            Fraction(bad,good+bad-1),f"Restam {bad} reprovadas entre {good+bad-1} peças.",
+            [(Fraction(bad,good+bad),"Mantém o denominador anterior à retirada."),(Fraction(good-1,good+bad-1),"É a probabilidade de aprovada."),(Fraction(bad-1,good+bad-1),"Desconta peça da categoria errada.")])
+        # Sistema com soma e diferença: valores calculados a partir de preços.
+        cheap=7*k
+        expensive=cheap+13
+        total=3*cheap+2*expensive
+        add("ACCESS 2027: Matemática · Matrizes, determinantes e sistemas lineares",
+            f"Três unidades de A e duas de B custam R$ {total}. Uma unidade de B custa R$ 13 a mais que A. Qual o preço unitário de B?",
+            expensive,f"3a+2(a+13)={total}; a={cheap}; b={expensive}.",
+            [(cheap,"É o preço de A."),(total,"É o valor de todas as unidades."),(expensive+13,"Acrescenta a diferença duas vezes.")])
+        # Análise de eficiência: tempo de funcionamento variável entre alternativas.
+        power=50*k
+        hours=k+2
+        saving=Fraction(power*hours,2000)
+        add("ACCESS 2027: Atualidades · Energia: eficiência e consumo",
+            f"Um equipamento de {power} W funciona {hours} horas por dia. Outro realiza o mesmo trabalho usando metade dessa potência no mesmo tempo. Qual economia diária de energia em kWh?",
+            saving,f"A economia é ({power}/2)×{hours}/1000 = {saving} kWh.",
+            [(2*saving,"É a energia original, não a economia."),(saving/2,"Reduz duas vezes pela metade."),(saving*1000,"É a economia em Wh, não kWh.")])
+    assert len(out)==32
+    return out
+
+
 def build():
     out=[]
-    for title,statement,pairs in CASES:
+    for title,statement,pairs in CASES+calculation_cases():
         title,q=item(title,statement,pairs,29000+len(out))
         q["source"]=SOURCE
         out.append((title,q))
-    assert len(out)==40 and len({q["statement"] for _,q in out})==40
+    assert len(out)==72 and len({q["statement"] for _,q in out})==72
     return out
