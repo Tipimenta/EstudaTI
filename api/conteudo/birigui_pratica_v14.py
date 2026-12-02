@@ -235,8 +235,8 @@ CASES=[
         "Conversão incorreta de centímetros."
       ],
       [
-        "200 m",
-        "Faltou fator dez."
+        "20 km",
+        "Multiplicou o resultado por dez."
       ],
       [
         "0,2 km",
@@ -280,7 +280,7 @@ CASES=[
       ],
       [
         "(18,−5)",
-        "Não satisfaz a soma."
+        "Satisfaz a soma, mas a diferença seria 23."
       ],
       [
         "(8,5)",
