@@ -468,7 +468,7 @@ CASES = [
   ],
   [
     "Roteamento · Rota mais específica, rotas estáticas e OSPF",
-    "Uma tabela contém 10.0.0.0/24 via A, 10.0.0.4/30 via B e 10.0.0.0/0 via C. Destino 10.0.0.5. Qual prefixo correspondente vence?",
+    "Uma tabela contém 10.0.0.0/24 via A, 10.0.0.4/30 via B e 0.0.0.0/0 via C. Destino 10.0.0.5. Qual prefixo correspondente vence?",
     [
       [
         "/30",
@@ -512,14 +512,14 @@ CASES = [
   ],
   [
     "Memória · Memória virtual, páginas e page fault",
-    "Um espaço de memória ocupa 5 páginas completas de 32 KiB. Qual tamanho total em KiB?",
+    "Um espaço de memória ocupa 5 páginas completas de 16 KiB. Qual tamanho total em KiB?",
     [
       [
-        "160",
-        "5×32=160 KiB."
+        "80",
+        "5×16=80 KiB."
       ],
       [
-        "32",
+        "16",
         "Considera somente uma página."
       ],
       [
@@ -527,7 +527,7 @@ CASES = [
         "Confunde quantidade de páginas com tamanho."
       ],
       [
-        "163840",
+        "81920",
         "Expressa o total em bytes, não KiB."
       ]
     ]
@@ -578,14 +578,14 @@ CASES = [
   ],
   [
     "Serviços · ITIL 4: SLA, SLO, SLI e melhoria contínua",
-    "Em uma janela, 2000 requisições válidas tiveram 1990 sucessos. Qual SLI de sucesso percentual observado?",
+    "Em uma janela, 2000 requisições válidas tiveram 1980 sucessos. Qual SLI de sucesso percentual observado?",
     [
       [
-        "99.5",
-        "1990/2000×100=99,5%."
+        "99",
+        "1980/2000×100=99%."
       ],
       [
-        "0.5",
+        "1",
         "É percentual de falhas."
       ],
       [
@@ -622,11 +622,11 @@ CASES = [
   ],
   [
     "ACCESS 2027: Matemática · Trigonometria",
-    "Uma escada idealizada de 10 m apoia-se em parede perpendicular ao chão. O pé dista 6 m da parede e a altura é 8 m. Qual seno do ângulo entre escada e chão?",
+    "Uma escada idealizada de 5 m apoia-se em parede perpendicular ao chão. O pé dista 3 m da parede e a altura é 4 m. Qual seno do ângulo entre escada e chão?",
     [
       [
         "4/5",
-        "Cateto oposto/hipotenusa=8/10=4/5."
+        "Cateto oposto/hipotenusa=4/5."
       ],
       [
         "3/5",
@@ -688,18 +688,18 @@ CASES = [
   ],
   [
     "ACCESS 2027: Matemática · Geometria analítica",
-    "Uma reta passa pelos pontos (1, 2) e (7, 14). Qual coeficiente angular?",
+    "Uma reta passa pelos pontos (1, 2) e (7, 26). Qual coeficiente angular?",
     [
       [
-        "2",
-        "((14)−2)/((7)−1)=12/6=2."
+        "4",
+        "(26−2)/(7−1)=24/6=4."
       ],
       [
-        "0.5",
+        "1/4",
         "Inverteu a razão."
       ],
       [
-        "12",
+        "24",
         "É a variação vertical, não a razão."
       ],
       [
@@ -732,7 +732,7 @@ CASES = [
   ],
   [
     "Roteamento · Rota mais específica, rotas estáticas e OSPF",
-    "Uma tabela contém 10.0.0.0/24 via A, 10.0.0.8/29 via B e 10.0.0.0/0 via C. Destino 10.0.0.9. Qual prefixo correspondente vence?",
+    "Uma tabela contém 10.0.0.0/24 via A, 10.0.0.8/29 via B e 0.0.0.0/0 via C. Destino 10.0.0.9. Qual prefixo correspondente vence?",
     [
       [
         "/29",
@@ -776,14 +776,14 @@ CASES = [
   ],
   [
     "Memória · Memória virtual, páginas e page fault",
-    "Um espaço de memória ocupa 7 páginas completas de 48 KiB. Qual tamanho total em KiB?",
+    "Um espaço de memória ocupa 7 páginas completas de 32 KiB. Qual tamanho total em KiB?",
     [
       [
-        "336",
-        "7×48=336 KiB."
+        "224",
+        "7×32=224 KiB."
       ],
       [
-        "48",
+        "32",
         "Considera somente uma página."
       ],
       [
@@ -791,7 +791,7 @@ CASES = [
         "Confunde quantidade de páginas com tamanho."
       ],
       [
-        "344064",
+        "229376",
         "Expressa o total em bytes, não KiB."
       ]
     ]
@@ -842,14 +842,14 @@ CASES = [
   ],
   [
     "Serviços · ITIL 4: SLA, SLO, SLI e melhoria contínua",
-    "Em uma janela, 3000 requisições válidas tiveram 2985 sucessos. Qual SLI de sucesso percentual observado?",
+    "Em uma janela, 3000 requisições válidas tiveram 2955 sucessos. Qual SLI de sucesso percentual observado?",
     [
       [
-        "99.5",
-        "2985/3000×100=99,5%."
+        "98.5",
+        "2955/3000×100=98.5%."
       ],
       [
-        "0.5",
+        "1.5",
         "É percentual de falhas."
       ],
       [
@@ -886,22 +886,22 @@ CASES = [
   ],
   [
     "ACCESS 2027: Matemática · Trigonometria",
-    "Uma escada idealizada de 15 m apoia-se em parede perpendicular ao chão. O pé dista 9 m da parede e a altura é 12 m. Qual seno do ângulo entre escada e chão?",
+    "Uma escada idealizada de 13 m apoia-se em parede perpendicular ao chão. O pé dista 5 m da parede e a altura é 12 m. Qual seno do ângulo entre escada e chão?",
     [
       [
-        "4/5",
-        "Cateto oposto/hipotenusa=12/15=4/5."
+        "12/13",
+        "Cateto oposto/hipotenusa=12/13."
       ],
       [
-        "3/5",
+        "5/13",
         "É o cosseno."
       ],
       [
-        "4/3",
+        "12/5",
         "É a tangente."
       ],
       [
-        "5/4",
+        "13/12",
         "Inverte o seno."
       ]
     ]
@@ -952,18 +952,18 @@ CASES = [
   ],
   [
     "ACCESS 2027: Matemática · Geometria analítica",
-    "Uma reta passa pelos pontos (1, 2) e (8, 16). Qual coeficiente angular?",
+    "Uma reta passa pelos pontos (1, 2) e (8, 37). Qual coeficiente angular?",
     [
       [
-        "2",
-        "((16)−2)/((8)−1)=14/7=2."
+        "5",
+        "(37−2)/(8−1)=35/7=5."
       ],
       [
-        "0.5",
+        "1/5",
         "Inverteu a razão."
       ],
       [
-        "14",
+        "35",
         "É a variação vertical, não a razão."
       ],
       [
@@ -996,7 +996,7 @@ CASES = [
   ],
   [
     "Roteamento · Rota mais específica, rotas estáticas e OSPF",
-    "Uma tabela contém 10.0.0.0/24 via A, 10.0.0.16/28 via B e 10.0.0.0/0 via C. Destino 10.0.0.17. Qual prefixo correspondente vence?",
+    "Uma tabela contém 10.0.0.0/24 via A, 10.0.0.16/28 via B e 0.0.0.0/0 via C. Destino 10.0.0.17. Qual prefixo correspondente vence?",
     [
       [
         "/28",
@@ -1106,14 +1106,14 @@ CASES = [
   ],
   [
     "Serviços · ITIL 4: SLA, SLO, SLI e melhoria contínua",
-    "Em uma janela, 4000 requisições válidas tiveram 3980 sucessos. Qual SLI de sucesso percentual observado?",
+    "Em uma janela, 4000 requisições válidas tiveram 3920 sucessos. Qual SLI de sucesso percentual observado?",
     [
       [
-        "99.5",
-        "3980/4000×100=99,5%."
+        "98",
+        "3920/4000×100=98%."
       ],
       [
-        "0.5",
+        "2",
         "É percentual de falhas."
       ],
       [
@@ -1150,22 +1150,22 @@ CASES = [
   ],
   [
     "ACCESS 2027: Matemática · Trigonometria",
-    "Uma escada idealizada de 20 m apoia-se em parede perpendicular ao chão. O pé dista 12 m da parede e a altura é 16 m. Qual seno do ângulo entre escada e chão?",
+    "Uma escada idealizada de 17 m apoia-se em parede perpendicular ao chão. O pé dista 8 m da parede e a altura é 15 m. Qual seno do ângulo entre escada e chão?",
     [
       [
-        "4/5",
-        "Cateto oposto/hipotenusa=16/20=4/5."
+        "15/17",
+        "Cateto oposto/hipotenusa=15/17."
       ],
       [
-        "3/5",
+        "8/17",
         "É o cosseno."
       ],
       [
-        "4/3",
+        "15/8",
         "É a tangente."
       ],
       [
-        "5/4",
+        "17/15",
         "Inverte o seno."
       ]
     ]
@@ -1216,18 +1216,18 @@ CASES = [
   ],
   [
     "ACCESS 2027: Matemática · Geometria analítica",
-    "Uma reta passa pelos pontos (1, 2) e (9, 18). Qual coeficiente angular?",
+    "Uma reta passa pelos pontos (1, 2) e (9, 50). Qual coeficiente angular?",
     [
       [
-        "2",
-        "((18)−2)/((9)−1)=16/8=2."
+        "6",
+        "(50−2)/(9−1)=48/8=6."
       ],
       [
-        "0.5",
+        "1/6",
         "Inverteu a razão."
       ],
       [
-        "16",
+        "48",
         "É a variação vertical, não a razão."
       ],
       [
@@ -1260,7 +1260,7 @@ CASES = [
   ],
   [
     "Roteamento · Rota mais específica, rotas estáticas e OSPF",
-    "Uma tabela contém 10.0.0.0/24 via A, 10.0.0.32/27 via B e 10.0.0.0/0 via C. Destino 10.0.0.33. Qual prefixo correspondente vence?",
+    "Uma tabela contém 10.0.0.0/24 via A, 10.0.0.32/27 via B e 0.0.0.0/0 via C. Destino 10.0.0.33. Qual prefixo correspondente vence?",
     [
       [
         "/27",
@@ -1304,14 +1304,14 @@ CASES = [
   ],
   [
     "Memória · Memória virtual, páginas e page fault",
-    "Um espaço de memória ocupa 11 páginas completas de 80 KiB. Qual tamanho total em KiB?",
+    "Um espaço de memória ocupa 11 páginas completas de 128 KiB. Qual tamanho total em KiB?",
     [
       [
-        "880",
-        "11×80=880 KiB."
+        "1408",
+        "11×128=1408 KiB."
       ],
       [
-        "80",
+        "128",
         "Considera somente uma página."
       ],
       [
@@ -1319,7 +1319,7 @@ CASES = [
         "Confunde quantidade de páginas com tamanho."
       ],
       [
-        "901120",
+        "1441792",
         "Expressa o total em bytes, não KiB."
       ]
     ]
@@ -1370,14 +1370,14 @@ CASES = [
   ],
   [
     "Serviços · ITIL 4: SLA, SLO, SLI e melhoria contínua",
-    "Em uma janela, 5000 requisições válidas tiveram 4975 sucessos. Qual SLI de sucesso percentual observado?",
+    "Em uma janela, 5000 requisições válidas tiveram 4875 sucessos. Qual SLI de sucesso percentual observado?",
     [
       [
-        "99.5",
-        "4975/5000×100=99,5%."
+        "97.5",
+        "4875/5000×100=97.5%."
       ],
       [
-        "0.5",
+        "2.5",
         "É percentual de falhas."
       ],
       [
@@ -1414,22 +1414,22 @@ CASES = [
   ],
   [
     "ACCESS 2027: Matemática · Trigonometria",
-    "Uma escada idealizada de 25 m apoia-se em parede perpendicular ao chão. O pé dista 15 m da parede e a altura é 20 m. Qual seno do ângulo entre escada e chão?",
+    "Uma escada idealizada de 25 m apoia-se em parede perpendicular ao chão. O pé dista 7 m da parede e a altura é 24 m. Qual seno do ângulo entre escada e chão?",
     [
       [
-        "4/5",
-        "Cateto oposto/hipotenusa=20/25=4/5."
+        "24/25",
+        "Cateto oposto/hipotenusa=24/25."
       ],
       [
-        "3/5",
+        "7/25",
         "É o cosseno."
       ],
       [
-        "4/3",
+        "24/7",
         "É a tangente."
       ],
       [
-        "5/4",
+        "25/24",
         "Inverte o seno."
       ]
     ]
@@ -1480,18 +1480,18 @@ CASES = [
   ],
   [
     "ACCESS 2027: Matemática · Geometria analítica",
-    "Uma reta passa pelos pontos (1, 2) e (10, 20). Qual coeficiente angular?",
+    "Uma reta passa pelos pontos (1, 2) e (10, 65). Qual coeficiente angular?",
     [
       [
-        "2",
-        "((20)−2)/((10)−1)=18/9=2."
+        "7",
+        "(65−2)/(10−1)=63/9=7."
       ],
       [
-        "0.5",
+        "1/7",
         "Inverteu a razão."
       ],
       [
-        "18",
+        "63",
         "É a variação vertical, não a razão."
       ],
       [
