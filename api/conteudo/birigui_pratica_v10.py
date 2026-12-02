@@ -957,7 +957,7 @@ def calculation_cases():
         # Disponibilidade: orçamento de interrupção, não cálculo da disponibilidade observada.
         window=1000*k
         budget=window//200
-        add("Serviços · ITIL 4: incidente, problema, mudança e requisição",
+        add("Serviços · ITIL 4: SLA, SLO, SLI e melhoria contínua",
             f"Em uma janela de {window} minutos, um serviço tem meta de disponibilidade de 99,5%, sem exclusões. Qual o máximo de minutos indisponíveis permitido pela meta?",
             budget,f"A indisponibilidade máxima é 0,5% de {window}, isto é, {budget} minutos.",
             [(2*budget,"Corresponde a 1% da janela."),(window-budget,"É o tempo mínimo disponível, não indisponível."),(window//20,"Corresponde a 5%, dez vezes o limite.")])
