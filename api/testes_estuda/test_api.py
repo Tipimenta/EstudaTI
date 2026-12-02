@@ -1771,7 +1771,7 @@ def test_access_pratica_avulsa_gabarito_e_isolamento():
     h=ALUNO
     catalog=c.get("/api/provas-access/practice",headers=h)
     assert catalog.status_code==200,catalog.get_json()
-    assert catalog.get_json()["total"]==251
+    assert catalog.get_json()["total"]==305
     p=next(p for p in catalog.get_json()["papers"] if p["slug"]=="crm-pa-2026-analista-ti-tipo1")
     assert "answer_key" not in p and 4 not in p["practice_sections"][0]["numbers"]
     route="/api/provas-access/practice/"+p["slug"]
@@ -2404,7 +2404,7 @@ def test_access_ufj_redes_catalogo_e_correcao():
     assert paper["answer_key"][:30]==systems["answer_key"][:30]
     assert paper["answer_key"][30:]=="CBECDEABADCEDCAECDABDBABE"
     assert paper["answer_key"][16]=="X"
-    assert coverage(slug)["status"]=="pendente"
+    assert coverage(slug)["status"]=="parcial" and coverage(slug)["commented"]==25
     response=c.post(f"/api/provas-access/{slug}/start",json={},headers=ALUNO)
     assert response.status_code==200
     aid=response.get_json()["id"]
@@ -2416,6 +2416,24 @@ def test_access_ufj_redes_catalogo_e_correcao():
     result=c.get(route,headers=ALUNO).get_json()
     assert result["result"]["points"]==2 and result["result"]["correct_valid"]==1
     assert result["answer_key"][30]=="C"
+
+
+def test_access_ufj_redes_comentarios_especificos():
+    from conteudo.comentarios_access import get_explanation,coverage
+    from conteudo.provas_access_oficiais import PAPERS
+    slug="ufj-2023-analista-ti-redes"
+    p=next(x for x in PAPERS if x["slug"]==slug)
+    assert coverage(slug)["commented"]==25
+    for n in range(31,56):
+        key=p["answer_key"][n-1]
+        item=get_explanation(slug,n,key)
+        assert item and len(item["theory"])>=120
+        assert len({o["reason"] for o in item["alternatives"]})==5
+        assert [o["letter"] for o in item["alternatives"] if o["officially_correct"]]==[key]
+        assert item["official_key"]==p["key_url"]
+    for n in (36,38,40,44,45,53,54,55):
+        assert get_explanation(slug,n,p["answer_key"][n-1])["caution"]
+    assert get_explanation(slug,1,p["answer_key"][0]) is None
 
 
 if __name__ == "__main__":
