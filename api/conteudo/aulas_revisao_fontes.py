@@ -437,6 +437,58 @@ NOTES = {
     "answer": "Não. Um incremento utilizável pode ser liberado antes do evento.",
     "date": "2026-12-02",
     "scope": "ponto específico conferido; não revisão integral da aula"
+  },
+  "ACCESS 2027: Atualidades · Birigui: população e indicadores municipais": {
+    "title": "População: compare Censo e estimativa",
+    "reference": "IBGE — Estimativas municipais de 2026",
+    "urls": [
+      "https://www.ibge.gov.br/estatisticas/sociais/populacao/9103-estimativas-de-populacao",
+      "https://www.ibge.gov.br/cidades-e-estados/sp/birigui.html"
+    ],
+    "explanation": "A edição de 2026 foi publicada em 28/08/2026 e tem referência em 01/07/2026. Estimativas municipais utilizam tendências demográficas e projeções; não são novo Censo. Ao consultar Birigui, identifique o código do município 3506508 e o ano da tabela.",
+    "question": "A data de publicação das estimativas 2026 é a mesma da referência populacional?",
+    "answer": "Não. Publicação em 28/08/2026; referência em 01/07/2026.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte oficial; dados datados, não revisão integral"
+  },
+  "ACCESS 2027: Atualidades · Economia: juros e política monetária": {
+    "title": "Copom e diferença entre taxa e variação",
+    "reference": "Banco Central — 282ª reunião do Copom, 3 e 4/11/2026",
+    "urls": [
+      "https://www.bcb.gov.br/publicacoes/atascopom/04112026",
+      "https://www.bcb.gov.br/controleinflacao/historicotaxasjuros"
+    ],
+    "explanation": "O Copom manteve a meta Selic em 13,75% ao ano na reunião de novembro de 2026. Esse valor é uma decisão datada, não previsão para a prova. Se uma taxa passa de 10% para 11%, o aumento é de 1 ponto percentual ou 10% em relação à taxa inicial.",
+    "question": "Uma taxa hipotética passa de 13,75% para 14%. Qual a variação em pontos percentuais?",
+    "answer": "0,25 ponto percentual. O aumento relativo é aproximadamente 1,82%, calculado por 0,25/13,75.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte oficial; dados datados, não revisão integral"
+  },
+  "ACCESS 2027: Atualidades · Política: eleições e cidadania": {
+    "title": "Eleições 2026: apuração versus totalização",
+    "reference": "TSE — Divulgação dos resultados das Eleições 2026",
+    "urls": [
+      "https://www.tse.jus.br/eleicoes/eleicoes-2026-content/divulgacao-dos-resultados-das-eleicoes-2026",
+      "https://www.tse.jus.br/comunicacao/noticias/2026/Outubro/entenda-a-diferenca-entre-apuracao-e-totalizacao-de-votos"
+    ],
+    "explanation": "O primeiro turno foi em 4/10/2026; o segundo turno ocorreu em 25/10/2026 nos cargos em disputa. O boletim de urna registra o resultado de uma seção; totalização reúne resultados para o cargo e a circunscrição eleitoral. Não confunda votos registrados, votos válidos e comparecimento.",
+    "question": "O boletim de uma seção apresenta necessariamente o resultado de toda a eleição municipal ou estadual?",
+    "answer": "Não. Ele registra a votação da seção. A totalização reúne os resultados pertinentes ao cargo e à circunscrição.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte oficial; dados datados, não revisão integral"
+  },
+  "ACCESS 2027: Atualidades · Notícias e checagem de fontes": {
+    "title": "Dados observados e expectativas",
+    "reference": "Banco Central — histórico de juros e relatório Focus",
+    "urls": [
+      "https://www.bcb.gov.br/controleinflacao/historicotaxasjuros",
+      "https://www.bcb.gov.br/publicacoes/focus"
+    ],
+    "explanation": "A pesquisa Focus registra expectativas de participantes do mercado. Não é uma decisão do Copom nem inflação já observada. Compare a data da pesquisa, o horizonte da previsão e a série efetivamente observada antes de usar números como atualidades.",
+    "question": "Uma mediana de projeções do Focus para a Selic de fim de ano equivale a uma decisão do Copom?",
+    "answer": "Não. É expectativa do mercado no momento da pesquisa, que pode mudar e divergir da decisão futura.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte oficial; dados datados, não revisão integral"
   }
 }
 
