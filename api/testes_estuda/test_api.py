@@ -2170,7 +2170,9 @@ def test_precisao_matematica_preserva_aulas():
             name="ACCESS 2027: Matemática · "+title
             assert new in source[name] and old not in source[name]
             row=db.one("SELECT t.id,l.body FROM topics t JOIN lessons l ON l.topic_id=t.id WHERE t.name=?",(name,))
-            assert new in row["body"] and old not in row["body"]
+            from conteudo.matematica_clareza_v71 import PATCHES as CLARITY
+            replacement=next((p["new"] for p in CLARITY if p["title"]==name and p["old"]==new),new)
+            assert replacement in row["body"] and old not in row["body"]
             cards=db.q("SELECT back FROM flashcards WHERE topic_id=? AND origin='autoral'",(row["id"],))
             assert not any(old in card["back"] for card in cards)
             assert any(new in card["back"] for card in cards)
@@ -2355,7 +2357,11 @@ def test_editorial_v38_corrige_banco_antigo_sem_trocar_ids():
     with tx() as db:
         lesson=db.one("SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(TOPIC,))
         assert NEW in lesson["body"]
-        db.x("UPDATE lessons SET body=? WHERE id=?",(lesson["body"].replace(NEW,OLD),lesson["id"]))
+        from conteudo.matematica_clareza_v71 import PATCHES as CLARITY,repair as restore_clarity
+        patch=next(p for p in CLARITY if p["title"]==TOPIC)
+        original=lesson["body"].replace(patch["new"],patch["old"],1)
+        assert original!=lesson["body"]
+        db.x("UPDATE lessons SET body=? WHERE id=?",(original.replace(NEW,OLD),lesson["id"]))
         rows=db.q("SELECT id,statement,options,answer,rationales FROM questions WHERE source=?",(SOURCE,))
         expected={}
         for row in rows:
@@ -2376,6 +2382,8 @@ def test_editorial_v38_corrige_banco_antigo_sem_trocar_ids():
         count=db.val("SELECT COUNT(*) FROM questions")
         result=repair(db)
         assert result["lessons"]==1 and result["questions"]==2
+        assert db.val("SELECT body FROM lessons WHERE id=?",(lesson["id"],))==original
+        assert restore_clarity(db)["updated"]==1
         assert db.val("SELECT body FROM lessons WHERE id=?",(lesson["id"],))==lesson["body"]
         assert db.val("SELECT COUNT(*) FROM questions")==count
         for qid,(opts,reasons,answer) in expected.items():
