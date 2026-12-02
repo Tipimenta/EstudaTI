@@ -28,16 +28,17 @@ def main():
             for key in ("total","published_lessons","guided_lessons","source_checked_lessons","under_15","without_material","needs_questions","facets_total","facets_without_lesson"):
                 print(f"{key}: {result[key]}")
             print("Questões válidas vinculadas:",sum(r["questions"] for r in rows))
-            print("Questões com justificativas por alternativa:",sum(r["reasoned"] for r in rows))
-            print("Questões sem justificativas por alternativa:",sum(r["questions"]-r["reasoned"] for r in rows))
+            print("Questões com quatro justificativas distintas e explicação:",result["fully_reasoned_questions"])
+            print("Questões inválidas estruturalmente:",result["invalid_questions"])
+            print("Questões válidas com justificativas incompletas:",result["incomplete_rationales"])
             print("Tópicos com menos de 5 questões:",sum(r["questions"]<5 for r in rows))
             print("Tópicos com menos de 3 questões:",sum(r["questions"]<3 for r in rows))
             print("Tópicos sem nenhuma questão justificada:",sum(r["reasoned"]==0 for r in rows))
             print("Tópicos com revisão de fonte registrada:",sum(bool(r["source_checked"]) for r in rows))
             print("\n=== FILA EDITORIAL COMPLETA (não confundir com lacunas comprovadas do edital) ===")
             for r in sorted(rows,key=lambda r:(r["questions"],r["reasoned"],r["subject"],r["name"])):
-                if r["questions"]<5 or r["reasoned"]<r["questions"] or not r["source_checked"]:
-                    print(f"{r['subject']} | {r['questions']} questões | {r['reasoned']} justificadas | fonte revisada={bool(r['source_checked'])} | {r['name']}")
+                if r["questions"]<5 or r["reasoned"]<r["questions"] or r["invalid_questions"] or not r["source_checked"]:
+                    print(f"{r['subject']} | {r['questions']} questões | {r['reasoned']} justificadas | inválidas={r['invalid_questions']} | fonte revisada={bool(r['source_checked'])} | {r['name']}")
             for subject in sorted({r["subject"] for r in rows}):
                 items=[r for r in rows if r["subject"]==subject]
                 bands=Counter("0" if r["questions"]==0 else "1-4" if r["questions"]<5 else "5-14" if r["questions"]<15 else "15+" for r in items)
