@@ -48,6 +48,21 @@ function ProcessScene({r,i}:{r:VisualResource;i:number}){
  if(id==='climate'){
   return <Stage label={'Clima: '+labels[i]}>{box(8,12,130,43,'Emissões',i===0)}{box(202,12,130,43,'Aquecimento',i===1)}{arrow(138,33,202,33,i===1)}{box(8,150,130,43,'Mitigação',i===2)}{box(202,150,130,43,'Adaptação',i===3)}{arrow(73,150,73,55,i===2)}{arrow(267,55,267,150,i===3)}<text x="170" y="101" textAnchor="middle">Causas e impactos</text></Stage>
  }
+
+ if(id==='ipv6-address'){
+  const groups=['2001','0db8','0000','0000','0000','0000','0000','0001']
+  return <Stage label={'IPv6: '+labels[i]}>{groups.map((g,n)=><g key={n}><rect x={10+n*40} y="35" width="38" height="32" rx="3" className={i===2&&n>=2&&n<=6?'v-blue':'v-fill'}/><text x={29+n*40} y="55" textAnchor="middle" className={i===2&&n>=2&&n<=6?'v-white':''}>{i===0?g:g.replace(/^0+(?=.)/,'')}</text></g>)}<text x="170" y="91" textAnchor="middle">8 grupos × 16 bits</text>{i===2?<><path d="M90 100V115H290V100" className="v-blue-line" strokeWidth="2"/><text x="170" y="146" textAnchor="middle" fontSize="18">2001:db8::1</text></>:i===3?<>{box(12,120,120,42,'Roteador',true)}{box(208,120,120,42,'Host',false)}{arrow(132,141,208,141,true)}<text x="170" y="115" textAnchor="middle">RA</text><text x="170" y="192" textAnchor="middle">Prefixo e informações de rota</text></>:<text x="170" y="155" textAnchor="middle">{i===0?'128 bits':'Zeros iniciais podem sair'}</text>}</Stage>
+ }
+ if(id==='pit-recovery'){
+  return <Stage label={'Linha do tempo PITR: '+labels[i]}><path d="M25 110H315" className="v-line" strokeWidth="2"/>{box(10,18,95,38,'Base 08:00',i===0)}{box(122,18,95,38,'Logs',i===1)}{box(235,18,95,38,'Exclusão',i===2)}{[55,170,280].map((x,n)=><g key={n}><path d={'M'+x+' 57V110'} className="v-dashed"/><circle cx={x} cy="110" r={i===n?9:5} className={i===n?'v-blue':'v-fill'}/></g>)}{i===3&&<>{arrow(278,140,250,140,true)}<path d="M55 151H250" className="v-green-line" strokeWidth="4"/><circle cx="250" cy="110" r="7" className="v-green"/><text x="170" y="177" textAnchor="middle">Restaurar base + registros</text><text x="170" y="195" textAnchor="middle">até antes da exclusão</text></>}<text x="55" y="130" textAnchor="middle">08:00</text><text x="280" y="130" textAnchor="middle">10:15</text></Stage>
+ }
+ if(id==='binary-search-steps'){
+  const vals=[2,4,6,8,10,12,14]
+  return <Stage label={'Busca de 12 na lista ordenada: '+labels[i]}><text x="170" y="32" textAnchor="middle">Alvo: 12</text>{vals.map((v,n)=><g key={v} opacity={i>=2&&n<=3?.22:1}><rect x={13+n*45} y="75" width="42" height="45" rx="4" className={i===1&&n===3?'v-blue':i>=2&&n===5?'v-green':'v-fill'}/><text x={34+n*45} y="103" textAnchor="middle" className={i===1&&n===3||i>=2&&n===5?'v-white':''}>{v}</text></g>)}{i===1&&<text x="170" y="152" textAnchor="middle">8 &lt; 12: procure à direita</text>}{i>=2&&<><path d="M193 129V141H328V129" className="v-blue-line" strokeWidth="2"/><text x="262" y="168" textAnchor="middle">12 encontrado</text></>}<text x="170" y="205" textAnchor="middle">Exige lista ordenada</text></Stage>
+ }
+ if(id==='queue-ack'){
+  return <Stage label={'Mensageria: '+labels[i]}>{box(8,18,100,40,'Produtor',i===0)}{box(120,18,100,40,'Fila',i===0||i===2)}{box(232,18,100,40,'Consumidor',i===1||i===3)}{arrow(108,38,120,38,i===0)}{arrow(220,38,232,38,i!==2)}{i===0&&box(125,85,90,35,'Evento E1',true)}{i>=1&&box(225,85,100,35,'E1 registrado',true)}{i===2&&<><path d="M280 132H170" className="v-dashed"/><text x="220" y="155" textAnchor="middle">ACK perdido ×</text></>}{i===3&&<>{arrow(170,142,275,142,true)}<text x="220" y="165" textAnchor="middle">E1 reenviado</text><text x="170" y="197" textAnchor="middle">Efeito não repetido</text></>}</Stage>
+ }
  return null
 }
 function Deck({r}:{r:VisualResource}){
