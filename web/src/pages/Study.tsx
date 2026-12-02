@@ -1,3 +1,4 @@
+import { LessonAudio } from '../components/LessonAudio'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { api, go, pct, plural, prefetch, queryParam, STATUS_LABEL, useApi } from '../lib'
 import { Drawer, Empty, ErrorBox, Icon, Markdown, PageLoading, Spinner, useToast } from '../components/ui'
@@ -22,6 +23,9 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
   const [tutor, setTutor] = useState(false)
   const [progress, setProgress] = useState(0)
   const [focus, setFocus] = useState(false)
+  const libraryToast = useToast()
+  const [savingFavorite,setSavingFavorite]=useState(false)
+  async function bookmark(excerpt:string){setSavingFavorite(true);try{await api('/study/bookmarks',{body:{topic_id:id,excerpt}});libraryToast('Salvo na biblioteca pessoal.')}catch(e){libraryToast((e as Error).message,true)}finally{setSavingFavorite(false)}}
   const readerKey = `estuda.reader.${userId}.size`
   const positionKey = `estuda.reader.${userId}.topic.${id}`
   const [size, setSize] = useState(() => { try { const v = Number(localStorage.getItem(readerKey)); return v >= 16 && v <= 24 ? v : 18 } catch { return 18 } })
@@ -121,7 +125,10 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
             <button className="btn btn-sm" aria-pressed={focus} onClick={() => setFocus(v => !v)}>{focus ? 'Sair do foco' : 'Modo foco'}</button>
           </div>
           {resumeAt > .015 && !data.done && <div className="reader-resume row wrap spread"><span className="small muted">Você já começou esta aula.</span><button className="btn btn-sm" onClick={resumeReading}>Retomar leitura</button></div>}
+          <LessonAudio text={data.lesson.body} getText={()=>articleRef.current?.innerText||data.lesson!.body}/>
+          <details className="panel pad disclosure" style={{marginBottom:12}}><summary>Resumo e ferramentas de leitura</summary><div className="stack"><Markdown text={data.lesson.summary||"Resumo ainda não cadastrado."}/><div className="row wrap"><button className="btn btn-sm" disabled={savingFavorite} onClick={()=>bookmark("")}>Favoritar aula</button><a className="btn btn-sm" href="#/biblioteca">Biblioteca</a><a className="btn btn-sm" href={"#/mapa?topico="+id}>Mapa de conhecimento</a>{data.n_cards>0&&data.n_questions>0&&<a className="btn btn-sm" href={"#/missao?topico="+id}>Missão guiada</a>}</div></div></details>
           <div ref={articleRef} className="reader-article" style={{ '--reading-size': `${size}px` } as CSSProperties}><Markdown text={data.lesson.body} /></div>
+          <button className="btn btn-sm" disabled={savingFavorite} onPointerDown={e=>e.preventDefault()} onClick={()=>{const s=window.getSelection();const v=s?.toString().trim()||"";if(!v||v.length>500||!s?.anchorNode||!s.focusNode||!articleRef.current?.contains(s.anchorNode)||!articleRef.current.contains(s.focusNode)){libraryToast("Selecione um trecho de até 500 caracteres dentro da aula.",true);return}void bookmark(v)}}>Salvar trecho selecionado</button>
           <hr className="divider" />
           <div className="row wrap spread">
             {data.done ? <span className="chip ok"><Icon name="check" size={14} /> Aula concluída</span> : <span className="muted small">Terminou? Marque e vá para a prática.</span>}

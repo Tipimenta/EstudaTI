@@ -1,3 +1,4 @@
+import { WalletPanel } from './Learning'
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { api, fmtDate, fmtMinutes, go, pct, plural, setToken, STATUS_LABEL, useApi } from '../lib'
 import { Empty, ErrorBox, Icon, Meter, PageLoading, Spinner, useToast } from '../components/ui'
@@ -243,6 +244,7 @@ export function Today({ me }: { me: Me }) {
           <p>{data.days_left !== null && data.days_left >= 0 ? `Faltam ${plural(data.days_left, 'dia', 'dias')} para a prova. ` : ''}Sua meta é {fmtMinutes(data.minutes_per_day)} por dia. Restam {fmtMinutes(Math.max(0, data.minutes_per_day - data.today.minutes))} de estudo planejado.</p>
         </div>
       </div>
+      <div style={{marginBottom:18}}><WalletPanel key={me.user.id}/></div>
       <div className="grid-2">
         <div className="stack-lg">
           {next ? (

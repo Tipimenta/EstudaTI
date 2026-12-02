@@ -10,6 +10,7 @@ import { DiscoveryPage } from './pages/Discovery'
 import { BiriguiAccessPage } from './pages/Birigui'
 import { AssociacoesPage } from './pages/Associacoes'
 import { ProvasAccessPage, ProvaAccessRun } from './pages/ProvasAccess'
+import { MissionPage, DiagnosticPage, LibraryPage, MapPage } from './pages/Learning'
 
 export type Enrollment = { id: number; role_id: number; exam_date: string | null; minutes_per_day: number; active: number; role: string; question_style: string; org: string; exam: string; banca: string }
 export type Me = { user: { id: number; name: string; email: string; is_admin: boolean }; enrollments: Enrollment[]; active: Enrollment | null; ai: { enabled: boolean } }
@@ -24,8 +25,8 @@ const NAV: [string, string, string][] = [
 
 const GROUPS: Record<string, string[]> = {
   '/hoje': ['/', '/hoje', '/pmsp'],
-  '/estudar': ['/estudar', '/trilha', '/topico/', '/associacoes'],
-  '/praticar': ['/praticar', '/questoes', '/simulados', '/simulado/', '/provas-access', '/prova-access/', '/discursivas', '/discursiva/'],
+  '/estudar': ['/estudar', '/trilha', '/topico/', '/associacoes', '/missao', '/biblioteca', '/mapa'],
+  '/praticar': ['/praticar', '/diagnostico', '/questoes', '/simulados', '/simulado/', '/provas-access', '/prova-access/', '/discursivas', '/discursiva/'],
   '/revisao': ['/revisao', '/flashcards'],
   '/desempenho': ['/desempenho'],
 }
@@ -33,9 +34,12 @@ const navActive = (href: string, path: string) => (GROUPS[href] || []).some(p =>
 
 function Hub({ study, me }: { study: boolean; me: Me }) {
   const items = study ? [
+    ['/missao', 'Missão de estudo', 'Entender, explicar, memorizar e aplicar.', 'trilha'],
+    ['/biblioteca', 'Biblioteca pessoal', 'Busque dentro das aulas e acesse favoritos.', 'book'],
     ['/trilha', 'Aulas por matéria', 'Siga a trilha do seu edital, no seu ritmo.', 'book'],
     ['/associacoes', 'Aprender por associação', 'Conecte conceitos em atividades interativas.', 'trilha'],
   ] : [
+    ['/diagnostico', 'Diagnóstico por matéria', 'Descubra seu nível com uma amostra de questões.', 'questoes'],
     ['/questoes', 'Resolver questões', 'Treine por assunto, prioridade ou erros.', 'questoes'],
     ...(me.active?.banca.toLowerCase().includes('access') ? [['/provas-access', 'Provas anteriores ACCESS', 'Cadernos reais, cartão-resposta e 165 comentários.', 'simulados']] : []),
     ['/simulados', 'Simulados', 'Treine com tempo e acompanhe a pontuação.', 'timer'],
@@ -115,6 +119,10 @@ function Root() {
   else if (path === '/provas-access') page = <ProvasAccessPage />
   else if ((m = match('/prova-access/:id', path))) page = <ProvaAccessRun key={m.id} id={Number(m.id)} />
   else if (path === '/' || path === '/hoje') page = <Today me={me} />
+  else if (path.split('?')[0] === '/missao') page = <MissionPage key={path} />
+  else if (path === '/diagnostico') page = <DiagnosticPage />
+  else if (path === '/biblioteca') page = <LibraryPage />
+  else if (path.split('?')[0] === '/mapa') page = <MapPage key={path} />
   else if (path === '/trilha') page = <Trail />
   else if ((m = match('/topico/:id', path))) page = <TopicPage key={`${me.user.id}:${m.id}`} id={Number(m.id)} userId={me.user.id} />
   else if (path.startsWith('/questoes')) page = <QuestionsPage aiEnabled={me.ai.enabled} />
