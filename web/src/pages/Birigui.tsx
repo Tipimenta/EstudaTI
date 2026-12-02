@@ -82,6 +82,10 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
   </div>
   const completeLessons = data.groups.reduce((s, g) => s + g.completed, 0)
   const totalLessons = data.groups.reduce((s, g) => s + g.lessons, 0)
+  const totalQuestions = data.groups.reduce((s, g) => s + g.questions, 0)
+  const inventory = data.audit?.inventory || []
+  const editorialGap = inventory.reduce((s,t)=>s+Math.max(0,15-t.questions),0)
+  const rankedGaps = inventory.filter(t=>t.questions<15).sort((a,b)=>a.questions-b.questions||a.name.localeCompare(b.name)).slice(0,5)
 
   return (
     <div className="page stack-lg birigui-page">
@@ -120,7 +124,7 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
           <a href="#/concurso"> Escolher esse cargo</a> para registrar progresso e realizar o simulado.
         </div>}
         <p className="small muted">O simulado usa questões autorais com quatro alternativas.
-          Não são questões oficiais da ACCESS. A seleção interna de áreas de TI é didática;
+          Não são questões oficiais da ACCESS. O sorteio privilegia questões inéditas, evita repetir os dois últimos simulados quando o banco permite e diversifica os tópicos. A seleção interna de áreas de TI é didática;
           o edital fixa somente 10 questões de Conhecimentos Específicos no conjunto.</p>
       </div>
 
@@ -154,6 +158,16 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
           <a className="btn" href="#/desempenho">Analisar erros</a>
         </div>
       </div>
+
+      <section className="panel pad-lg stack">
+        <h2>Cobertura do banco de questões</h2>
+        <p className="small muted">Meta de expansão: 5.000 questões individuais na trilha Birigui. Contagem do banco publicado, não inclui os cartões-resposta das provas oficiais nem exercícios de associação.</p>
+        <div className="row spread wrap"><strong>{totalQuestions.toLocaleString('pt-BR')} / 5.000</strong><span>{Math.min(100,100*totalQuestions/5000).toFixed(1).replace('.',',')}%</span></div>
+        <progress style={{width:'100%'}} max={5000} value={Math.min(totalQuestions,5000)} aria-label="Expansão do banco de questões"/>
+        <p className="small muted">Restam {Math.max(0,5000-totalQuestions).toLocaleString('pt-BR')} questões para a meta quantitativa. A quantidade não equivale a domínio.</p>
+        {!!inventory.length&&<><h3>Lacunas editoriais por tópico</h3><p className="small muted">{inventory.filter(t=>t.questions<15).length} de {inventory.length} tópicos abaixo de 15 questões; faltam {editorialGap.toLocaleString('pt-BR')} itens para que cada tópico alcance esse mínimo inicial.</p>
+        {rankedGaps.map(t=><div key={t.id} className="row spread wrap"><span><strong>{t.name}</strong><span className="tiny muted" style={{display:'block'}}>{t.subject} · {t.questions}/15 questões</span></span><a className="btn btn-sm" href={'#/topico/'+t.id+'?aba=aula'}>Estudar aula</a></div>)}</>}
+      </section>
 
       <section className="panel pad-lg stack">
         <h2>Pratique com provas reais</h2>
