@@ -202,3 +202,45 @@ PAPERS.append({
   ],
   "answer_key": "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
 })
+
+# UFJ Redes, prova de 26/11/2023; gabarito definitivo retificado de 11/12/2023, página 3.
+# Bloco geral compartilhado com o caderno de Sistemas; não contar como questões inéditas.
+PAPERS.append({
+  "slug": "ufj-2023-analista-ti-redes",
+  "title": "UFJ 2023 — Analista de TI — Redes",
+  "year": 2023,
+  "kind": "UFJ 2023 — Prova objetiva (Redes)",
+  "options": 5,
+  "duration_min": 240,
+  "exam": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/93/anexos/42Sge43ZAiNFBpi29Fv1YzFYD2S3RLIQsDrQFGDm.pdf",
+  "key_url": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/93/anexos/PkT4gK18RgCP4HhpaQ1anX4DvgveIR1w9XMiISks.pdf",
+  "official": "https://access.selecao.net.br/informacoes/93/",
+  "sections": [
+    [
+      "Língua Portuguesa",
+      1,
+      10
+    ],
+    [
+      "Raciocínio Lógico",
+      11,
+      20
+    ],
+    [
+      "Noções de Informática",
+      21,
+      25
+    ],
+    [
+      "Legislação",
+      26,
+      30
+    ],
+    [
+      "Conhecimentos Específicos",
+      31,
+      55
+    ]
+  ],
+  "answer_key": "BCEACCDDEEDDDBEDXCCBBDEACECACBCBECDEABADCEDCAECDABDBABE"
+})
