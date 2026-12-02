@@ -9,5 +9,9 @@ CASES = [["Windows · AD DS, DNS SRV e Kerberos","Uma estação ingressada no do
 def challenge_for(title):
     for name,scenario,items in CASES:
         if title==name:
-            return {"scenario":scenario,"items":[{"text":t,"correct":v,"why":w} for t,v,w in items],"sources":SOURCE_LINKS}
+            # Ordem estável por aula, mas não revela um padrão de gabarito comum.
+            import random
+            shuffled=list(items)
+            random.Random("access-2027:"+title).shuffle(shuffled)
+            return {"scenario":scenario,"items":[{"text":t,"correct":v,"why":w} for t,v,w in shuffled],"sources":SOURCE_LINKS}
     return None
