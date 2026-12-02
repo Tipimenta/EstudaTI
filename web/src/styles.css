@@ -581,3 +581,18 @@ h2 { font-size:1.35rem; } h3 { font-size:1.09rem; }
 .reader-source .lesson { overflow-wrap: anywhere; }
 .reader-source .lesson pre { overflow-wrap: normal; }
 @media (max-width: 520px) { .guided-block .btn { white-space: normal; width: 100%; } .guided-block h2 { font-size: 1.15em; } }
+
+
+/* Leitura em blocos sem ocultar nenhuma seção da fonte. */
+.lesson-format { margin: 20px 0 12px; gap: 8px; }
+.lesson-section { border: 1px solid var(--line); border-radius: var(--r); padding: clamp(14px, 3vw, 24px); margin-bottom: 14px; min-width: 0; }
+.lesson-section .lesson { max-width: none; }
+.lesson-section .lesson > :last-child { margin-bottom: 0; }
+.section-kind { display: block; font-size: .75rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+.lesson-section-trap { border-left: 4px solid var(--mark); }
+.lesson-section-example { border-left: 4px solid var(--ink); }
+.lesson-section-review { border-left: 4px solid var(--ok); }
+.lesson-section-depth { border-style: dashed; }
+.lesson-section .lesson h2 { font-size: 1.24em; }
+.lesson-section .lesson h3 { font-size: 1.1em; }
+.reader-source + .guided-block { margin-top: 20px; }
