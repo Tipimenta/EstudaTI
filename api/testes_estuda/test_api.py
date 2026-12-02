@@ -1771,7 +1771,7 @@ def test_access_pratica_avulsa_gabarito_e_isolamento():
     h=ALUNO
     catalog=c.get("/api/provas-access/practice",headers=h)
     assert catalog.status_code==200,catalog.get_json()
-    assert catalog.get_json()["total"]==305
+    assert catalog.get_json()["total"]==276
     p=next(p for p in catalog.get_json()["papers"] if p["slug"]=="crm-pa-2026-analista-ti-tipo1")
     assert "answer_key" not in p and 4 not in p["practice_sections"][0]["numbers"]
     route="/api/provas-access/practice/"+p["slug"]
@@ -2404,7 +2404,7 @@ def test_access_ufj_redes_catalogo_e_correcao():
     assert paper["answer_key"][:30]==systems["answer_key"][:30]
     assert paper["answer_key"][30:]=="CBECDEABADCEDCAECDABDBABE"
     assert paper["answer_key"][16]=="X"
-    assert coverage(slug)["status"]=="parcial" and coverage(slug)["commented"]==25
+    assert coverage(slug)["status"]=="completo" and coverage(slug)["commented"]==55
     response=c.post(f"/api/provas-access/{slug}/start",json={},headers=ALUNO)
     assert response.status_code==200
     aid=response.get_json()["id"]
@@ -2423,7 +2423,7 @@ def test_access_ufj_redes_comentarios_especificos():
     from conteudo.provas_access_oficiais import PAPERS
     slug="ufj-2023-analista-ti-redes"
     p=next(x for x in PAPERS if x["slug"]==slug)
-    assert coverage(slug)["commented"]==25
+    assert coverage(slug)["commented"]==55
     for n in range(31,56):
         key=p["answer_key"][n-1]
         item=get_explanation(slug,n,key)
@@ -2433,7 +2433,41 @@ def test_access_ufj_redes_comentarios_especificos():
         assert item["official_key"]==p["key_url"]
     for n in (36,38,40,44,45,53,54,55):
         assert get_explanation(slug,n,p["answer_key"][n-1])["caution"]
-    assert get_explanation(slug,1,p["answer_key"][0]) is None
+    for n in range(1,31):
+        item=get_explanation(slug,n,p["answer_key"][n-1])
+        original=get_explanation("ufj-2023-analista-ti-sistemas",n,p["answer_key"][n-1])
+        assert item["theory"]==original["theory"]
+        assert item["alternatives"]==original["alternatives"]
+        assert item["source"]==p["exam"]
+        assert "100648" not in item["question_reference"]
+
+
+def test_access_ufj_pratica_unifica_bloco_geral_sem_perder_historico():
+    from db import tx
+    from api_provas_access import _lesson_hint_terms
+    h=auth("ufj-pratica-v44@teste.local","Aluno UFJ V44")
+    enroll(h)
+    redes="ufj-2023-analista-ti-redes"
+    sistemas="ufj-2023-analista-ti-sistemas"
+    with tx() as db:
+        uid=db.val("SELECT id FROM users WHERE email=?",("ufj-pratica-v44@teste.local",))
+        db.x("INSERT INTO access_practice(user_id,paper_slug,number,chosen,correct,answered_at) VALUES (?,?,?,?,?,?)",
+             (uid,redes,1,"B",1,"2026-01-01T00:00:00+00:00"))
+    data=c.get("/api/provas-access/practice",headers=h).get_json()
+    assert data["total"]==276
+    r=next(p for p in data["papers"] if p["slug"]==redes)
+    a=next(p for p in data["papers"] if p["slug"]==sistemas)
+    assert r["practice_shared_with"]==sistemas
+    assert [n for s in r["practice_sections"] for n in s["numbers"]]==list(range(31,56))
+    assert 1 in a["practice_sections"][0]["correct"]
+    result=c.post(f"/api/provas-access/practice/{redes}/1/answer",headers=h,json={"chosen":"A"}).get_json()
+    assert result["correct"] is False and result["answer"]=="B" and result["comment"]
+    data=c.get("/api/provas-access/practice",headers=h).get_json()
+    a=next(p for p in data["papers"] if p["slug"]==sistemas)
+    assert 1 in a["practice_sections"][0]["answered"] and 1 not in a["practice_sections"][0]["correct"]
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM access_practice WHERE user_id=? AND number=1",(uid,))==2
+    assert _lesson_hint_terms(redes,24)==_lesson_hint_terms(sistemas,24)
 
 
 if __name__ == "__main__":
