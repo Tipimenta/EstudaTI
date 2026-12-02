@@ -223,7 +223,12 @@ def topic(tid: int):
         if lesson and lesson["status"] == "publicado":
             from conteudo.aulas_guiadas import guide_for
             from conteudo.aulas_revisao_fontes import review_for
-            lesson = {**lesson, "guided": guide_for(t["name"]), "source_review": review_for(t["name"]),
+            from conteudo.aulas_glossario import glossary_for
+            from conteudo.aulas_comparacoes import comparison_for
+            guided = guide_for(t["name"])
+            lesson = {**lesson, "guided": guided, "source_review": review_for(t["name"]),
+                      "glossary": glossary_for(t["name"], lesson["body"], guided),
+                      "comparison": comparison_for(t["name"]),
                       "recall_cards": db.q("""SELECT id,front,back FROM flashcards
                           WHERE topic_id=? AND status='publicada' ORDER BY id LIMIT 4""",(tid,))}
         prog = db.one("SELECT done_at, notes FROM lesson_progress WHERE user_id=? AND topic_id=?", (uid, tid))
@@ -231,7 +236,7 @@ def topic(tid: int):
         n_q = db.val("SELECT COUNT(*) FROM questions WHERE topic_id=? AND status='publicada'", (tid,), 0)
         n_f = db.val("SELECT COUNT(*) FROM flashcards WHERE topic_id=? AND status='publicada'", (tid,), 0)
         nav = {"prev": None, "next": None}
-        connections = {"related": [], "associations": []}
+        connections = {"related": [], "associations": [], "prerequisites": []}
         e = db.one("SELECT role_id FROM enrollments WHERE user_id=? AND active=1", (uid,))
         if e:
             ordered = db.q(
@@ -247,6 +252,11 @@ def topic(tid: int):
                     JOIN lessons l ON l.topic_id=t.id AND l.status='publicado'
                     WHERE rt.role_id=? ORDER BY t.position,t.id""", (e["role_id"],))
                 connections = connections_for(t, candidates)
+                from conteudo.aulas_prerequisitos import prerequisites_for
+                connections["prerequisites"] = prerequisites_for(t, candidates)
+                completed = {r["topic_id"] for r in db.q("SELECT topic_id FROM lesson_progress WHERE user_id=? AND done_at IS NOT NULL",(uid,))}
+                for prerequisite in connections["prerequisites"]:
+                    prerequisite["done"] = prerequisite["id"] in completed
                 from api_associacoes import available_activities
                 allowed = {a["id"] for a in available_activities(db,g.user["id"])}
                 connections["associations"] = [a for a in connections["associations"] if a["id"] in allowed]
@@ -255,7 +265,12 @@ def topic(tid: int):
                 nav["prev"] = ordered[i - 1] if i > 0 else None
                 nav["next"] = ordered[i + 1] if i + 1 < len(ordered) else None
                 nav["index"], nav["total"] = i + 1, len(ordered)
-    return {"id": t["id"], "name": t["name"], "subject": t["subject"], "subject_id": t["subject_id"],
+        retention = db.one("""SELECT COUNT(*) AS scheduled,
+            COALESCE(SUM(CASE WHEN r.due<=? THEN 1 ELSE 0 END),0) AS due,
+            MIN(r.due) AS next_due
+            FROM reviews r JOIN flashcards f ON r.item_id=f.id
+            WHERE r.user_id=? AND r.item_type='f' AND f.topic_id=? AND f.status='publicada'""",(today(),uid,tid))
+    return {"id": t["id"], "name": t["name"], "subject": t["subject"], "subject_id": t["subject_id"], "retention": retention,
             "lesson": lesson, "done": bool(prog and prog["done_at"]), "notes": (prog or {}).get("notes", ""), "stats": stats,
             "n_questions": n_q, "n_cards": n_f, "nav": nav, **connections, "ai": ai.status()["enabled"]}
 
