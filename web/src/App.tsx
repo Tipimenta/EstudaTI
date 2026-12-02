@@ -126,7 +126,7 @@ function Root() {
   else if (path.split('?')[0] === '/mapa') page = <MapPage key={path} />
   else if (path === '/trilha') page = <Trail />
   else if ((m = match('/topico/:id', path))) page = <TopicPage key={`${me.user.id}:${m.id}`} id={Number(m.id)} userId={me.user.id} />
-  else if (path.startsWith('/questoes')) page = <QuestionsPage aiEnabled={me.ai.enabled} />
+  else if (path.startsWith('/questoes')) page = <QuestionsPage key={path} aiEnabled={me.ai.enabled} />
   else if (path === '/revisao') page = <ReviewPage aiEnabled={me.ai.enabled} />
   else if (path === '/flashcards') page = <FlashcardLibrary />
   else if (path === '/simulados') page = <Simulados me={me} />
