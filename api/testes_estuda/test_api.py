@@ -2034,6 +2034,24 @@ def test_ferramentas_de_aprendizagem():
         assert len(result["lesson"]["glossary"])<=18
 
 
+def test_desafios_access_na_aula():
+    from conteudo.aulas_access_desafios import CASES,challenge_for
+    from db import tx
+    role=enroll(ALUNO)
+    assert len(CASES)==22 and len({row[0] for row in CASES})==22
+    assert challenge_for("Título inexistente") is None
+    with tx() as db:
+        topics=db.q("""SELECT t.id,t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+           JOIN lessons l ON l.topic_id=t.id AND l.status='publicado' WHERE rt.role_id=?""",(role["id"],))
+    by_name={t["name"]:t for t in topics}
+    assert {r[0] for r in CASES}<=set(by_name)
+    for title,scenario,items in CASES:
+        assert scenario and len(items)==4 and {v for _,v,_ in items}=={True,False}
+        assert all(t and w for t,_,w in items)
+        actual=c.get(f"/api/topics/{by_name[title]['id']}",headers=ALUNO).get_json()
+        assert actual["lesson"]["access_challenge"]==challenge_for(title)
+
+
 if __name__ == "__main__":
     import inspect
 
