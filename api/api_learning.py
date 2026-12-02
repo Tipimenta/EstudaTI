@@ -175,3 +175,18 @@ def diagnostic():
         aid=db.insert("attempts",{"user_id":uid,"role_id":rid,"prior_exam_id":None,"title":"Diagnóstico de preparação — "+role["name"],
              "style":role["question_style"],"question_ids":dumps(ids),"responses":"{}","duration_min":max(10,3*len(ids)),"started_at":now()})
     return {"id":aid,"questions":len(ids),"incomplete_subject_ids":missing}
+
+
+@bp.get("/game")
+@login_required
+def game_state():
+    import game
+    with tx() as db:
+        return game.snapshot(db,g.user["id"])
+
+@bp.post("/game/recover")
+@login_required
+def game_recover():
+    import game
+    with tx() as db:
+        return game.recover(db,g.user["id"])

@@ -179,11 +179,26 @@ CREATE TABLE IF NOT EXISTS study_bookmarks (
 CREATE INDEX IF NOT EXISTS ix_bookmarks_user ON study_bookmarks(user_id,topic_id);
 """
 
+V6_GAME = """
+CREATE TABLE IF NOT EXISTS study_wallet (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  crystals INTEGER NOT NULL DEFAULT 0, lives INTEGER NOT NULL DEFAULT 2,
+  life_day TEXT NOT NULL, streak INTEGER NOT NULL DEFAULT 0,
+  best_streak INTEGER NOT NULL DEFAULT 0, last_day TEXT NOT NULL DEFAULT ''
+);
+CREATE TABLE IF NOT EXISTS study_rewards (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, item_key TEXT NOT NULL, day TEXT NOT NULL,
+  amount INTEGER NOT NULL, PRIMARY KEY(user_id,kind,item_key,day)
+);
+"""
+
 MIGRATIONS = [
     ("v1", V1), ("v2_associacoes_access", V2_ASSOCIATION),
     ("v3_access_papers", V3_ACCESS_PAPERS),
     ("v4_edital_requests", V4_EDITAL_REQUESTS),
     ("v5_bookmarks", V5_BOOKMARKS),
+    ("v6_game", V6_GAME),
 ]
 
 

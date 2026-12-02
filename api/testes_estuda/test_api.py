@@ -1524,6 +1524,34 @@ def test_learning_tools_and_isolation():
     assert p["questions"] and all(q["difficulty"] in ("basica","sem_amostra") for q in p["questions"])
 
 
+def test_cristais_vidas_e_diaria(monkeypatch):
+    import game
+    from db import tx
+    from datetime import date,timedelta
+    uid=c.get("/api/me",headers=ALUNO).get_json()["user"]["id"]
+    with tx() as db:
+        db.x("DELETE FROM study_rewards WHERE user_id=?",(uid,))
+        db.x("DELETE FROM study_wallet WHERE user_id=?",(uid,))
+        assert game.snapshot(db,uid)["lives"]==2
+        assert game.reward(db,uid,"lesson",100)["crystals"]==10
+        assert game.reward(db,uid,"lesson",100)["crystals"]==10
+        game.reward(db,uid,"question",101)
+        w=game.reward(db,uid,"card",102)
+        assert w["daily_done"] and w["streak"]==1 and w["crystals"]==23
+        game.challenge_error(db,uid)
+        game.challenge_error(db,uid)
+        assert game.snapshot(db,uid)["lives"]==0
+        game.reward(db,uid,"lesson",103)
+        assert game.recover(db,uid)["lives"]==1
+        assert game.snapshot(db,uid)["crystals"]==3
+    day=game.local_day()
+    monkeypatch.setattr(game,"local_day",lambda: day+timedelta(days=2))
+    w=c.get("/api/study/game",headers=ALUNO).get_json()
+    assert w["lives"]==2 and w["streak"]==0 and w["best_streak"]==1
+    assert c.post("/api/study/game/recover",headers=ALUNO,json={}).status_code==409
+    assert c.get("/api/study/game").status_code==401
+
+
 if __name__ == "__main__":
     import inspect
 

@@ -272,6 +272,8 @@ def topic_done(tid: int):
                     ON CONFLICT(user_id, topic_id) DO UPDATE SET done_at=excluded.done_at""",
                  (g.user["id"], tid, now()))
             planner.log_activity(db, g.user["id"], 1, int(lesson["minutes"] or 15))
+            import game
+            game.reward(db,g.user["id"],"lesson",tid)
             # Preserva agendamentos existentes: não substitui revisões já avaliadas.
             db.x("""INSERT INTO reviews(user_id,item_type,item_id,due)
                     SELECT ?, 'f', id, ? FROM flashcards WHERE topic_id=? AND status='publicada'
@@ -478,7 +480,7 @@ def answer(qid: int):
     b = body()
     chosen = str(b.get("chosen", "")).strip().upper()[:1]
     seconds = max(0, min(3600, int(b.get("seconds") or 0)))
-    context = b.get("context") if b.get("context") in ("treino", "revisao") else "treino"
+    context = b.get("context") if b.get("context") in ("treino", "revisao", "desafio") else "treino"
     with tx() as db:
         q = db.one(f"{Q_SELECT} WHERE q.id=? AND q.status='publicada'", (qid,))
         if not q:
@@ -494,12 +496,21 @@ def answer(qid: int):
         correct = 1 if chosen == q["answer"] else 0
         if q["answer"] == "X":  # anulada: qualquer resposta conta como certa
             correct = 1
+        import game
+        if context == "desafio":
+            game.challenge_before(db,g.user["id"])
+            if not correct:
+                game.challenge_error(db,g.user["id"])
         db.insert("answers", {"user_id": g.user["id"], "question_id": qid, "chosen": chosen or "-",
                               "correct": correct, "seconds": seconds, "context": context, "created_at": now()})
         review = srs.schedule(db, g.user["id"], "q", qid, 2 if correct else 0)
         planner.log_activity(db, g.user["id"], 1, max(1, round(seconds / 60)))
+        if correct and q["answer"]!="X":
+            wallet = game.reward(db,g.user["id"],"question",qid)
+        else:
+            wallet = game.snapshot(db,g.user["id"])
         stats = db.one("""SELECT COUNT(*) AS n, SUM(correct) AS c FROM answers WHERE question_id=?""", (qid,))
-    return {**q_reveal(q), "correct": bool(correct), "chosen": chosen, "next_review": review["due"],
+    return {**q_reveal(q), "correct": bool(correct), "chosen": chosen, "next_review": review["due"], "game":wallet,
             "crowd": {"answered": stats["n"], "accuracy": round((stats["c"] or 0) / stats["n"], 2) if stats["n"] else None}}
 
 
@@ -676,6 +687,9 @@ def grade_card(fid: int):
             raise ApiError(404, "Flashcard publicado não encontrado.")
         res = srs.schedule(db, g.user["id"], "f", fid, grade)
         planner.log_activity(db, g.user["id"], 1, 1)
+        if grade >= 2:
+            import game
+            game.reward(db,g.user["id"],"card",fid)
     return res
 
 
