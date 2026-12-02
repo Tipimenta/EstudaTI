@@ -43,6 +43,9 @@ jobs:
       - name: Instalar dependências
         working-directory: web
         run: npm install --no-audit --no-fund
+      - name: Testar laboratórios e integridade da leitura
+        working-directory: web
+        run: npm run test:visual
       - name: Validar TypeScript e produzir build
         working-directory: web
         run: npm run build
