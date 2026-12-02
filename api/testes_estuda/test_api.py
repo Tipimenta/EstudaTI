@@ -2298,6 +2298,29 @@ def test_discursive_v25_free_and_validated_feedback():
         else:
             raise AssertionError("Nota inválida aceita")
 
+def test_pratica_v14_blocos_gerais_e_facetas():
+    from conteudo.birigui_pratica_v14 import build,SOURCE
+    from conteudo.birigui_pratica_v14_seed import seed_birigui_pratica_v14_once
+    from conteudo.aulas_guiadas import GUIDES
+    from conteudo.birigui_auditoria import FACETS,audit_items
+    from db import tx
+    role=enroll(ALUNO)
+    rows=build()
+    assert len(rows)==len({q["statement"] for _,q in rows})==22
+    assert all(title in GUIDES for title,_ in rows)
+    for _,q in rows:
+        assert len(q["options"])==len(set(q["options"]))==len(q["rationales"])==4
+        assert q["answer"] in "ABCD"
+        assert q["rationales"]["ABCD".index(q["answer"])]==q["explanation"]
+    assert seed_birigui_pratica_v14_once()["installed"] is False
+    with tx() as db:
+        assert db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
+            WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(SOURCE,role["id"]))==22
+        audit=audit_items(db,role["id"])
+    facets=[f for s in audit["sections"] for item in s["items"] for f in item["facets"]]
+    assert len(facets)==audit["facets_total"]==sum(map(len,FACETS.values()))==120
+    assert audit["facets_without_lesson"]==sum(not f["lessons"] for f in facets)
+
 if __name__ == "__main__":
     import inspect
 
