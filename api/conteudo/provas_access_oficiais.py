@@ -119,3 +119,45 @@ PAPERS = [
     "answer_key": "BCEACCDDEEDDDBEDXCCBBDEACECACBEXBDAECABEDBDCACABDBCEACE"
   }
 ]
+
+# Caderno tipo 1 e gabarito definitivo retificado de 06/04/2026, p. 8.
+PAPERS.append({
+  "slug": "crm-pa-2026-analista-ti-tipo1",
+  "title": "CRM-PA 2026 — Analista de TI — Tipo 1 (branco)",
+  "year": 2026,
+  "kind": "CRM-PA 2026 — prova objetiva",
+  "options": 4,
+  "duration_min": 300,
+  "exam": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/167/anexos/8e6e0e07-3f41-409b-96f3-c7c798264ed9.pdf",
+  "key_url": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/167/anexos/cf6e4969-5f63-40cf-a007-d37225d9ce2a.pdf",
+  "correction": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/167/anexos/b69e87d2-f863-46ab-89e0-9219e36d20a4.pdf",
+  "official": "https://access.selecao.net.br/informacoes/167/",
+  "sections": [
+    [
+      "Língua Portuguesa",
+      1,
+      5
+    ],
+    [
+      "Raciocínio Lógico e Matemático",
+      6,
+      10
+    ],
+    [
+      "Legislação específica do CRM-PA (fora do edital de Birigui)",
+      11,
+      15
+    ],
+    [
+      "Noções de Administração Pública",
+      16,
+      20
+    ],
+    [
+      "Conhecimentos Específicos",
+      21,
+      50
+    ]
+  ],
+  "answer_key": "ADBXADDCABXBAXABBBCDAXBDAAACBABDACDCBCDDDBAADDXBDB"
+})

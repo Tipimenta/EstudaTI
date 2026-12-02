@@ -46,7 +46,7 @@ def _metadata(p: dict) -> dict:
     r["explanations"] = coverage(p["slug"])
     r["note"] = ("Caderno original publicado pelo Instituto ACCESS. "
                  "O aluno marca alternativas aqui, mas lê o enunciado no PDF. "
-                 "A banca é diferente do concurso de Birigui.")
+                 "A banca é a mesma; o cargo e o edital são de outro concurso.")
     return r
 
 
@@ -407,3 +407,50 @@ def finish_paper_attempt(aid: int):
                   {"result": dumps(result), "finished_at": now(), "updated_at": now()})
         completed = _get_attempt(db, aid)
     return _display_attempt(completed)
+
+def _require_birigui_practice(db,uid):
+    from conteudo.birigui_access_sim import is_birigui_role
+    e=db.one("SELECT role_id FROM enrollments WHERE user_id=? AND active=1",(uid,))
+    if not e or not is_birigui_role(db,e["role_id"]):
+        raise ApiError(403,"Escolha o concurso de Birigui para esta prática direcionada.")
+
+@bp.get("/provas-access/practice")
+@login_required
+def access_practice_catalog():
+    uid=g.user["id"]
+    with tx() as db:
+        _require_birigui_practice(db,uid)
+        answered={(r["paper_slug"],r["number"]):r["correct"] for r in db.q("SELECT paper_slug,number,correct FROM access_practice WHERE user_id=?",(uid,))}
+    out=[]
+    for p in PAPERS:
+        sections=[]
+        for name,first,last in p["sections"]:
+            numbers=[n for n in range(first,last+1) if p["answer_key"][n-1]!="X"]
+            # Não tratar anuladas como itens de prática, nem revelar gabarito.
+            sections.append({"name":name,"numbers":numbers,"answered":[n for n in numbers if (p["slug"],n) in answered],
+                  "correct":[n for n in numbers if answered.get((p["slug"],n))==1]})
+        out.append({**_metadata(p),"practice_sections":sections})
+    return {"papers":out,"total":sum(len(s["numbers"]) for p in out for s in p["practice_sections"])}
+
+@bp.post("/provas-access/practice/<slug>/<int:number>/answer")
+@login_required
+def access_practice_answer(slug,number):
+    uid=g.user["id"]
+    p=_get_paper(slug)
+    b=request.get_json(silent=True) or {}
+    chosen=b.get("chosen")
+    if not isinstance(chosen,str) or chosen not in list("ABCDE"[:p["options"]]):
+        raise ApiError(400,"Alternativa inválida para o caderno.")
+    if not 1<=number<=len(p["answer_key"]) or p["answer_key"][number-1]=="X":
+        raise ApiError(404,"Questão inválida ou anulada.")
+    answer=p["answer_key"][number-1]
+    correct=int(chosen==answer)
+    with tx() as db:
+        _require_birigui_practice(db,uid)
+        db.x("""INSERT INTO access_practice(user_id,paper_slug,number,chosen,correct,answered_at)
+          VALUES (?,?,?,?,?,?) ON CONFLICT(user_id,paper_slug,number) DO UPDATE SET
+          chosen=excluded.chosen,correct=excluded.correct,tries=access_practice.tries+1,answered_at=excluded.answered_at""",
+          (uid,slug,number,chosen,correct,now()))
+    item=get_explanation(slug,number,answer)
+    return {"correct":bool(correct),"answer":answer,"comment":item,"key_url":p["key_url"],
+        "notice":"Gabarito definitivo daquele concurso. Comentários autorais, quando disponíveis; legislação e versões podem ter mudado."}

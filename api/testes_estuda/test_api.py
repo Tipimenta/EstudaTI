@@ -1070,8 +1070,9 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
         ("unipampa-2026-ti-tipo1", 50, 4),
         ("ufac-2025-analista-ti-tipo1", 60, 5),
         ("ufj-2023-analista-ti-sistemas", 55, 5),
+        ("crm-pa-2026-analista-ti-tipo1", 50, 4),
     ]
-    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2]
+    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5]
     assert PAPERS[0]["answer_key"][0] == "D"
     assert PAPERS[0]["answer_key"][2] == "X"
     assert PAPERS[0]["answer_key"][18] == "X"
@@ -1083,7 +1084,7 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
                x["key_url"].startswith("https://anexos") for x in PAPERS)
     assert c.get("/api/provas-access").status_code == 401
     data = c.get("/api/provas-access", headers=ALUNO).get_json()
-    assert len(data["papers"]) == 3
+    assert len(data["papers"]) == 4
     assert all("answer_key" not in p and "key_url" not in p for p in data["papers"])
     assert all(p["total"] in (50, 55, 60) for p in data["papers"])
 
@@ -1681,6 +1682,24 @@ def test_practice_counts_match_scope():
     assert c.get("/api/practice?mode=novas&limit=1",headers=ALUNO).get_json()["available"]==count["new"]
     assert c.get("/api/practice/counts?topic_id=999999",headers=ALUNO).get_json()["total"]==0
     assert c.get("/api/practice/counts").status_code==401
+
+
+def test_access_pratica_avulsa_gabarito_e_isolamento():
+    enroll(ALUNO)
+    h=ALUNO
+    catalog=c.get("/api/provas-access/practice",headers=h)
+    assert catalog.status_code==200,catalog.get_json()
+    assert catalog.get_json()["total"]==201
+    p=next(p for p in catalog.get_json()["papers"] if p["slug"]=="crm-pa-2026-analista-ti-tipo1")
+    assert "answer_key" not in p and 4 not in p["practice_sections"][0]["numbers"]
+    route="/api/provas-access/practice/"+p["slug"]
+    assert c.post(route+"/4/answer",headers=h,json={"chosen":"A"}).status_code==404
+    assert c.post(route+"/1/answer",headers=h,json={"chosen":"E"}).status_code==400
+    res=c.post(route+"/1/answer",headers=h,json={"chosen":"A"}).get_json()
+    assert res["correct"] and res["answer"]=="A"
+    p=next(p for p in c.get("/api/provas-access/practice",headers=h).get_json()["papers"] if p["slug"]=="crm-pa-2026-analista-ti-tipo1")
+    assert 1 in p["practice_sections"][0]["answered"] and 1 in p["practice_sections"][0]["correct"]
+    assert c.get("/api/provas-access/practice").status_code==401
 
 
 if __name__ == "__main__":

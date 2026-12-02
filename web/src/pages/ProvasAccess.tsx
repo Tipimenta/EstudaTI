@@ -70,6 +70,7 @@ export function ProvasAccessPage() {
       O enunciado permanece no PDF oficial; você assinala A–D ou A–E dentro do Estuda.
       Questões anuladas recebem ponto no resultado de treinamento.
     </div>
+    <a className="btn btn-primary" href="#/questoes-access">Praticar questões oficiais avulsas</a>
     <div className="stack-lg">
       {data.papers.map(p => {
         const history = data.attempts.filter(a => a.slug === p.slug)
@@ -368,4 +369,27 @@ export function ProvaAccessRun({ id }: { id: number }) {
       </section>
     </div>
   </div>
+}
+
+type AccessPracticeSection={name:string;numbers:number[];answered:number[];correct:number[]}
+type AccessPracticePaper=Paper&{practice_sections:AccessPracticeSection[]}
+type AccessPracticeResult={correct:boolean;answer:string;comment:Explanation|null;key_url:string;notice:string}
+export function AccessPracticePage(){
+ const {data,error,loading,reload}=useApi<{papers:AccessPracticePaper[];total:number}>('/provas-access/practice')
+ const [slug,setSlug]=useState(''),[block,setBlock]=useState(0),[onlyNew,setOnlyNew]=useState(true),[run,setRun]=useState<{paper:AccessPracticePaper;numbers:number[];section:string}|null>(null)
+ if(loading&&!data)return <PageLoading/>
+ if(error)return <div className="page"><ErrorBox message={error} onRetry={reload}/></div>
+ if(!data)return null
+ const paper=data.papers.find(p=>p.slug===slug)||data.papers[0],section=paper?.practice_sections[block]||paper?.practice_sections[0]
+ if(run)return <AccessPracticeRun key={run.paper.slug+run.section} {...run} onExit={()=>{setRun(null);void reload()}}/>
+ if(!paper||!section)return <div className="page">Nenhum caderno disponível.</div>
+ const numbers=section.numbers.filter(n=>!onlyNew||!section.answered.includes(n))
+ return <div className="page narrow stack-lg"><h1>Questões oficiais avulsas</h1><p>{data.total} questões válidas nos cadernos, excluídas as anuladas. Nem todo assunto de outros concursos está no edital de Birigui.</p><section className="panel pad-lg stack"><label className="field"><span>Caderno</span><select className="select" value={paper.slug} onChange={e=>{setSlug(e.target.value);setBlock(0)}}>{data.papers.map(p=><option key={p.slug} value={p.slug}>{p.title}</option>)}</select></label><label className="field"><span>Bloco</span><select className="select" value={block} onChange={e=>setBlock(Number(e.target.value))}>{paper.practice_sections.map((s,i)=><option key={i} value={i}>{s.name}</option>)}</select></label><p>{section.numbers.length} válidas · {section.answered.length} respondidas · {section.correct.length} corretas na última tentativa</p><label><input type="checkbox" checked={onlyNew} onChange={e=>setOnlyNew(e.target.checked)}/> Apenas inéditas nesta modalidade</label><button className="btn btn-primary" disabled={!numbers.length} onClick={()=>setRun({paper,numbers,section:section.name})}>Começar · {numbers.length} questões</button><p className="small muted">Leitura no PDF oficial, sem cronômetro ou obrigação de terminar. As respostas ficam separadas dos simulados e da pontuação da trilha.</p></section></div>
+}
+function AccessPracticeRun({paper,numbers,section,onExit}:{paper:AccessPracticePaper;numbers:number[];section:string;onExit:()=>void}){
+ const [i,setI]=useState(0),[chosen,setChosen]=useState(''),[result,setResult]=useState<AccessPracticeResult|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const number=numbers[i]
+ async function check(){if(!chosen||busy)return;setBusy(true);setError('');try{setResult(await api<AccessPracticeResult>('/provas-access/practice/'+paper.slug+'/'+number+'/answer',{body:{chosen}}))}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
+ function next(){if(i+1>=numbers.length){onExit();return}setI(i+1);setResult(null);setChosen('');setError('')}
+ return <div className="page stack"><div className="row spread wrap"><div><h1>Questão {number}</h1><p className="small muted">{paper.title} · {section} · {i+1}/{numbers.length}</p></div><button className="btn btn-sm" onClick={onExit}>Voltar</button></div><section className="panel pad stack"><p>Localize a questão {number} no caderno original. Os enunciados continuam no PDF da banca.</p><a href={paper.exam} target="_blank" rel="noopener noreferrer">Abrir caderno em outra aba</a><iframe className="access-pdf" src={paper.exam} title={'Caderno oficial '+paper.title} loading="lazy"/></section><section className="panel pad stack"><h2>Qual alternativa?</h2><div className="row wrap">{ALL.slice(0,paper.options).map(v=><button key={v} className="btn" disabled={busy||!!result} aria-pressed={chosen===v} onClick={()=>setChosen(v)}>{v}</button>)}</div>{!result?<button className="btn btn-primary" disabled={!chosen||busy} onClick={check}>Conferir resposta</button>:<><h3>{result.correct?'Correto!':'Resposta incorreta'} · Gabarito {result.answer}</h3>{result.comment?<><strong>{result.comment.topic}</strong><p>{result.comment.theory}</p>{result.comment.alternatives?.map(a=><p className="small" key={a.letter}><strong>{a.letter}{a.officially_correct?' ✓':''}</strong> — {a.reason}</p>)}</>:<p className="small muted">Gabarito oficial disponível. Comentário por alternativa ainda não revisado.</p>}<a className="small" href={result.key_url} target="_blank" rel="noopener noreferrer">Conferir gabarito definitivo da banca</a><p className="small muted">{result.notice}</p><button className="btn btn-primary" onClick={next}>{i+1===numbers.length?'Concluir sessão':'Próxima questão'}</button></>}{error&&<p role="alert">{error}</p>}</section></div>
 }

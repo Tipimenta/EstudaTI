@@ -316,7 +316,7 @@ function Tutor({ topic, aiEnabled, onClose }: { topic: TopicData; aiEnabled: boo
 // ---------------------------------------------------------------------------
 // Banco de questões
 // ---------------------------------------------------------------------------
-type Filters = { subjects: { id: number; name: string; topics: { id: number; name: string }[] }[]; bancas: string[] }
+type Filters = { access_practice?:boolean; subjects: { id: number; name: string; topics: { id: number; name: string }[] }[]; bancas: string[] }
 
 export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
   const { data: f } = useApi<Filters>('/filters')
@@ -340,6 +340,7 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
   return (
     <div className="page narrow">
       <div className="page-head"><div><h1>Questões</h1><p>Monte uma lista e resolva com correção na hora.</p></div></div>
+      {!run&&f?.access_practice&&<section className="panel pad stack" style={{marginBottom:16}}><strong>Questões reais ACCESS, avulsas</strong><p className="small muted">Escolha prova e bloco, responda uma por vez e receba correção imediatamente.</p><a className="btn" href="#/questoes-access">Praticar questões oficiais</a></section>}
       {!run ? (
         <div className="panel pad-lg stack-lg">
           {counts.data&&<section className="panel pad stack" aria-label="Banco de questões dos filtros selecionados"><div className="eyebrow">Prática individual · filtros atuais</div><div className="grid-2" style={{gridTemplateColumns:"1fr 1fr",gap:12}}>{[["Disponíveis",counts.data.total],["Inéditas",counts.data.new],["Respondidas",counts.data.answered],["Última resposta errada",counts.data.wrong]].map(([label,n])=><div key={label}><span className="small muted">{label}</span><h2>{Number(n).toLocaleString("pt-BR")}</h2></div>)}</div><p className="tiny muted">Contagem de questões distintas, sem provas em PDF; o modo progressivo pode restringir a lista.</p></section>}

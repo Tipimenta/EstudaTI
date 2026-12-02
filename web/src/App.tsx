@@ -9,7 +9,7 @@ import { ContentQualityPage } from './pages/Quality'
 import { DiscoveryPage } from './pages/Discovery'
 import { BiriguiAccessPage } from './pages/Birigui'
 import { AssociacoesPage } from './pages/Associacoes'
-import { ProvasAccessPage, ProvaAccessRun } from './pages/ProvasAccess'
+import { ProvasAccessPage, ProvaAccessRun, AccessPracticePage } from './pages/ProvasAccess'
 import { MissionPage, DiagnosticPage, LibraryPage, MapPage } from './pages/Learning'
 
 export type Enrollment = { id: number; role_id: number; exam_date: string | null; minutes_per_day: number; active: number; role: string; question_style: string; org: string; exam: string; banca: string }
@@ -26,7 +26,7 @@ const NAV: [string, string, string][] = [
 const GROUPS: Record<string, string[]> = {
   '/hoje': ['/', '/hoje', '/pmsp'],
   '/estudar': ['/estudar', '/trilha', '/topico/', '/associacoes', '/missao', '/biblioteca', '/mapa'],
-  '/praticar': ['/praticar', '/diagnostico', '/questoes', '/simulados', '/simulado/', '/provas-access', '/prova-access/', '/discursivas', '/discursiva/'],
+  '/praticar': ['/praticar', '/diagnostico', '/questoes', '/questoes-access', '/simulados', '/simulado/', '/provas-access', '/prova-access/', '/discursivas', '/discursiva/'],
   '/revisao': ['/revisao', '/flashcards'],
   '/desempenho': ['/desempenho'],
 }
@@ -41,7 +41,7 @@ function Hub({ study, me }: { study: boolean; me: Me }) {
   ] : [
     ['/diagnostico', 'Diagnóstico por matéria', 'Descubra seu nível com uma amostra de questões.', 'questoes'],
     ['/questoes', 'Resolver questões', 'Treine por assunto, prioridade ou erros.', 'questoes'],
-    ...(me.active?.banca.toLowerCase().includes('access') ? [['/provas-access', 'Provas anteriores ACCESS', 'Cadernos reais, cartão-resposta e 165 comentários.', 'simulados']] : []),
+    ...(me.active?.banca.toLowerCase().includes('access') ? [['/provas-access', 'Provas anteriores ACCESS', 'Cadernos reais, prática avulsa, cartão-resposta e comentários.', 'simulados']] : []),
     ['/simulados', 'Simulados', 'Treine com tempo e acompanhe a pontuação.', 'timer'],
     ['/discursivas', 'Discursivas', 'Pratique respostas escritas e receba avaliação.', 'discursivas'],
   ]
@@ -116,6 +116,7 @@ function Root() {
   else if (path === '/pmsp' && pmsp) page = <PmspGoal />
   else if (path === '/estudar' || path === '/praticar') page = <Hub study={path === '/estudar'} me={me} />
   else if (path.split('?')[0] === '/associacoes') page = <AssociacoesPage key={path} />
+  else if (path === '/questoes-access') page = <AccessPracticePage />
   else if (path === '/provas-access') page = <ProvasAccessPage />
   else if ((m = match('/prova-access/:id', path))) page = <ProvaAccessRun key={m.id} id={Number(m.id)} />
   else if (path === '/' || path === '/hoje') page = <Today me={me} />

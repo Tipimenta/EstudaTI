@@ -405,7 +405,10 @@ def filters():
                     """SELECT t.id, t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
                        WHERE rt.role_id=? AND t.subject_id=? ORDER BY t.position, t.id""", (e["role_id"], s["id"]))
         bancas = [r["banca"] for r in db.q("SELECT DISTINCT banca FROM questions WHERE banca<>'' AND status='publicada' ORDER BY banca")]
-    return {"subjects": subjects, "bancas": bancas}
+    from conteudo.birigui_access_sim import is_birigui_role
+    with tx() as db:
+        access_practice=bool(e and is_birigui_role(db,e["role_id"]))
+    return {"subjects": subjects, "bancas": bancas,"access_practice":access_practice}
 
 
 @bp.get("/practice/counts")

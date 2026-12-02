@@ -193,12 +193,21 @@ CREATE TABLE IF NOT EXISTS study_rewards (
 );
 """
 
+V7_ACCESS_PRACTICE = """
+CREATE TABLE IF NOT EXISTS access_practice (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  paper_slug TEXT NOT NULL, number INTEGER NOT NULL, chosen TEXT NOT NULL,
+  correct INTEGER NOT NULL, tries INTEGER NOT NULL DEFAULT 1, answered_at TEXT NOT NULL,
+  PRIMARY KEY(user_id,paper_slug,number)
+);
+"""
 MIGRATIONS = [
     ("v1", V1), ("v2_associacoes_access", V2_ASSOCIATION),
     ("v3_access_papers", V3_ACCESS_PAPERS),
     ("v4_edital_requests", V4_EDITAL_REQUESTS),
     ("v5_bookmarks", V5_BOOKMARKS),
     ("v6_game", V6_GAME),
+    ("v7_access_practice", V7_ACCESS_PRACTICE),
 ]
 
 
