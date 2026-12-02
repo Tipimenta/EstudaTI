@@ -2156,6 +2156,23 @@ def test_favoritos_e_anotacoes_privadas():
     assert c.post(path,headers=ALUNO,json={"notes":""}).get_json()=={"favorite":False,"notes":""}
     assert q["id"] not in {r["id"] for r in c.get("/api/practice?mode=favoritas&limit=60",headers=ALUNO).get_json()["questions"]}
 
+def test_pratica_v12_diagnostico_e_calculo():
+    from conteudo.birigui_pratica_v12 import build,CASES,SOURCE
+    from conteudo.birigui_pratica_v12_seed import seed_birigui_pratica_v12_once
+    from db import tx
+    role=enroll(ALUNO)
+    rows=build()
+    assert len(CASES)==len(rows)==68
+    assert len({q["statement"] for _,q in rows})==68
+    assert len({title for title,_ in rows})==26
+    assert all(len(q["options"])==len(set(q["options"]))==len(q["rationales"])==4 for _,q in rows)
+    assert all(q["answer"] in "ABCD" and q["rationales"]["ABCD".index(q["answer"])]==q["explanation"] for _,q in rows)
+    assert seed_birigui_pratica_v12_once()["installed"] is False
+    with tx() as db:
+        assert db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
+            WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(SOURCE,role["id"]))==68
+        assert not db.val("SELECT COUNT(*) FROM questions WHERE source=? AND origin<>'autoral'",(SOURCE,))
+
 if __name__ == "__main__":
     import inspect
 
