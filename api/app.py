@@ -110,6 +110,10 @@ def create_app() -> Flask:
         practice_v10=seed_birigui_pratica_v10_once()
         if practice_v10["installed"]:
             print(f"Birigui prática v10: {practice_v10}",flush=True)
+        from conteudo.aulas_math_precision_seed import seed_math_precision_once
+        math_precision=seed_math_precision_once()
+        if math_precision["installed"]:
+            print(f"Precisão matemática: {math_precision}",flush=True)
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 
     from api_admin import bp as admin_bp
