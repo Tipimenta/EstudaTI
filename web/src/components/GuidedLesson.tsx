@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Markdown } from './ui'
+import { splitLesson } from './lessonSections'
 
 export type GuidedLesson = {
   simple:string; association:string; steps:string[]; example:string; solution:string
@@ -48,6 +49,9 @@ export function GuidedIntro({ guide }: {guide: GuidedLesson}) {
 export function LessonText({ body, topicId }: {body:string; topicId:number}) {
   const root=useRef<HTMLDivElement>(null)
   const [headings,setHeadings]=useState<{id:string; title:string; level:number}[]>([])
+  const [structured,setStructured]=useState(true)
+  const sections=splitLesson(body)
+  const names={base:'Fundamentos',example:'Exemplo e aplicação',trap:'Atenção na prova',review:'Revisão e fixação',depth:'Aprofundamento',theory:'Teoria'}
   useEffect(()=>{
     const nodes=Array.from(root.current?.querySelectorAll('h2,h3')||[])
     const entries=nodes.map((node,i)=>{
@@ -56,13 +60,41 @@ export function LessonText({ body, topicId }: {body:string; topicId:number}) {
       return {id,title:node.textContent||'Seção '+(i+1),level:node.tagName==='H3'?3:2}
     })
     setHeadings(entries)
-  },[body,topicId])
+  },[body,topicId,structured])
   return <div>
-    {headings.length>1&&<details className="lesson-index"><summary>Índice da teoria · {headings.length} seções</summary>
+    <div className="row spread wrap lesson-format">
+      <strong>Teoria completa</strong>
+      <div className="seg" role="group" aria-label="Formato de leitura">
+        <button type="button" aria-pressed={structured} onClick={()=>setStructured(true)}>Por seções</button>
+        <button type="button" aria-pressed={!structured} onClick={()=>setStructured(false)}>Texto contínuo</button>
+      </div>
+    </div>
+    {headings.length>1&&<details className="lesson-index"><summary>Índice da teoria · {headings.length} títulos</summary>
       <nav aria-label="Seções da aula">{headings.map(h=><button type="button" key={h.id} className={h.level===3?'index-sub':''} onClick={()=>document.getElementById(h.id)?.scrollIntoView({block:'start',behavior:'smooth'})}>{h.title}</button>)}</nav>
     </details>}
-    <div ref={root} className="reader-source"><Markdown text={body}/></div>
+    <div ref={root} className="reader-source">
+      {structured?sections.map((s,i)=><section className={'lesson-section lesson-section-'+s.kind} key={i}>
+        <span className="section-kind" aria-hidden="true">{i+1}/{sections.length} · {names[s.kind]}</span>
+        <Markdown text={s.markdown}/>
+      </section>):<Markdown text={body}/>}
+    </div>
   </div>
+}
+
+export function QuickRecall({cards}:{cards:{id:number;front:string;back:string}[]}){
+  const [index,setIndex]=useState(0)
+  const [revealed,setRevealed]=useState(false)
+  const card=cards[index]
+  if(!card)return null
+  return <section className="guided-block stack" aria-label="Revisão rápida">
+    <span className="guided-kicker">Fixação · {index+1}/{cards.length}</span>
+    <h2>Explique sem consultar</h2>
+    <Markdown text={card.front}/>
+    <button className="btn" aria-expanded={revealed} onClick={()=>setRevealed(v=>!v)}>{revealed?'Ocultar resposta':'Conferir resposta'}</button>
+    {revealed&&<div className="guided-solution"><Markdown text={card.back}/></div>}
+    <div className="row wrap spread"><button className="btn btn-sm" disabled={index===0} onClick={()=>{setIndex(i=>i-1);setRevealed(false)}}>Anterior</button><button className="btn btn-sm" disabled={index===cards.length-1} onClick={()=>{setIndex(i=>i+1);setRevealed(false)}}>Próximo</button></div>
+    <p className="tiny muted">Cartões publicados desta aula. Esta leitura não registra notas, cristais ou revisão espaçada; use a aba Flashcards para avaliação.</p>
+  </section>
 }
 
 export function narratedGuide(guide:GuidedLesson|null|undefined){
