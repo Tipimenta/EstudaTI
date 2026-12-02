@@ -1992,7 +1992,7 @@ def test_revisao_de_fontes():
     from conteudo.aulas_revisao_fontes import NOTES,review_for
     from db import tx
     role=enroll(ALUNO)
-    assert len(NOTES)==40 and review_for("inexistente") is None
+    assert len(NOTES)==48 and review_for("inexistente") is None
     with tx() as db:
         topics=db.q("""SELECT t.id,t.name,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
           JOIN lessons l ON l.topic_id=t.id AND l.status='publicado' WHERE rt.role_id=?""",(role["id"],))
