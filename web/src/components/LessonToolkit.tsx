@@ -47,3 +47,30 @@ export function LessonToolkit({guide,glossary=[],comparison,prerequisites=[],ret
     </section>}
   </div>
 }
+
+
+export type AccessCase={scenario:string;items:{text:string;correct:boolean;why:string}[];sources:string[]}
+
+export function AccessChallenge({exercise}:{exercise:AccessCase}){
+  const [choices,setChoices]=useState<Record<number,boolean>>({})
+  const [checked,setChecked]=useState(false)
+  const complete=exercise.items.every((_,i)=>typeof choices[i]==='boolean')
+  const score=exercise.items.filter((item,i)=>choices[i]===item.correct).length
+  return <section className="guided-block stack" style={{margin:'16px 0'}} aria-label="Treino de afirmativas">
+    <span className="guided-kicker">Aplicação · formato observado na ACCESS</span>
+    <h2>Analise cada afirmativa</h2>
+    <p>{exercise.scenario}</p>
+    <p className="small muted">Marque verdadeiro ou falso para cada frase antes de conferir. Exercício autoral de aprendizagem, não uma questão oficial nem uma previsão de prova.</p>
+    {exercise.items.map((item,i)=><div className="panel pad stack" key={i}>
+      <strong>{i+1}. {item.text}</strong>
+      <div className="row wrap" role="group" aria-label={'Afirmativa '+(i+1)}>
+        {[true,false].map(v=><button key={String(v)} type="button" disabled={checked} aria-pressed={choices[i]===v} className={'btn btn-sm '+(choices[i]===v?'btn-primary':'')} onClick={()=>setChoices(old=>({...old,[i]:v}))}>{v?'Verdadeiro':'Falso'}</button>)}
+      </div>
+      {checked&&<div className={'feedback '+(choices[i]===item.correct?'ok':'bad')}>
+        <strong>{choices[i]===item.correct?'Acertou':'Revise'} · {item.correct?'Verdadeiro':'Falso'}</strong><p>{item.why}</p>
+      </div>}
+    </div>)}
+    {!checked?<button className="btn btn-primary" disabled={!complete} onClick={()=>setChecked(true)}>Conferir todas as afirmativas</button>:<div className="stack" aria-live="polite"><strong>{score}/{exercise.items.length} afirmativas corretas</strong><p className="small muted">Estudo local, sem alteração do banco de questões, cristais ou revisão espaçada.</p><button className="btn" onClick={()=>{setChoices({});setChecked(false)}}>Tentar novamente</button></div>}
+    <details><summary>Referências de formato de prova</summary><p className="small muted">Provas anteriores usadas para observar o formato de afirmativas, não como fonte de reprodução do enunciado.</p>{exercise.sources.map((url,i)=><p key={url}><a href={url} target="_blank" rel="noopener noreferrer">{i===0?'UFAC 2025':'UNIPAMPA 2026'}</a></p>)}</details>
+  </section>
+}
