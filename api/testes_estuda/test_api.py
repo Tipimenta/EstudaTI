@@ -2773,11 +2773,18 @@ def test_editorial_v63_comentarios_portugues_logico_legado_preservam_identidade(
     with tx() as db:
         for item in ROWS:
             row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
-            assert row and row["answer"]==item["answer"] and row["explanation"]==item["explanation"]
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item.get("corrected_explanation",item["explanation"])
             assert loads(row["options"],[])==item["options"]
             assert loads(row["rationales"],[])==item["rationales"],item["statement"]
             assert len(set(item["rationales"]))==4
         assert repair(db)["updated"]==0
+        item=next(q for q in ROWS if "corrected_explanation" in q)
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=?,explanation=? WHERE id=?",(dumps([]),item["explanation"],qid))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT explanation FROM questions WHERE id=?",(qid,))==item["corrected_explanation"]
+        assert db.val("SELECT answer FROM questions WHERE id=?",(qid,))==item["answer"]
         item=ROWS[0]
         fp=fingerprint(item["statement"],item["options"])
         qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
