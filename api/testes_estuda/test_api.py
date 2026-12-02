@@ -1430,7 +1430,8 @@ def test_conexoes_didaticas_e_meta_restante():
     ids = {t["id"] for t in topics}
     from conteudo.associacoes_v2 import ACTIVITIES_V2
     from conteudo.associacoes_v3 import ACTIVITIES_V3
-    activity_ids = {a["id"] for a in ACTIVITIES+ACTIVITIES_V2+ACTIVITIES_V3}
+    from conteudo.associacoes_v4 import ACTIVITIES_V4
+    activity_ids = {a["id"] for a in ACTIVITIES+ACTIVITIES_V2+ACTIVITIES_V3+ACTIVITIES_V4}
     for t in topics:
         links = connections_for(t, topics)
         assert all(x["id"] in ids and x["id"] != t["id"] for x in links["related"])
@@ -1601,13 +1602,15 @@ def test_cristais_vidas_e_diaria():
 def test_associacoes_v3_300_e_variantes():
     from api_associacoes import ALL_ACTIVITIES
     from conteudo.associacoes_v3 import ACTIVITIES_V3
-    assert len(ALL_ACTIVITIES)==300
-    assert len({a["id"] for a in ALL_ACTIVITIES})==300
+    assert len(ALL_ACTIVITIES)==312
+    assert len({a["id"] for a in ALL_ACTIVITIES})==312
     assert len({tuple(tuple(p) for p in a["pairs"]) for a in ACTIVITIES_V3})==228
     enroll(ALUNO)
     catalog=c.get("/api/associacoes",headers=ALUNO).get_json()
     item=next(a for a in catalog["activities"] if a["id"]=="v3-aumento-01")
     original=next(a for a in ACTIVITIES_V3 if a["id"]==item["id"])
+    from conteudo.associacoes_v4 import ACTIVITIES_V4
+    assert len(ACTIVITIES_V4)==12
     answer=[item["right"].index(p[1]) for p in original["pairs"]]
     assert c.post("/api/associacoes/answer",json={"id":item["id"],"answers":answer},headers=ALUNO).get_json()["correct"]
     assert all("solution" not in a and "pairs" not in a for a in catalog["activities"])
