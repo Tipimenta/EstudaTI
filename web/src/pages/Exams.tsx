@@ -46,6 +46,12 @@ export function Simulados({ me }: { me: Me }) {
             <p className="tiny muted">Tempo: {fmtMinutes(Math.round(n * (me.active?.question_style === 'certo_errado' ? 2 : 3)))}</p>
             {pmsp && <><button className="btn btn-primary btn-lg" disabled={busy} onClick={() => start({ official_format:true })}>Simulado PM-SP: 60 questões</button><p className="small muted">Treino objetivo autoral de 4 horas, com 1 hora sugerida à parte para redação; o edital prevê 5 horas conjuntas.</p></>}<button className={pmsp ? "btn" : "btn btn-primary btn-lg"} disabled={busy || !me.active} onClick={() => start({ n })}>Simulado personalizado</button>
           </section>
+          <section className="panel pad-lg stack">
+            <h2>Simulado adaptativo</h2>
+            <p className="small muted">Mantém a distribuição aproximada por matéria do seu cargo, prioriza erros anteriores e assuntos pouco dominados e mistura questões inéditas. O formato oficial permanece separado.</p>
+            <button className="btn btn-primary" disabled={busy || !me.active} onClick={()=>start({n,adaptive:true})}>Iniciar treino adaptativo · {n} questões</button>
+            <p className="tiny muted">Com pouco histórico, o treino diversifica tópicos. Não é uma prova oficial nem previsão de classificação.</p>
+          </section>
           <section>
             <h2 style={{ marginBottom: 12 }}>Provas anteriores</h2>
             <p className="small muted">{access ? <a href="#/provas-access">Três provas reais da ACCESS disponíveis.</a> : pmsp ? "Provas anteriores da VUNESP serão exibidas quando importadas e conferidas." : "Provas publicadas pela Administração."}</p>
@@ -201,6 +207,24 @@ function ExamResult({ at }: { at: Attempt }) {
   const [i, setI] = useState(0)
   const list = useMemo(() => at.questions.filter(q => filter === 'todas' || at.responses[q.id] !== q.answer), [at, filter])
   const q = list[Math.min(i, list.length - 1)]
+  const topicMap = new Map<number,{id:number;name:string;total:number;missed:number}>()
+  for (const item of at.questions) {
+    if (item.topic_id==null||item.answer==='X') continue
+    const row=topicMap.get(item.topic_id)||{id:item.topic_id,name:item.topic,total:0,missed:0}
+    row.total++
+    if (at.responses[item.id]!==item.answer) row.missed++
+    topicMap.set(item.topic_id,row)
+  }
+  const focus=[...topicMap.values()].filter(t=>t.missed>0).sort((a,b)=>b.missed-a.missed||b.missed/b.total-a.missed/a.total).slice(0,5)
+  const [nextBusy,setNextBusy]=useState(false)
+  const toast=useToast()
+  async function nextAdaptive(){
+    if(nextBusy)return
+    setNextBusy(true)
+    try {const next=await api<{id:number}>('/simulados/start',{body:{n:20,adaptive:true}});go('/simulado/'+next.id)}
+    catch(e){toast((e as Error).message,true)}finally{setNextBusy(false)}
+  }
+
   return (
     <div className="page">
       <div className="page-head">
@@ -233,6 +257,10 @@ function ExamResult({ at }: { at: Attempt }) {
           </section>
         </div>
         <aside className="panel pad stack">
+          <h3>Plano após o simulado</h3>
+          {focus.length ? focus.map(t=><div key={t.id} className="stack" style={{gap:5}}><strong>{t.name}</strong><span className="small muted">{t.missed} de {t.total} erradas ou em branco</span><div className="row wrap"><a className="btn btn-sm" href={'#/topico/'+t.id}>Reestudar</a><a className="btn btn-sm" href={'#/topico/'+t.id+'?aba=questoes'}>Praticar</a></div></div>) : <p className="small muted">Sem erros identificados em tópicos vinculados.</p>}
+          <button className="btn" disabled={nextBusy} onClick={nextAdaptive}>Novo treino adaptativo · 20 questões</button>
+          <p className="tiny muted">As recomendações usam esta tentativa; o novo simulado usa o histórico da trilha ativa.</p>
           <h3>{r.blocks ? 'Resultado nos 4 blocos do edital' : 'Por matéria'}</h3>
           {r.blocks && <div className="notice small">
             {r.goal_36 ? 'Meta de treino 36/40 atingida.' : 'Meta de treino: 36/40 ou mais.'}
