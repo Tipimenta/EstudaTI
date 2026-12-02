@@ -1,3 +1,4 @@
+import { LessonVisual } from '../components/LessonVisual'
 import {useEffect,useRef,useState} from 'react'
 import {api,go,onStudyChange,queryParam,useApi} from '../lib'
 import {Empty,ErrorBox,Markdown,Meter,PageLoading,Spinner,useToast} from '../components/ui'
@@ -41,7 +42,7 @@ function MissionRun({data}:{data:Mission}){
  function next(p:number){setPhase(p);window.scrollTo({top:0})}
  async function finishReading(){setBusy(true);try{if(!data.read)await api('/topics/'+data.lesson.id+'/done',{body:{}});next(2)}catch(e){toast((e as Error).message,true)}finally{setBusy(false)}}
  return <div className="page narrow stack-lg"><header className="page-head"><div><div className="eyebrow">Missão guiada · {data.lesson.subject}</div><h1>{data.lesson.name.split(' · ').pop()}</h1><p>{headings[phase]} · etapa {phase+1} de 5</p></div></header><Meter value={(phase+1)/5}/>
- {phase===0&&<section className="panel pad-lg stack"><LessonAudio text={data.lesson.body}/><Markdown text={data.lesson.body}/><button className="btn btn-primary" onClick={()=>next(1)}>Fechar conteúdo e explicar</button></section>}
+ {phase===0&&<section className="panel pad-lg stack"><LessonAudio text={data.lesson.body}/><LessonVisual name={data.lesson.name}/><Markdown text={data.lesson.body}/><button className="btn btn-primary" onClick={()=>next(1)}>Fechar conteúdo e explicar</button></section>}
  {phase===1&&<section className="panel pad-lg stack"><h2>Explique com suas palavras</h2><p>Sem olhar a aula, escreva a ideia central e um exemplo. Compare com o resumo depois. O texto fica somente nesta sessão e não recebe avaliação de IA.</p><textarea className="textarea" rows={7} value={recall} onChange={e=>setRecall(e.target.value)} placeholder="Minha explicação..."/>{!compare?<button className="btn btn-primary" disabled={recall.trim().length<20} onClick={()=>setCompare(true)}>Comparar com o resumo</button>:<><Markdown text={data.lesson.summary||data.lesson.body}/><p className="small muted">Identifique o que esqueceu antes de continuar.</p><button className="btn btn-primary" disabled={busy} onClick={finishReading}>Continuar para cartões</button></>}<button className="btn btn-ghost" onClick={()=>next(0)}>Reler aula</button></section>}
  {phase===2&&<FlashcardSession cards={data.cards} onDone={()=>next(3)}/>}
  {phase===3&&<section className="panel pad-lg stack"><p className="small muted">Questão {index+1} de {data.questions.length}</p><QuestionCard key={data.questions[index].id} q={data.questions[index]} onAnswered={r=>setResults(x=>[...x,r.correct])}/>{results.length>index&&<button className="btn btn-primary" onClick={()=>index+1<data.questions.length?setIndex(index+1):next(4)}>{index+1<data.questions.length?'Próxima questão':'Concluir missão'}</button>}</section>}

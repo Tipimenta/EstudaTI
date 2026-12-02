@@ -1,3 +1,4 @@
+import { LessonVisual } from '../components/LessonVisual'
 import { saveOfflineLesson, type OfflineLesson } from '../offline'
 import { LessonAudio } from '../components/LessonAudio'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
@@ -129,6 +130,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
           {resumeAt > .015 && !data.done && <div className="reader-resume row wrap spread"><span className="small muted">Você já começou esta aula.</span><button className="btn btn-sm" onClick={resumeReading}>Retomar leitura</button></div>}
           <LessonAudio text={data.lesson.body} getText={()=>articleRef.current?.innerText||data.lesson!.body}/>
           <details className="panel pad disclosure" style={{marginBottom:12}}><summary>Resumo e ferramentas de leitura</summary><div className="stack"><Markdown text={data.lesson.summary||"Resumo ainda não cadastrado."}/><div className="row wrap"><button className="btn btn-sm" disabled={savingFavorite} onClick={()=>bookmark("")}>Favoritar aula</button><button className="btn btn-sm" disabled={savingFavorite} onClick={saveForOffline}>Salvar offline</button><a className="btn btn-sm" href="#/biblioteca">Biblioteca</a><a className="btn btn-sm" href={"#/mapa?topico="+id}>Mapa de conhecimento</a>{data.n_cards>0&&data.n_questions>0&&<a className="btn btn-sm" href={"#/missao?topico="+id}>Missão guiada</a>}</div></div></details>
+          <LessonVisual key={id} name={data.name}/>
           <div ref={articleRef} className="reader-article" style={{ '--reading-size': `${size}px` } as CSSProperties}><Markdown text={data.lesson.body} /></div>
           <button className="btn btn-sm" disabled={savingFavorite} onPointerDown={e=>e.preventDefault()} onClick={()=>{const s=window.getSelection();const v=s?.toString().trim()||"";if(!v||v.length>500||!s?.anchorNode||!s.focusNode||!articleRef.current?.contains(s.anchorNode)||!articleRef.current.contains(s.focusNode)){libraryToast("Selecione um trecho de até 500 caracteres dentro da aula.",true);return}void bookmark(v)}}>Salvar trecho selecionado</button>
           <hr className="divider" />
