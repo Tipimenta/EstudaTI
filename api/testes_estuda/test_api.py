@@ -2847,6 +2847,31 @@ def test_editorial_v64_auditoria_contagem_real_e_isolamento():
         db.rollback()
 
 
+def test_pratica_v30_reforco_36_topicos_prioritarios():
+    from conteudo.birigui_pratica_v30 import build,SOURCE
+    from conteudo.birigui_pratica_v30_seed import seed_birigui_pratica_v30_once
+    from conteudo.birigui_auditoria import audit_items,question_quality
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx,loads,fingerprint
+    rows=build()
+    assert len(rows)==len({topic for topic,q in rows})==36
+    assert len({q["statement"] for _,q in rows})==36
+    assert seed_birigui_pratica_v30_once()["installed"] is False
+    with tx() as db:
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        inventory={r["name"]:r for r in audit_items(db,rid)["inventory"]}
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==36
+        for topic,q in rows:
+            assert topic in inventory and inventory[topic]["questions"]>=3
+            assert question_quality(q)==(True,True)
+            assert q["rationales"]["ABCD".index(q["answer"])]==q["explanation"]
+            saved=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(q["statement"],q["options"]),))
+            assert saved and saved["source"]==SOURCE and saved["answer"]==q["answer"]
+            assert saved["topic_id"]==inventory[topic]["id"]
+            assert loads(saved["rationales"],[])==q["rationales"]
+
+
 if __name__ == "__main__":
     import inspect
 
