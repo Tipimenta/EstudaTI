@@ -225,10 +225,12 @@ def topic(tid: int):
             from conteudo.aulas_revisao_fontes import review_for
             from conteudo.aulas_glossario import glossary_for
             from conteudo.aulas_comparacoes import comparison_for
+            from conteudo.aulas_access_desafios import challenge_for
             guided = guide_for(t["name"])
             lesson = {**lesson, "guided": guided, "source_review": review_for(t["name"]),
                       "glossary": glossary_for(t["name"], lesson["body"], guided),
                       "comparison": comparison_for(t["name"]),
+                      "access_challenge": challenge_for(t["name"]),
                       "recall_cards": db.q("""SELECT id,front,back FROM flashcards
                           WHERE topic_id=? AND status='publicada' ORDER BY id LIMIT 4""",(tid,))}
         prog = db.one("SELECT done_at, notes FROM lesson_progress WHERE user_id=? AND topic_id=?", (uid, tid))
