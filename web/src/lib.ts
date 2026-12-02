@@ -9,7 +9,7 @@ export function getToken(): string {
   try { return localStorage.getItem(TOKEN_KEY) || '' } catch { return '' }
 }
 export function setToken(t: string) {
-  if (t !== getToken()) clearReadCache()
+  if (t !== getToken()) { clearReadCache(); try { localStorage.removeItem('estuda.offline.lessons.v1') } catch { /* sem armazenamento */ } }
   try { t ? localStorage.setItem(TOKEN_KEY, t) : localStorage.removeItem(TOKEN_KEY) } catch { /* sem armazenamento */ }
 }
 

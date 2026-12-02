@@ -5,7 +5,7 @@ import { Empty, ErrorBox, Icon, Markdown, Spinner, useToast } from './ui'
 export type Question = {
   id: number; kind: 'multipla' | 'certo_errado'; statement: string; options: string[]; banca: string; year: number | null
   origin: string; source: string; subject: string; topic: string; topic_id: number | null
-  answer?: string; explanation?: string; rationales?: string[]
+  answer?: string; explanation?: string; rationales?: string[]; difficulty?: string
 }
 type Reveal = Question & { correct: boolean; chosen: string; answer: string; explanation: string; rationales: string[]; crowd?: { answered: number; accuracy: number | null } }
 
@@ -17,6 +17,7 @@ export function QuestionMeta({ q }: { q: Question }) {
       {q.subject && <span className="chip ink">{q.subject}</span>}
       {q.banca && <span className="chip">{q.banca}{q.year ? ` ${q.year}` : ''}</span>}
       <span className="chip">{ORIGIN[q.origin] || q.origin}</span>
+      {q.difficulty&&<span className="chip">{({basica:"Básica",intermediaria:"Intermediária",avancada:"Avançada",sem_amostra:"Sem amostra"} as Record<string,string>)[q.difficulty]}</span>}
       {q.topic && <span className="tiny muted">{q.topic}</span>}
     </div>
   )

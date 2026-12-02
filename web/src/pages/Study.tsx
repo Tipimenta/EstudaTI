@@ -1,3 +1,4 @@
+import { saveOfflineLesson, type OfflineLesson } from '../offline'
 import { LessonAudio } from '../components/LessonAudio'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { api, go, pct, plural, prefetch, queryParam, STATUS_LABEL, useApi } from '../lib'
@@ -25,6 +26,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
   const [focus, setFocus] = useState(false)
   const libraryToast = useToast()
   const [savingFavorite,setSavingFavorite]=useState(false)
+  async function saveForOffline(){setSavingFavorite(true);try{const l=await api<OfflineLesson>('/study/offline/'+id);saveOfflineLesson(l);libraryToast('Aula salva. Abra Biblioteca → Aulas offline.')}catch(e){libraryToast((e as Error).message,true)}finally{setSavingFavorite(false)}}
   async function bookmark(excerpt:string){setSavingFavorite(true);try{await api('/study/bookmarks',{body:{topic_id:id,excerpt}});libraryToast('Salvo na biblioteca pessoal.')}catch(e){libraryToast((e as Error).message,true)}finally{setSavingFavorite(false)}}
   const readerKey = `estuda.reader.${userId}.size`
   const positionKey = `estuda.reader.${userId}.topic.${id}`
@@ -126,7 +128,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
           </div>
           {resumeAt > .015 && !data.done && <div className="reader-resume row wrap spread"><span className="small muted">Você já começou esta aula.</span><button className="btn btn-sm" onClick={resumeReading}>Retomar leitura</button></div>}
           <LessonAudio text={data.lesson.body} getText={()=>articleRef.current?.innerText||data.lesson!.body}/>
-          <details className="panel pad disclosure" style={{marginBottom:12}}><summary>Resumo e ferramentas de leitura</summary><div className="stack"><Markdown text={data.lesson.summary||"Resumo ainda não cadastrado."}/><div className="row wrap"><button className="btn btn-sm" disabled={savingFavorite} onClick={()=>bookmark("")}>Favoritar aula</button><a className="btn btn-sm" href="#/biblioteca">Biblioteca</a><a className="btn btn-sm" href={"#/mapa?topico="+id}>Mapa de conhecimento</a>{data.n_cards>0&&data.n_questions>0&&<a className="btn btn-sm" href={"#/missao?topico="+id}>Missão guiada</a>}</div></div></details>
+          <details className="panel pad disclosure" style={{marginBottom:12}}><summary>Resumo e ferramentas de leitura</summary><div className="stack"><Markdown text={data.lesson.summary||"Resumo ainda não cadastrado."}/><div className="row wrap"><button className="btn btn-sm" disabled={savingFavorite} onClick={()=>bookmark("")}>Favoritar aula</button><button className="btn btn-sm" disabled={savingFavorite} onClick={saveForOffline}>Salvar offline</button><a className="btn btn-sm" href="#/biblioteca">Biblioteca</a><a className="btn btn-sm" href={"#/mapa?topico="+id}>Mapa de conhecimento</a>{data.n_cards>0&&data.n_questions>0&&<a className="btn btn-sm" href={"#/missao?topico="+id}>Missão guiada</a>}</div></div></details>
           <div ref={articleRef} className="reader-article" style={{ '--reading-size': `${size}px` } as CSSProperties}><Markdown text={data.lesson.body} /></div>
           <button className="btn btn-sm" disabled={savingFavorite} onPointerDown={e=>e.preventDefault()} onClick={()=>{const s=window.getSelection();const v=s?.toString().trim()||"";if(!v||v.length>500||!s?.anchorNode||!s.focusNode||!articleRef.current?.contains(s.anchorNode)||!articleRef.current.contains(s.focusNode)){libraryToast("Selecione um trecho de até 500 caracteres dentro da aula.",true);return}void bookmark(v)}}>Salvar trecho selecionado</button>
           <hr className="divider" />
@@ -307,6 +309,7 @@ type Filters = { subjects: { id: number; name: string; topics: { id: number; nam
 export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
   const { data: f } = useApi<Filters>('/filters')
   const [mode, setMode] = useState('inteligente')
+  const [stage,setStage]=useState('basica')
   const [subject, setSubject] = useState('')
   const [topic, setTopic] = useState('')
   const [banca, setBanca] = useState('')
@@ -315,6 +318,7 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
   const [run, setRun] = useState(0)
   const topics = f?.subjects.find(s => String(s.id) === subject)?.topics || []
   const params = new URLSearchParams({ mode, limit: String(n) })
+  if(mode==='progressivo')params.set('stage',stage)
   if (topic) params.set('topic_id', topic)
   else if (subject) params.set('subject_id', subject)
   if (banca) params.set('banca', banca)
@@ -326,9 +330,10 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
         <div className="panel pad-lg stack-lg">
           <div className="field"><span>Quais questões?</span>
             <div className="seg" role="group" aria-label="Modo">
-              {[['inteligente', 'Prioridade'], ['novas', 'Inéditas'], ['erradas', 'Que errei'], ['todas', 'Qualquer']].map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}
+              {[['inteligente', 'Prioridade'], ['progressivo','Progressivo'], ['novas', 'Inéditas'], ['erradas', 'Que errei'], ['todas', 'Qualquer']].map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}
             </div>
-            <small>{mode === 'inteligente' ? 'Primeiro as que você nunca fez, depois as que errou.' : mode === 'erradas' ? 'Só as questões cuja última resposta foi errada.' : mode === 'novas' ? 'Só questões que você nunca respondeu.' : 'Sorteio entre todas.'}</small>
+            {mode==='progressivo'&&<label className="field"><span>Dificuldade</span><select className="select" value={stage} onChange={e=>setStage(e.target.value)}><option value="basica">Básica</option><option value="intermediaria">Intermediária</option><option value="avancada">Avançada</option></select></label>}
+            <small>{mode==='progressivo'?'Níveis baseados no acerto de pelo menos 10 outros alunos. Questões sem amostra aparecem identificadas, sem classificação presumida.':mode === 'inteligente' ? 'Primeiro as que você nunca fez, depois as que errou.' : mode === 'erradas' ? 'Só as questões cuja última resposta foi errada.' : mode === 'novas' ? 'Só questões que você nunca respondeu.' : 'Sorteio entre todas.'}</small>
           </div>
           <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <label className="field"><span>Matéria</span>

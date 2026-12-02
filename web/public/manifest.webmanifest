@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "EstudaTI — Concursos",
+  "short_name": "EstudaTI",
+  "start_url": "/#/hoje",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0066cc",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Aulas offline",
+      "url": "/offline.html"
+    }
+  ]
+}

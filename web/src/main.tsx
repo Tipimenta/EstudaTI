@@ -9,3 +9,8 @@ try {
 } catch { /* sem armazenamento */ }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)
+
+// Apenas recursos públicos estáticos: nunca armazena API, credenciais ou respostas.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(()=>{}) })
+}
