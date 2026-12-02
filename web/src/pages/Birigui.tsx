@@ -8,10 +8,10 @@ type Group = {
 }
 type Syllabus = { name: string; items: { code: string; title: string }[] }
 type AuditTopic = { id: number; name: string; subject: string }
-type AuditItem = { code: string; title: string; status: string; urgency: string; lessons: number; questions: number; cards: number; explained: number; examples: AuditTopic[] }
+type AuditItem = { code: string; title: string; status: string; urgency: string; lessons: number; questions: number; cards: number; explained: number; examples: AuditTopic[]; facets?: {name:string;lessons:number;questions:number;examples:AuditTopic[]}[] }
 type AuditSection = { name: string; missing: number; weak: number; items: AuditItem[] }
 type InventoryTopic={id:number;name:string;subject:string;questions:number;reasoned:number;has_lesson:boolean;guided?:boolean;review:{date:string;source:string;kind:string}|null}
-type Audit = { guided_lessons?:number;adapted_lessons?:number;source_checked_lessons?:number;published_lessons?:number;inventory?:InventoryTopic[];under_15?:number;sections: AuditSection[]; total: number; without_material: number; needs_questions: number; notice: string }
+type Audit = { facets_total?:number;facets_without_lesson?:number;guided_lessons?:number;adapted_lessons?:number;source_checked_lessons?:number;published_lessons?:number;inventory?:InventoryTopic[];under_15?:number;sections: AuditSection[]; total: number; without_material: number; needs_questions: number; notice: string }
 type Overview = {
   exam: string; banca: string; edital: string; edital_url: string
   publications_url: string; exam_date: string; time: string
@@ -207,7 +207,7 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
         <div className="row wrap" style={{ gap: 14 }}>
           <strong>{data.audit.total} subitens examinados</strong>
           <span className="chip mark">{data.audit.without_material} sem aula localizada por título</span>
-          <span className="chip">{data.audit.needs_questions} para reforçar exercícios</span>
+          <span className="chip">{data.audit.needs_questions} para reforçar exercícios</span>{data.audit.facets_total!=null&&<span className="chip">{data.audit.facets_total} componentes detalhados · {data.audit.facets_without_lesson} sem aula localizada</span>}
         </div>
         {data.audit.sections.map(section => (
           <details key={section.name} className="panel pad">
@@ -226,6 +226,7 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
                     {item.lessons} aulas correspondentes por título · {item.questions} questões ·
                     {' '}{item.cards} flashcards · {item.explained} questões com justificativas registradas
                   </div>
+                  {!!item.facets?.length&&<details><summary>Componentes específicos · {item.facets.filter(f=>!f.lessons).length} sem aula localizada</summary><div className="stack" style={{marginTop:8}}>{item.facets.map(f=><div key={f.name} className="small"><strong>{f.name}</strong> · {f.lessons} aulas · {f.questions} questões{!f.lessons&&<span className="chip mark">Revisar lacuna</span>}<div className="row wrap">{f.examples.map(t=><a key={t.id} href={'#/topico/'+t.id}>{t.name}</a>)}</div></div>)}</div></details>}
                   {item.examples.length > 0 && (
                     <div className="row wrap" style={{ gap: 8 }}>
                       {item.examples.map(t => (
