@@ -2566,6 +2566,31 @@ def test_pratica_reforcos_v16_a_v29_integridade_e_instalacao():
     assert total==484
 
 
+def test_editorial_v56_comentarios_sql_preservam_identidade():
+    from conteudo.birigui_editorial_v56 import ROWS,repair,seed_editorial_v56_once
+    from db import tx,loads,fingerprint,dumps
+    assert len(ROWS)==34
+    assert seed_editorial_v56_once()["installed"] is False
+    with tx() as db:
+        for item in ROWS:
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item["explanation"]
+            assert loads(row["options"],[])==item["options"]
+            assert loads(row["rationales"],[])==item["rationales"],item["statement"]
+            assert len(set(item["rationales"]))==4
+        assert repair(db)["updated"]==0
+        # Simula acervo antigo: repõe só as justificativas sem mudar identidade.
+        item=ROWS[0]
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps([]),qid))
+        assert repair(db)["updated"]==1
+        after=db.one("SELECT id,answer,rationales FROM questions WHERE fingerprint=?",(fp,))
+        assert after["id"]==qid and after["answer"]==item["answer"]
+        assert loads(after["rationales"],[])==item["rationales"]
+        db.rollback()
+
+
 if __name__ == "__main__":
     import inspect
 
