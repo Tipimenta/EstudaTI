@@ -245,8 +245,8 @@ export function Today({ me }: { me: Me }) {
           <p>{data.days_left !== null && data.days_left >= 0 ? `Faltam ${plural(data.days_left, 'dia', 'dias')} para a prova. ` : ''}Sua meta é {fmtMinutes(data.minutes_per_day)} por dia. Restam {fmtMinutes(Math.max(0, data.minutes_per_day - data.today.minutes))} de estudo planejado.</p>
         </div>
       </div>
-      <div style={{marginBottom:18}}><WalletPanel key={me.user.id}/></div>
-      {data.strategy&&<section className="panel pad stack" style={{marginBottom:18}}><div className="row spread wrap"><div><span className="eyebrow">Estratégia até a prova</span><h2>{data.strategy.label}</h2></div><strong>{data.strategy.unread} aulas por concluir</strong></div><div className="row wrap">{[["fundamentos","Fundamentação"],["consolidacao","Consolidação"],["intensificacao","Intensificação"],["reta_final","Reta final"]].map(([id,label])=><span key={id} className={"chip "+(data.strategy!.phase===id?"ink":"")}>{label}</span>)}</div><p className="small muted">Até {fmtMinutes(data.strategy.daily_reading_minutes)} de leitura no plano diário; restante para prática e revisão. {data.strategy.topics_per_day!==null&&data.strategy.reserve_days!==null?`Ritmo estimado: ${data.strategy.topics_per_day.toLocaleString("pt-BR")} aulas/dia, reservando ${data.strategy.reserve_days} dias para revisão intensiva.`:"Defina a data da prova para estimar a cobertura."}</p>{data.strategy.at_risk&&<p className="notice">Com a meta atual, o tempo estimado de leitura das aulas pendentes supera a capacidade planejada. Ajuste o tempo disponível ou priorize os tópicos mais relevantes. Não é garantia de aprovação.</p>}{data.strategy.missing_lessons>0&&<p className="small muted">{data.strategy.missing_lessons} tópicos sem aula publicada — cobertura ainda incompleta.</p>}</section>}
+      <section className="course-quick-links" aria-label="Acesso rápido">{[["/trilha","Minhas matérias","book"],["/questoes","Banco de questões","questoes"],["/simulados","Simulados","timer"],["/revisao","Revisões","revisao"]].map(([url,label,icon])=><a className="panel course-quick-link" key={url} href={"#"+url}><Icon name={icon}/><strong>{label}</strong><Icon name="chevron"/></a>)}</section>
+      {data.strategy&&<details className="panel pad stack" style={{marginBottom:18}}><summary>Planejamento e estratégia até a prova</summary><div className="stack" style={{marginTop:12}}><div className="row spread wrap"><div><span className="eyebrow">Estratégia até a prova</span><h2>{data.strategy.label}</h2></div><strong>{data.strategy.unread} aulas por concluir</strong></div><div className="row wrap">{[["fundamentos","Fundamentação"],["consolidacao","Consolidação"],["intensificacao","Intensificação"],["reta_final","Reta final"]].map(([id,label])=><span key={id} className={"chip "+(data.strategy!.phase===id?"ink":"")}>{label}</span>)}</div><p className="small muted">Até {fmtMinutes(data.strategy.daily_reading_minutes)} de leitura no plano diário; restante para prática e revisão. {data.strategy.topics_per_day!==null&&data.strategy.reserve_days!==null?`Ritmo estimado: ${data.strategy.topics_per_day.toLocaleString("pt-BR")} aulas/dia, reservando ${data.strategy.reserve_days} dias para revisão intensiva.`:"Defina a data da prova para estimar a cobertura."}</p>{data.strategy.at_risk&&<p className="notice">Com a meta atual, o tempo estimado de leitura das aulas pendentes supera a capacidade planejada. Ajuste o tempo disponível ou priorize os tópicos mais relevantes. Não é garantia de aprovação.</p>}{data.strategy.missing_lessons>0&&<p className="small muted">{data.strategy.missing_lessons} tópicos sem aula publicada — cobertura ainda incompleta.</p>}</div></details>}
       <div className="grid-2">
         <div className="stack-lg">
           {next ? (
@@ -292,6 +292,7 @@ export function Today({ me }: { me: Me }) {
             <div className="legend"><span><i className="sheet-dot" /> {data.counts.novo} a estudar</span><span><i className="sheet-dot estudando" /> {data.counts.estudando} estudando</span><span><i className="sheet-dot dominado" /> {data.counts.dominado} dominados</span>{data.counts.reforco > 0 && <span><i className="sheet-dot reforco" /> {data.counts.reforco} reforço</span>}</div>
             <a className="small" href="#/trilha">Ver matérias e progresso</a>
           </div>
+          <details className="panel pad disclosure"><summary>Metas e recompensas</summary><div style={{marginTop:12}}><WalletPanel key={me.user.id}/></div></details>
           {me.active && <div className="panel pad stack"><div className="eyebrow">Objetivo ativo</div><strong>{me.active.role}</strong><span className="small muted">{me.active.org}{me.active.exam_date ? ` · Prova em ${fmtDate(me.active.exam_date)}` : ''}</span><a className="small" href="#/conta">Ajustar objetivo</a></div>}
         </aside>
       </div>
@@ -307,107 +308,51 @@ type TrailSubject = { id: number; name: string; weight: number; progress: number
 
 export function Trail() {
   const { data, error, loading, reload } = useApi<{ subjects: TrailSubject[]; progress: number; counts: Record<string, number> }>('/trail')
-  const [open, setOpen] = useState<Record<number, boolean>>({})
-  const [filter, setFilter] = useState<'todos' | 'pendentes' | 'reforco'>('todos')
+  const [selected, setSelected] = useState<number|null>(null)
+  const [filter, setFilter] = useState<'todos' | 'pendentes' | 'reforco' | 'lidos'>('todos')
   const [search, setSearch] = useState('')
-  const firstOpen = useMemo(() => data?.subjects.find(s => s.progress < 1)?.id, [data])
+  const [collapsed,setCollapsed]=useState<Record<string,boolean>>({})
   if (loading && !data) return <PageLoading />
   if (error) return <div className="page"><ErrorBox message={error} onRetry={reload} /></div>
   if (!data) return null
-  const keyword = search.trim().toLocaleLowerCase('pt-BR')
-  const isOpen = (id: number) => open[id] ?? (Boolean(keyword) || filter !== 'todos' || id === firstOpen)
-  const priorities = data.subjects.flatMap(s=>s.topics.map(t=>({topic:t,subject:s.name,weight:s.weight})))
-    .filter(({topic:t})=>t.status!=='dominado'&&t.has_lesson>0)
-    .map(x=>{
-      const t=x.topic
-      const reason=t.status==='reforco'?'Reforço urgente':!t.read?'Aula pendente':!t.answered?'Sem prática':(t.accuracy??0)<.75?'Acertos abaixo da meta':'Consolidar em outro dia'
-      const score=(t.status==='reforco'?500:!t.read?200:!t.answered?300:(t.accuracy??0)<.75?400:100)+Math.min(50,Math.max(0,x.weight)*10)
-      const tab=!t.read?'aula':t.n_questions>0?'questoes':'aula'
-      return {...x,reason,score,tab}
-    }).sort((a,b)=>b.score-a.score||b.weight-a.weight||a.topic.id-b.topic.id).slice(0,5)
-  let displayed = 0
-  return (
-    <div className="page">
-      <div className="page-head">
-        <div><h1>Trilha de estudo</h1><p>Matéria → módulo → aula, com assuntos dirigidos às carreiras públicas.</p></div>
-        <div className="seg" role="group" aria-label="Filtro">
-          {([['todos', 'Tudo'], ['pendentes', 'A estudar'], ['reforco', 'Reforço']] as const).map(([v, l]) => <button key={v} aria-pressed={filter === v} onClick={() => setFilter(v)}>{l}</button>)}
-        </div>
-      </div>
-      {!keyword && filter==='todos' && <section className="panel pad stack" style={{marginBottom:14}}>
-        <div className="row spread wrap"><h2>Seu foco agora</h2><span className="chip ink">Até 5 prioridades</span></div>
-        <p className="small muted">Prioriza dificuldades comprovadas, lacunas de prática e aulas pendentes. Usa o peso cadastrado da matéria como desempate aproximado; não é previsão de nota.</p>
-        {!priorities.length ? <p>Não há tópicos com aula disponível pendentes de domínio nesta trilha. Mantenha as revisões.</p> : priorities.map(({topic:t,subject,reason,tab})=><div key={t.id} className="stack" style={{gap:6,padding:'12px 0',borderTop:'1px solid var(--line)'}}>
-          <div className="row spread wrap"><span className="small muted">{subject}</span><span className={'chip '+(t.status==='reforco'?'mark':'')}>{reason}</span></div>
-          <strong>{t.name.split(' · ').pop()}</strong>
-          <p className="small muted">{t.answered>0?pct(t.accuracy)+' de acertos em '+t.answered+' questões distintas':'Ainda sem respostas'} · {t.study_days??0} dia(s) de prática · {t.stable_cards??0} cartão(ões) estabilizado(s)</p>
-          {t.next_step&&<p className="small">{t.next_step}</p>}
-          <a className="btn btn-sm" href={'#/topico/'+t.id+'?aba='+tab}>{tab==='aula'?'Estudar aula':'Praticar assunto'}</a>
-        </div>)}
-      </section>}
-      <div className="panel pad" style={{ marginBottom: 14 }}>
-        <label className="field">
-          <span>Encontrar módulo ou aula no seu concurso</span>
-          <input className="input" type="search" value={search} onChange={e => setSearch(e.target.value)}
-            placeholder="Ex.: sub-redes, direito administrativo, SQL, LGPD" />
-        </label>
-        <p className="small muted" style={{ marginTop: 10 }}>
-          O currículo depende da trilha escolhida. Editais reais devem ser conferidos e
-          vinculados pelo administrador; trilhas pré-edital são preparatórias.
-        </p>
-      </div>
-      <div className="panel" style={{ overflow: 'hidden' }}>
-        {data.subjects.map(s => {
-          const topics = s.topics.filter(t =>
-            (filter === 'todos' || (filter === 'pendentes' ? t.status !== 'dominado' : t.status === 'reforco')) &&
-            (!keyword || (s.name + ' ' + t.name).toLocaleLowerCase('pt-BR').includes(keyword))
-          )
-          if (!topics.length) return null
-          displayed += topics.length
-          const grouped = topics.reduce<Record<string, typeof topics>>((acc, t) => {
-            const sep = t.name.indexOf(' · ')
-            const module = sep > 0 ? t.name.slice(0, sep) : 'Aulas do currículo original'
-            ;(acc[module] ??= []).push(t)
-            return acc
-          }, {})
-          return (
-            <section key={s.id} className={`subject ${isOpen(s.id) ? 'open' : ''}`}>
-              <button className="subject-head" onClick={() => setOpen({ ...open, [s.id]: !isOpen(s.id) })} aria-expanded={isOpen(s.id)}>
-                <span className="chev"><Icon name="chevron" /></span>
-                <h3>{s.name}</h3>
-                <span className="tiny muted nowrap">{s.mastered}/{s.topics.length}</span>
-                <span className="subject-meter"><Meter value={s.progress} /></span>
-              </button>
-              {isOpen(s.id) && Object.entries(grouped).map(([module, rows]) => (
-                <div key={module}>
-                  <div className="small muted" style={{ padding: '12px 20px 6px 38px',
-                    fontWeight: 700, background: 'var(--surface, transparent)' }}>
-                    {module} · {rows.length} {rows.length === 1 ? 'aula' : 'aulas'}
-                  </div>
-                  {rows.map(t => (
-                    <a key={t.id} className="topic-row" href={`#/topico/${t.id}`}>
-                      <span className={`sheet-dot ${t.status}`} aria-hidden="true" />
-                      <span className="name">{t.name.includes(' · ') ? t.name.split(' · ').slice(1).join(' · ') : t.name}</span>
-                      {!t.has_lesson && <span className="chip mark">Aula a gerar</span>}
-                      {t.answered > 0 && <span className={`tiny nowrap ${t.status === 'reforco' ? '' : 'muted'}`}
-                        style={t.status === 'reforco' ? { color: 'var(--bad)' } : undefined}>
-                        {pct(t.accuracy)} em {t.answered}
-                      </span>}
-                      <span className="sr">{STATUS_LABEL[t.status]}</span>
-                    </a>
-                  ))}
-                </div>
-              ))}
-            </section>
-          )
-        })}
-        {!displayed && <div className="pad muted">
-          Nenhuma aula encontrada com esses filtros. Tente outro termo, escolha “Tudo”
-          ou confira se esta matéria está incluída na sua trilha.
-        </div>}
-      </div>
+  const normalize=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR')
+  const keyword=normalize(search.trim())
+  const active=data.subjects.find(s=>s.id===selected)
+  const visible=active?[active]:data.subjects
+  const groups=visible.map(s=>({subject:s,topics:s.topics.filter(t=>
+    (filter==='todos'||(filter==='pendentes'&&!t.read)||(filter==='reforco'&&t.status==='reforco')||(filter==='lidos'&&t.read))&&
+    (!keyword||normalize(s.name+' '+t.name).includes(keyword)))})).filter(s=>s.topics.length)
+  const showLessons=Boolean(active||keyword||filter!=='todos')
+  const label=(t:TrailTopic)=>t.status==='dominado'?'Dominado':t.status==='reforco'?'Reforçar':t.read?'Aula estudada':'A estudar'
+  return <div className="page course-page">
+    <header className="page-head"><div><div className="eyebrow">Meu curso</div><h1>Matérias e aulas</h1><p>Escolha uma matéria e estude no seu ritmo.</p></div><a className="btn" href="#/hoje">Meu plano diário</a></header>
+    <section className="course-overview panel pad">
+      <div><span className="small muted">Progresso de domínio</span><h2>{pct(data.progress)}</h2><Meter value={data.progress}/></div>
+      <div><span className="small muted">Matérias</span><h2>{data.subjects.length}</h2></div>
+      <div><span className="small muted">Aulas estudadas</span><h2>{data.subjects.reduce((n,s)=>n+s.topics.filter(t=>t.read).length,0)}/{data.subjects.reduce((n,s)=>n+s.topics.filter(t=>t.has_lesson).length,0)}</h2></div>
+      <div><span className="small muted">Questões</span><h2>{data.subjects.reduce((n,s)=>n+s.topics.reduce((a,t)=>a+t.n_questions,0),0).toLocaleString('pt-BR')}</h2></div>
+    </section>
+    <div className="course-toolbar panel pad stack">
+      <label className="field"><span>Buscar matéria, módulo ou aula</span><input className="input" type="search" value={search} onChange={e=>{setSearch(e.target.value);setSelected(null)}} placeholder="Ex.: redes, sub-redes, SQL, LGPD"/></label>
+      <div className="row wrap spread"><div className="seg" role="group" aria-label="Filtrar aulas">{([['todos','Todas'],['pendentes','A estudar'],['lidos','Estudadas'],['reforco','Reforço']] as const).map(([v,l])=><button key={v} aria-pressed={filter===v} onClick={()=>setFilter(v)}>{l}</button>)}</div>{active&&<button className="btn btn-sm" onClick={()=>setSelected(null)}>Todas as matérias</button>}</div>
     </div>
-  )
+    {!showLessons?<section className="course-subject-grid" aria-label="Matérias do curso">
+      {data.subjects.map(s=>{const read=s.topics.filter(t=>t.read).length;const lessons=s.topics.filter(t=>t.has_lesson).length;const next=s.topics.find(t=>t.has_lesson&&!t.read);return <article className="panel pad-lg course-subject" key={s.id}>
+        <div className="row spread"><span className="hub-icon"><Icon name="book"/></span><span className="tiny muted">{pct(s.progress)} dominado</span></div><h2>{s.name}</h2><p className="small muted">{lessons} aulas · {s.topics.reduce((n,t)=>n+t.n_questions,0)} questões</p><Meter value={lessons?read/lessons:0}/><span className="tiny muted">{read} de {lessons} aulas estudadas</span>
+        <button className="btn btn-primary btn-block" onClick={()=>setSelected(s.id)}>Ver módulos e aulas</button>
+        {next&&<a className="small" href={'#/topico/'+next.id}>Próxima aula: {next.name.split(' · ').pop()}</a>}
+      </article>})}
+    </section>:<div className="course-modules stack">
+      {groups.map(({subject:s,topics})=>{
+        const modules=topics.reduce<Record<string,TrailTopic[]>>((acc,t)=>{const sep=t.name.indexOf(' · ');const module=sep>0?t.name.slice(0,sep):'Fundamentos e aprofundamento';(acc[module]??=[]).push(t);return acc},{})
+        return <section className="panel course-subject-detail" key={s.id}><header className="pad-lg"><div className="row spread wrap"><h2>{s.name}</h2><a className="btn btn-sm" href={'#/questoes?materia='+s.id}>Questões da matéria</a></div><p className="small muted">{topics.length} assuntos encontrados</p></header>
+          {Object.entries(modules).map(([module,rows])=>{const key=s.id+':'+module;const expanded=!collapsed[key];return <section className="course-module" key={key}><button className="course-module-head" aria-expanded={expanded} onClick={()=>setCollapsed(v=>({...v,[key]:expanded}))}><span><strong>{module}</strong><span className="tiny muted"> · {rows.length} aulas</span></span><Icon name="chevron"/></button>{expanded&&rows.map(t=><div className="course-lesson-row" key={t.id}><span className={'sheet-dot '+t.status} aria-hidden="true"/><div className="course-lesson-copy"><a href={'#/topico/'+t.id}><strong>{t.name.includes(' · ')?t.name.split(' · ').slice(1).join(' · '):t.name}</strong></a><p className="small muted">{label(t)} · {t.n_questions} questões{t.answered>0?' · '+pct(t.accuracy)+' de acertos':''}</p></div><div className="course-lesson-actions">{t.has_lesson>0&&<a className="btn btn-sm" href={'#/topico/'+t.id}>{t.read?'Rever aula':'Estudar'}</a>}{t.n_questions>0&&<a className="btn btn-sm" href={'#/topico/'+t.id+'?aba=questoes'}>Questões</a>}{!t.has_lesson&&<a className="btn btn-sm" href={'#/topico/'+t.id}>Abrir tópico</a>}</div></div>)}</section>})}
+        </section>
+      })}
+      {!groups.length&&<div className="panel pad-lg muted">Nenhuma aula encontrada. Altere os filtros ou a busca.</div>}
+    </div>}
+    <section className="panel pad-lg stack"><h2>Ferramentas de aprendizagem</h2><div className="row wrap"><a className="btn" href="#/biblioteca">Biblioteca e favoritos</a><a className="btn" href="#/associacoes">Associações interativas</a><a className="btn" href="#/missao">Missão guiada opcional</a><a className="btn" href="#/mapa">Mapa de conhecimentos</a></div></section>
+  </div>
 }
 
 export function Loading() { return <div className="page"><Spinner label="Carregando…" /></div> }
