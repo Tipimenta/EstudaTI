@@ -2547,8 +2547,18 @@ def test_pratica_reforcos_v16_a_v23_integridade_e_instalacao():
             assert q["rationales"]["ABCD".index(q["answer"])]==q["explanation"]
         assert getattr(seed,f"seed_birigui_pratica_v{version}_once")()["installed"] is False
         with tx() as db:
-            assert db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
-                WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(module.SOURCE,role["id"]))==count
+            installed=db.q("""SELECT q.statement,q.fingerprint FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
+                WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(module.SOURCE,role["id"]))
+            if len(installed)!=count:
+                from db import fingerprint
+                seen={x["fingerprint"] for x in installed}
+                missing=[]
+                for title,q in rows:
+                    fp=fingerprint(q["statement"],q["options"])
+                    if fp not in seen:
+                        collision=db.one("SELECT statement,source,topic_id FROM questions WHERE fingerprint=?",(fp,))
+                        missing.append((title,q["statement"],collision))
+                assert len(installed)==count, (version,missing)
         total+=count
     assert total==216
 
