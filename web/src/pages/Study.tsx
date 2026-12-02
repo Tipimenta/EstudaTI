@@ -2,7 +2,7 @@ import { matchingVisuals } from '../visual/catalog'
 import { LessonVisual } from '../components/LessonVisual'
 import { saveOfflineLesson, type OfflineLesson } from '../offline'
 import { LessonAudio } from '../components/LessonAudio'
-import { LessonToolkit, type GlossaryTerm, type Comparison, type Prerequisite, type Retention } from '../components/LessonToolkit'
+import { LessonToolkit, AccessChallenge, type AccessCase, type GlossaryTerm, type Comparison, type Prerequisite, type Retention } from '../components/LessonToolkit'
 import { GuidedIntro, LessonText, QuickRecall, SourceReview, narratedGuide, type GuidedLesson, type LessonSourceReview } from '../components/GuidedLesson'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { api, go, pct, plural, prefetch, queryParam, STATUS_LABEL, useApi } from '../lib'
@@ -11,7 +11,7 @@ import { FlashcardSession, FlashcardTurn, FlashRecallSummary, PracticeSession, Q
 
 type TopicData = {
   id: number; name: string; subject: string; subject_id: number; done: boolean; notes: string; ai: boolean
-  lesson: { body: string; summary: string; minutes: number; origin: string; editorial_revision?: string; guided?: GuidedLesson | null; source_review?: LessonSourceReview | null; glossary?: GlossaryTerm[]; comparison?: Comparison | null; recall_cards?: {id:number;front:string;back:string}[] } | null
+  lesson: { body: string; summary: string; minutes: number; origin: string; editorial_revision?: string; guided?: GuidedLesson | null; source_review?: LessonSourceReview | null; glossary?: GlossaryTerm[]; comparison?: Comparison | null; access_challenge?: AccessCase | null; recall_cards?: {id:number;front:string;back:string}[] } | null
   stats: { status: string; accuracy: number | null; answered: number; attempts: number; study_days: number; stable_cards: number; next_step: string }
   n_questions: number; n_cards: number
   prerequisites?: Prerequisite[]; retention?: Retention
@@ -149,6 +149,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
             <LessonVisual key={id} name={data.name}/>
             {data.lesson.source_review&&<SourceReview key={'source-'+id} review={data.lesson.source_review}/>}
             <LessonText key={id} body={data.lesson.body} topicId={id} userId={userId} cards={data.lesson.recall_cards}/>
+            {data.lesson.access_challenge&&<AccessChallenge key={'access-'+id} exercise={data.lesson.access_challenge}/>}
             {!!data.lesson.recall_cards?.length&&<QuickRecall key={id} cards={data.lesson.recall_cards}/>}
           </div>
           <button className="btn btn-sm" disabled={savingFavorite} onPointerDown={e=>e.preventDefault()} onClick={()=>{const s=window.getSelection();const v=s?.toString().trim()||"";if(!v||v.length>500||!s?.anchorNode||!s.focusNode||!articleRef.current?.contains(s.anchorNode)||!articleRef.current.contains(s.focusNode)){libraryToast("Selecione um trecho de até 500 caracteres dentro da aula.",true);return}void bookmark(v)}}>Salvar trecho selecionado</button>
