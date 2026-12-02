@@ -2268,6 +2268,36 @@ def test_game_recompensa_repetida_e_virada():
             assert w["crystals"]==19 and w["lives"]==0
             assert w["counts"]["question"]==1
 
+def test_discursive_v25_free_and_validated_feedback():
+    import ai
+    from unittest.mock import patch
+    enroll(ALUNO)
+    items=c.get("/api/discursivas",headers=ALUNO).get_json()["items"]
+    did=items[0]["id"]
+    answer="Uma resposta de treino com conteúdo técnico e justificativa para análise."
+    with patch.object(ai,"grade_discursive",side_effect=AssertionError("Não chamar IA")):
+        response=c.post(f"/api/discursivas/{did}/answer",headers=ALUNO,json={"text":answer,"use_ai":False})
+    assert response.status_code==200
+    result=response.get_json()
+    assert result["score"] is None and result["feedback"]["method"]=="self_review"
+    assert result["feedback"]["criteria"]
+    assert all(x["score"] is None for x in result["feedback"]["criteria"])
+    assert c.post(f"/api/discursivas/{did}/answer",headers=ALUNO,json={"text":"a"*12001}).status_code==400
+    with patch.object(ai,"complete_json",return_value={"score":8,"criteria":[
+        {"name":"Conceito","score":8,"evidence":"conteúdo técnico"},
+        {"name":"Justificativa","score":99,"evidence":"trecho inventado"}]}):
+        feedback=ai.grade_discursive("Enunciado",[],"Modelo",answer)
+    assert feedback["criteria"][0]["evidence"]=="conteúdo técnico"
+    assert feedback["criteria"][1]["evidence"]==""
+    assert feedback["criteria"][1]["score"] is None
+    with patch.object(ai,"complete_json",return_value={"score":11}):
+        try:
+            ai.grade_discursive("Enunciado",[],"Modelo",answer)
+        except ai.ApiError as e:
+            assert e.status==502
+        else:
+            raise AssertionError("Nota inválida aceita")
+
 if __name__ == "__main__":
     import inspect
 
