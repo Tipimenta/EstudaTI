@@ -707,30 +707,58 @@ def norm(value: str) -> str:
     return "".join(c for c in s if not unicodedata.combining(c)).lower()
 
 
+def question_quality(row: dict) -> tuple[bool, bool]:
+    """Validação estrutural, não certificação do conteúdo ou do gabarito."""
+    from db import loads
+
+    def four_distinct(value):
+        items = loads(value, [])
+        return (isinstance(items, list) and len(items) == 4
+                and all(isinstance(x, str) and x.strip() for x in items)
+                and len({" ".join(x.split()).casefold() for x in items}) == 4)
+
+    valid = (isinstance(row["answer"], str) and row["answer"] in ("A", "B", "C", "D")
+             and bool((row["statement"] or "").strip()) and four_distinct(row["options"]))
+    reasoned = (valid and bool((row["explanation"] or "").strip())
+                and four_distinct(row["rationales"]))
+    return valid, reasoned
+
+
 def audit_items(db, role_id: int) -> dict:
     rows = db.q("""
         SELECT t.id, t.name AS topic, s.name AS subject,
-               LENGTH(COALESCE(l.body,'')) AS content_chars,
-               (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id
-                  AND q.kind='multipla' AND q.status='publicada' AND q.answer<>'X') AS questions,
-               (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id
-                  AND q.kind='multipla' AND q.status='publicada' AND q.answer<>'X' AND q.rationales NOT IN ('','[]')) AS reasoned,
+               (SELECT MAX(LENGTH(COALESCE(l.body,''))) FROM lessons l
+                  WHERE l.topic_id=t.id AND l.status='publicado') AS content_chars,
                (SELECT COUNT(*) FROM flashcards f WHERE f.topic_id=t.id
                   AND f.status='publicada') AS cards
         FROM role_topics rt
         JOIN topics t ON t.id=rt.topic_id
         JOIN subjects s ON s.id=t.subject_id
-        LEFT JOIN lessons l ON l.topic_id=t.id AND l.status='publicado'
         WHERE rt.role_id=?
         ORDER BY t.position,t.id
     """, (role_id,))
+    counts = {r["id"]: {"questions": 0, "reasoned": 0, "invalid_questions": 0} for r in rows}
+    # Uma consulta para a trilha inteira, sem expor enunciados/gabaritos na resposta.
+    for q in db.q("""
+        SELECT q.topic_id,q.statement,q.answer,q.options,q.explanation,q.rationales
+        FROM role_topics rt JOIN questions q ON q.topic_id=rt.topic_id
+        WHERE rt.role_id=? AND q.kind='multipla' AND q.status='publicada'
+          AND q.answer<>'X'
+    """, (role_id,)):
+        valid, reasoned = question_quality(q)
+        bucket = counts[q["topic_id"]]
+        bucket["questions"] += int(valid)
+        bucket["reasoned"] += int(reasoned)
+        bucket["invalid_questions"] += int(not valid)
+    for r in rows:
+        r.update(counts[r["id"]])
     from .birigui_pratica_v1 import NOTES
     from .birigui_atualidades_v1 import ROWS
     editorial={name:{"date":"2026-12-01","source":url,"kind":"tecnologia/legislação"} for name,code,url,note in NOTES}
     editorial.update({r["topic"]:{"date":"2026-12-01","source":r["url"],"kind":"atualidades"} for r in ROWS})
     from .aulas_guiadas import guide_for
     from .aulas_revisao_fontes import review_for
-    inventory=[{"id":r["id"],"name":r["topic"],"subject":r["subject"],"questions":r["questions"],"reasoned":r["reasoned"],"has_lesson":bool(r["content_chars"]),"guided":bool(r["content_chars"] and guide_for(r["topic"])),"source_checked":bool(r["content_chars"] and review_for(r["topic"])),"review":editorial.get(r["topic"])} for r in rows]
+    inventory=[{"id":r["id"],"name":r["topic"],"subject":r["subject"],"questions":r["questions"],"reasoned":r["reasoned"],"invalid_questions":r["invalid_questions"],"has_lesson":bool(r["content_chars"]),"guided":bool(r["content_chars"] and guide_for(r["topic"])),"source_checked":bool(r["content_chars"] and review_for(r["topic"])),"review":editorial.get(r["topic"])} for r in rows]
     inventory.sort(key=lambda r:(r["questions"],r["subject"],r["name"]))
     sections = []
     for area, items in OFFICIAL_SECTIONS.items():
@@ -773,6 +801,10 @@ def audit_items(db, role_id: int) -> dict:
     all_items = [item for section in sections for item in section["items"]]
     return {
         "sections": sections, "total": len(all_items), "inventory":inventory,
+        "valid_questions":sum(t["questions"] for t in inventory),
+        "fully_reasoned_questions":sum(t["reasoned"] for t in inventory),
+        "invalid_questions":sum(t["invalid_questions"] for t in inventory),
+        "incomplete_rationales":sum(t["questions"]-t["reasoned"] for t in inventory),
         "guided_lessons":sum(t["guided"] for t in inventory),
         "source_checked_lessons":sum(t["source_checked"] for t in inventory),
         "adapted_lessons":sum(bool(t["guided"] and guide_for(t["name"]).get("adapted_from")) for t in inventory),
