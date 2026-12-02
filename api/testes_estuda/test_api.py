@@ -1398,7 +1398,8 @@ def test_conexoes_didaticas_e_meta_restante():
     assert any(a["id"] == "p-crase" for a in payload["associations"])
     ids = {t["id"] for t in topics}
     from conteudo.associacoes_v2 import ACTIVITIES_V2
-    activity_ids = {a["id"] for a in ACTIVITIES+ACTIVITIES_V2}
+    from conteudo.associacoes_v3 import ACTIVITIES_V3
+    activity_ids = {a["id"] for a in ACTIVITIES+ACTIVITIES_V2+ACTIVITIES_V3}
     for t in topics:
         links = connections_for(t, topics)
         assert all(x["id"] in ids and x["id"] != t["id"] for x in links["related"])
@@ -1564,6 +1565,21 @@ def test_cristais_vidas_e_diaria():
                 w=game.reward(db,uid,"question",300+n)
         assert w["daily_done"] and w["streak"]==1
     assert c.get("/api/study/game").status_code==401
+
+
+def test_associacoes_v3_300_e_variantes():
+    from api_associacoes import ALL_ACTIVITIES
+    from conteudo.associacoes_v3 import ACTIVITIES_V3
+    assert len(ALL_ACTIVITIES)==300
+    assert len({a["id"] for a in ALL_ACTIVITIES})==300
+    assert len({tuple(tuple(p) for p in a["pairs"]) for a in ACTIVITIES_V3})==228
+    enroll(ALUNO)
+    catalog=c.get("/api/associacoes",headers=ALUNO).get_json()
+    item=next(a for a in catalog["activities"] if a["id"]=="v3-aumento-01")
+    original=next(a for a in ACTIVITIES_V3 if a["id"]==item["id"])
+    answer=[item["right"].index(p[1]) for p in original["pairs"]]
+    assert c.post("/api/associacoes/answer",json={"id":item["id"],"answers":answer},headers=ALUNO).get_json()["correct"]
+    assert all("solution" not in a and "pairs" not in a for a in catalog["activities"])
 
 
 if __name__ == "__main__":

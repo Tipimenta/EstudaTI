@@ -1,6 +1,7 @@
 """Relações didáticas autorais: apenas títulos reais de tópicos publicados do cargo ativo."""
 from .associacoes_access import ACTIVITIES
 from .associacoes_v2 import ACTIVITIES_V2
+from .associacoes_v3 import ACTIVITIES_V3
 
 GROUPS = [
   [
@@ -221,7 +222,7 @@ def connections_for(topic, candidates):
         if activity_id in catalog:
             a = catalog[activity_id]
             activities[activity_id] = {"id": activity_id, "title": a["title"]}
-    for a in ACTIVITIES_V2:
+    for a in ACTIVITIES_V2+ACTIVITIES_V3:
         if title in a["topics"]:
             activities[a["id"]] = {"id":a["id"],"title":a["title"]}
             for row in candidates:
