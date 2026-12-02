@@ -1657,6 +1657,22 @@ def test_pmsp_deep_preserves_topics_and_adds_content():
             assert db.val("SELECT COUNT(*) FROM flashcards WHERE topic_id=?",(topic["id"],))>=4
 
 
+def test_birigui_pratica_v1():
+    from conteudo.birigui_pratica_v1 import build,NOTES,SOURCE
+    from conteudo.birigui_pratica_seed import seed_birigui_pratica_once
+    from db import tx
+    rows=build()
+    assert len(rows)==289
+    assert seed_birigui_pratica_once()["installed"] is False
+    assert all(len(q["options"])==len(q["rationales"])==4 and q["answer"] in "ABCD" for _,q in rows)
+    assert build()==rows
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==len(rows)
+        for title,code,url,note in NOTES:
+            body=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
+            assert note in body and url in body
+
+
 if __name__ == "__main__":
     import inspect
 

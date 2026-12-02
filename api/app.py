@@ -66,6 +66,10 @@ def create_app() -> Flask:
         deep=seed_pmsp_deep_once()
         if deep["installed"]:
             print(f"PM-SP aprofundamento: {deep}",flush=True)
+        from conteudo.birigui_pratica_seed import seed_birigui_pratica_once
+        practice=seed_birigui_pratica_once()
+        if practice["installed"]:
+            print(f"Birigui prática v1: {practice}",flush=True)
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 
     from api_admin import bp as admin_bp
