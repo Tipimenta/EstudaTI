@@ -2929,6 +2929,34 @@ def test_v67_baseline_estrutural_birigui_sem_exigir_expansao():
     assert not baseline_readiness({**audit,"inventory":[{**audit["inventory"][0],"questions":2}]})["structurally_ready"]
 
 
+def test_v69_revisao_didatica_24_aulas_preserva_conteudo():
+    from conteudo.aulas_clareza_v69 import PATCHES,repair,seed_clarity_v69_once
+    from db import tx
+    assert len(PATCHES)==len({p["title"] for p in PATCHES})==24
+    assert seed_clarity_v69_once()["installed"] is False
+    with tx() as db:
+        for p in PATCHES:
+            row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
+                           JOIN subjects s ON s.id=t.subject_id WHERE t.name=? AND s.name=? AND l.status='publicado'""",
+                       (p["title"],p["subject"]))
+            assert row and row["body"].count(p["new"])==1,p["title"]
+            assert "## Para que serve" in row["body"] and "## Resumo para revisar" in row["body"]
+            assert p["old"] not in row["body"]
+        assert repair(db)["updated"]==0
+        p=PATCHES[0]
+        row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
+                      JOIN subjects s ON s.id=t.subject_id WHERE t.name=? AND s.name=?""",(p["title"],p["subject"]))
+        original=row["body"].replace(p["new"],p["old"],1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(original,row["id"]))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==row["body"]
+        customized=original.replace(p["old"],"Explicação personalizada pelo editor.",1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(customized,row["id"]))
+        assert repair(db)["updated"]==0
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==customized
+        db.rollback()
+
+
 if __name__ == "__main__":
     import inspect
 
