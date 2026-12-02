@@ -1098,8 +1098,10 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
         ("ufac-2025-analista-ti-tipo1", 60, 5),
         ("ufj-2023-analista-ti-sistemas", 55, 5),
         ("crm-pa-2026-analista-ti-tipo1", 50, 4),
+        ("apiai-2024-assistente-ti", 50, 4),
     ]
-    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5]
+    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0]
+    assert PAPERS[-1]["answer_key"] == "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
     assert PAPERS[0]["answer_key"][0] == "D"
     assert PAPERS[0]["answer_key"][2] == "X"
     assert PAPERS[0]["answer_key"][18] == "X"
@@ -1111,7 +1113,7 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
                x["key_url"].startswith("https://anexos") for x in PAPERS)
     assert c.get("/api/provas-access").status_code == 401
     data = c.get("/api/provas-access", headers=ALUNO).get_json()
-    assert len(data["papers"]) == 4
+    assert len(data["papers"]) == 5
     assert all("answer_key" not in p and "key_url" not in p for p in data["papers"])
     assert all(p["total"] in (50, 55, 60) for p in data["papers"])
 
