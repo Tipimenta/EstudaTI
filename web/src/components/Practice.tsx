@@ -203,49 +203,118 @@ export function PracticeSession({ load, title, onExit, aiEnabled, context = 'tre
 
 export type Card = { id: number; front: string; back: string; topic?: string; subject?: string }
 
-/** Flashcards com nota de 0 a 3 (repetição espaçada). */
-export function FlashcardSession({ cards, onDone }: { cards: Card[]; onDone?: () => void }) {
-  const [i, setI] = useState(0)
+type GradeChoice = { grade: number; due: string; interval_days: number; unchanged: boolean }
+type GradePreview = { today: string; choices: GradeChoice[] }
+const CARD_GRADES = [
+  { label: 'Não lembrei', description: 'Errei ou não sabia', color: 'forgot' },
+  { label: 'Lembrei com dificuldade', description: 'Precisei fazer esforço', color: 'hard' },
+  { label: 'Lembrei', description: 'Respondi corretamente', color: 'good' },
+  { label: 'Dominei', description: 'Respondi sem hesitar', color: 'easy' },
+]
+function cardDate(due: string) {
+  const [y,m,d] = due.split('-')
+  return d+'/'+m+'/'+y
+}
+function previewLabel(choice: GradeChoice, today: string) {
+  const days = Math.round((Date.parse(choice.due)-Date.parse(today))/86400000)
+  const label = days < 0 ? 'Revisão vencida' : days === 0 ? 'Hoje' : days === 1 ? 'Amanhã' : 'Em '+days+' dias'
+  return label+' · '+cardDate(choice.due)
+}
+
+/** Única interface de avaliação para aula, missão, biblioteca e revisão diária. */
+export function FlashcardTurn({ card, retry = false, onGrade }: { card: Card; retry?: boolean; onGrade: (grade: number) => void }) {
   const [show, setShow] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [preview, setPreview] = useState<GradePreview | null>(null)
+  const [previewError, setPreviewError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const lock = useRef(false)
   const toast = useToast()
-  useEffect(() => { setI(0); setShow(false) }, [cards])
-  if (!cards.length) return <div className="panel"><Empty title="Sem flashcards">Este tópico ainda não tem cartões.</Empty></div>
-  if (i >= cards.length) {
-    return (
-      <div className="panel pad-lg stack">
-        <h2>Cartões revisados</h2>
-        <p className="muted">Cada cartão volta na data certa para você não esquecer.</p>
-        <div className="row wrap"><button className="btn" onClick={() => { setI(0); setShow(false) }}>Revisar de novo</button>{onDone && <button className="btn btn-primary" onClick={onDone}>Continuar</button>}</div>
-      </div>
-    )
-  }
-  const c = cards[i]
+  useEffect(() => {
+    if (!show || retry) return
+    let active = true
+    setPreview(null); setPreviewError(false)
+    api<GradePreview>(`/flashcards/${card.id}/preview`).then(r => { if(active) setPreview(r) }).catch(() => { if(active) setPreviewError(true) })
+    return () => { active = false }
+  }, [card.id, show, retry, attempt])
   async function grade(g: number) {
     if (lock.current) return
     lock.current = true; setSaving(true)
-    try { await api(`/flashcards/${c.id}/grade`, { body: { grade: g } }); setShow(false); setI(i + 1) }
-    catch (e) { toast((e as Error).message, true) }
+    try {
+      if (!retry) {
+        const r = await api<{ due: string }>(`/flashcards/${card.id}/grade`, { body: { grade: g } })
+        toast('Próxima revisão: '+cardDate(r.due)+(g===0?' · Este cartão volta nesta sessão.':''))
+      }
+      onGrade(g)
+    } catch (e) { toast((e as Error).message, true) }
     finally { lock.current = false; setSaving(false) }
   }
-  return (
-    <div className="stack">
-      <div className="row spread"><p className="tiny muted">Cartão {i + 1} de {cards.length}</p>{c.subject && <span className="chip ink">{c.subject}</span>}</div>
-      <div className="panel flash">
-        <p className="front">{c.front}</p>
-        {show && <p className="back">{c.back}</p>}
-      </div>
-      {!show ? (
-        <button className="btn btn-primary btn-lg btn-block" onClick={() => setShow(true)} autoFocus>Mostrar resposta</button>
-      ) : (
-        <div className="grade-row">
-          <button className="btn" disabled={saving} onClick={() => grade(0)}>Errei<small>amanhã</small></button>
-          <button className="btn" disabled={saving} onClick={() => grade(1)}>Difícil<small>em breve</small></button>
-          <button className="btn" disabled={saving} onClick={() => grade(2)}>Bom<small>alguns dias</small></button>
-          <button className="btn" disabled={saving} onClick={() => grade(3)}>Fácil<small>mais tarde</small></button>
-        </div>
-      )}
+  return <div className="stack">
+    <div className="flash-instruction small">
+      <strong>{retry ? 'Segunda chance' : 'Como usar o flashcard'}</strong>
+      <p>{retry ? 'Tente lembrar sem consultar. Este reforço não altera a revisão já agendada nem gera nova recompensa.' : 'Responda mentalmente antes de revelar. Depois, escolha o botão que representa sua lembrança real.'}</p>
     </div>
-  )
+    <div className="panel flash">
+      {card.subject && <p className="tiny muted" style={{ marginBottom: 12 }}>{card.subject}</p>}
+      <p className="front">{card.front}</p>
+      {show && <p className="back">{card.back}</p>}
+    </div>
+    {!show ? <button className="btn btn-primary btn-lg btn-block" onClick={() => setShow(true)}>Mostrar resposta</button> : <>
+      <p className="small" style={{fontWeight:600}}>Quanto você conseguiu lembrar?</p>
+      <div className="grade-row flash-grade-row" role="group" aria-label="Avalie sua lembrança">
+        {CARD_GRADES.map((g,i) => {
+          const choice = preview?.choices.find(c=>c.grade===i)
+          return <button key={g.color} type="button" className={'btn flash-grade '+g.color} disabled={saving} onClick={()=>grade(i)}>
+            <strong>{g.label}</strong><small>{g.description}</small>
+            <small>{retry ? 'Reforço local' : choice && preview ? previewLabel(choice,preview.today) : previewError ? 'Data ao salvar' : 'Calculando data…'}</small>
+            {!retry && i===0 && <small>+ reforço nesta sessão</small>}
+          </button>
+        })}
+      </div>
+      {!retry && previewError && <div className="row wrap small"><span>Não foi possível consultar as datas.</span><button className="btn btn-sm" onClick={()=>setAttempt(n=>n+1)}>Tentar novamente</button></div>}
+      {!retry && preview?.choices.some(c=>c.unchanged) && <p className="tiny muted">Treino antecipado: respostas positivas preservam a data existente.</p>}
+    </>}
+  </div>
+}
+
+export function FlashRecallSummary({ grades }: { grades: number[] }) {
+  if (!grades.length) return null
+  const confident = grades.filter(g=>g>=2).length
+  const percent = Math.round(100*confident/grades.length)
+  return <div className="stack" style={{gap:6}}>
+    <div className="row spread small"><strong>Lembrança segura nesta sessão</strong><strong>{percent}%</strong></div>
+    <progress className="flash-recall-meter" max={100} value={percent} aria-label="Lembrança segura nesta sessão"/>
+    <p className="tiny muted">{confident} de {grades.length} cartões avaliados como Lembrei ou Dominei na primeira tentativa. Não equivale ao domínio definitivo da matéria.</p>
+  </div>
+}
+
+type CardTurn = { card: Card; retry: boolean }
+export function FlashcardSession({ cards, onDone }: { cards: Card[]; onDone?: () => void }) {
+  const [queue, setQueue] = useState<CardTurn[]>(()=>cards.map(card=>({card,retry:false})))
+  const [i, setI] = useState(0)
+  const [grades,setGrades] = useState<number[]>([])
+  const [reinforced,setReinforced] = useState(0)
+  const [stillHard,setStillHard] = useState(0)
+  function reset() { setQueue(cards.map(card=>({card,retry:false}))); setI(0); setGrades([]); setReinforced(0); setStillHard(0) }
+  useEffect(() => { setQueue(cards.map(card=>({card,retry:false}))); setI(0); setGrades([]); setReinforced(0); setStillHard(0) }, [cards])
+  if (!cards.length) return <div className="panel"><Empty title="Sem flashcards" action={onDone ? <button className="btn btn-primary" onClick={onDone}>Continuar</button> : undefined}>Este tópico ainda não tem cartões.</Empty></div>
+  if (i >= queue.length) return <div className="panel pad-lg stack">
+    <h2>Cartões revisados</h2>
+    <FlashRecallSummary grades={grades}/>
+    {reinforced>0 && <p className="small">{reinforced} cartão(ões) retomado(s) nesta sessão. {stillHard>0 ? stillHard+' ainda precisa(m) de reforço. ' : ''}Os erros continuam agendados para a próxima revisão.</p>}
+    <div className="row wrap"><button className="btn" onClick={reset}>Revisar de novo</button>{onDone && <button className="btn btn-primary" onClick={onDone}>Continuar</button>}</div>
+  </div>
+  const turn = queue[i]
+  function advance(g: number) {
+    if (!turn.retry) {
+      setGrades(prev=>[...prev,g])
+      if (g===0) setQueue(prev=>[...prev,{card:turn.card,retry:true}])
+    } else { setReinforced(n=>n+1); if(g<2) setStillHard(n=>n+1) }
+    setI(n=>n+1)
+  }
+  return <div className="stack">
+    <div className="row spread"><p className="tiny muted">{turn.retry ? 'Reforço de cartões errados' : 'Cartão '+(i+1)+' de '+cards.length}</p><span className="tiny muted">{grades.length}/{cards.length} avaliados</span></div>
+    <FlashRecallSummary grades={grades}/>
+    <FlashcardTurn key={i+'-'+turn.card.id} card={turn.card} retry={turn.retry} onGrade={advance}/>
+  </div>
 }
