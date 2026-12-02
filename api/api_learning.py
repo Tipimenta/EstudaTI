@@ -207,3 +207,30 @@ def game_weekly_claim():
     key=str((request.get_json(silent=True) or {}).get("id",""))
     with tx() as db:
         return game.claim_weekly(db,g.user["id"],key)
+
+@bp.post("/visual/answer")
+@login_required
+def visual_answer():
+    from conteudo.visual_rewards import CATALOG
+    import game
+    b=request.get_json(silent=True) or {}
+    key,chosen=b.get("id"),b.get("chosen")
+    if not isinstance(key,str) or type(chosen) is not int or chosen not in range(4):
+        raise ApiError(400,"Resposta visual inválida.")
+    q=CATALOG.get(key)
+    if not q:
+        raise ApiError(404,"Desafio não encontrado.")
+    uid=g.user["id"]
+    with tx() as db:
+        rid=active_enrollment(db,uid)["role_id"]
+        names={r["name"].split(" · ")[-1] for r in db.q("""SELECT t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id JOIN lessons l ON l.topic_id=t.id AND l.status='publicado' WHERE rt.role_id=?""",(rid,))}
+        if not names.intersection(q["topics"]):
+            raise ApiError(404,"Desafio indisponível na trilha atual.")
+        game.lock_wallet(db,uid)
+        correct=chosen==q["correct"]
+        earned=0
+        if correct and not db.one("SELECT item_key FROM study_rewards WHERE user_id=? AND kind='visual' AND item_key=?",(uid,key)):
+            earned=3
+            db.x("INSERT INTO study_rewards(user_id,kind,item_key,day,amount) VALUES (?,?,?,?,?)",(uid,"visual",key,game.local_day().isoformat(),earned))
+            db.x("UPDATE study_wallet SET crystals=crystals+? WHERE user_id=?",(earned,uid))
+        return {"correct":correct,"answer":q["correct"],"explanation":q["explanation"],"earned":earned}

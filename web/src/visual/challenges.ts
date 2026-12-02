@@ -434,5 +434,385 @@ export const challenges:Challenge[]=[
       "Falha antes do crédito",
       "?"
     ]
+  },
+  {
+    "id": "signs",
+    "prompt": "Quanto vale −5 + 3?",
+    "options": [
+      "−2",
+      "−8",
+      "2",
+      "8"
+    ],
+    "correct": 0,
+    "explanation": "Partindo de −5 e avançando três unidades, chega-se a −2.",
+    "kind": "flow",
+    "values": [
+      "−5",
+      "0",
+      "+3",
+      "−5 + 3"
+    ]
+  },
+  {
+    "id": "mmc",
+    "prompt": "Alarmes tocam a cada 4 e 6 minutos. Quando coincidem novamente?",
+    "options": [
+      "6 min",
+      "10 min",
+      "12 min",
+      "24 min"
+    ],
+    "correct": 2,
+    "explanation": "O MMC de 4 e 6 é 12.",
+    "kind": "flow",
+    "values": [
+      "4",
+      "6",
+      "12",
+      "24"
+    ]
+  },
+  {
+    "id": "metric",
+    "prompt": "Quanto é 2,5 m² em cm²?",
+    "options": [
+      "250",
+      "2.500",
+      "25.000",
+      "250.000"
+    ],
+    "correct": 2,
+    "explanation": "1 m² = 10.000 cm².",
+    "kind": "flow",
+    "values": [
+      "km → m",
+      "m → cm",
+      "cm → mm",
+      "m² → cm²"
+    ]
+  },
+  {
+    "id": "systems",
+    "prompt": "Se x + y = 10 e x − y = 2, qual é y?",
+    "options": [
+      "2",
+      "4",
+      "6",
+      "8"
+    ],
+    "correct": 1,
+    "explanation": "Somando, x = 6. Logo y = 4.",
+    "kind": "flow",
+    "values": [
+      "x + y = 10",
+      "x − y = 2",
+      "2x = 12",
+      "x = 6, y = 4"
+    ]
+  },
+  {
+    "id": "agreement",
+    "prompt": "Qual frase está adequada à norma-padrão?",
+    "options": [
+      "Houveram dúvidas.",
+      "Fazem três meses.",
+      "Existem dúvidas.",
+      "Existe problemas."
+    ],
+    "correct": 2,
+    "explanation": "Existir concorda com sujeito plural.",
+    "kind": "flow",
+    "values": [
+      "As fichas",
+      "estão",
+      "anexas",
+      "Houve dúvidas"
+    ]
+  },
+  {
+    "id": "regency",
+    "prompt": "Qual frase usa a regência padrão de preferir?",
+    "options": [
+      "Prefiro café do que chá.",
+      "Prefiro mais café que chá.",
+      "Prefiro café a chá.",
+      "Prefiro café para chá."
+    ],
+    "correct": 2,
+    "explanation": "Preferir uma coisa a outra.",
+    "kind": "flow",
+    "values": [
+      "Gostar",
+      "Obedecer",
+      "Assistir",
+      "Preferir"
+    ]
+  },
+  {
+    "id": "pronouns",
+    "prompt": "Em Não me disseram, qual é a colocação?",
+    "options": [
+      "Ênclise",
+      "Mesóclise",
+      "Próclise",
+      "Voz passiva"
+    ],
+    "correct": 2,
+    "explanation": "O pronome antecede o verbo.",
+    "kind": "flow",
+    "values": [
+      "Não me avisaram",
+      "Avisaram-me",
+      "Avisar-me-ão",
+      "Quem me chamou?"
+    ]
+  },
+  {
+    "id": "literal",
+    "prompt": "Em A resposta foi clara, o melhor sinônimo é:",
+    "options": [
+      "Brilhante fisicamente",
+      "Compreensível",
+      "Gelada",
+      "Vazia"
+    ],
+    "correct": 1,
+    "explanation": "A resposta é compreensível.",
+    "kind": "flow",
+    "values": [
+      "Água fria",
+      "Banho de água fria",
+      "Fala clara",
+      "Sala clara"
+    ]
+  },
+  {
+    "id": "population",
+    "prompt": "Uma cidade tem 100 mil habitantes e 200 km². Qual a densidade?",
+    "options": [
+      "200",
+      "500",
+      "2.000",
+      "50.000"
+    ],
+    "correct": 1,
+    "explanation": "100.000 / 200 = 500 hab/km².",
+    "kind": "flow",
+    "values": [
+      "100 mil habitantes",
+      "200 km²",
+      "500 hab/km²",
+      "70% urbanos"
+    ]
+  },
+  {
+    "id": "urban",
+    "prompt": "Qual indicador mede a parcela de residentes urbanos?",
+    "options": [
+      "PIB",
+      "Taxa de urbanização",
+      "Densidade",
+      "Natalidade"
+    ],
+    "correct": 1,
+    "explanation": "Taxa de urbanização é a proporção de residentes urbanos.",
+    "kind": "flow",
+    "values": [
+      "Produção",
+      "Circulação",
+      "Cidades",
+      "Desigualdade"
+    ]
+  },
+  {
+    "id": "wars",
+    "prompt": "Qual evento pertence a 1919?",
+    "options": [
+      "Criação da ONU",
+      "Tratado de Versalhes",
+      "Dissolução da URSS",
+      "Início da Guerra Fria"
+    ],
+    "correct": 1,
+    "explanation": "Versalhes foi assinado em 1919.",
+    "kind": "flow",
+    "values": [
+      "1914",
+      "1919",
+      "1939",
+      "1945"
+    ]
+  },
+  {
+    "id": "coldwar",
+    "prompt": "Qual marco ocorreu em 1989?",
+    "options": [
+      "Criação da ONU",
+      "Tratado de Versalhes",
+      "Queda do Muro de Berlim",
+      "Início da Segunda Guerra"
+    ],
+    "correct": 2,
+    "explanation": "O muro caiu em novembro de 1989.",
+    "kind": "flow",
+    "values": [
+      "EUA e URSS",
+      "Corrida espacial",
+      "1989",
+      "1991"
+    ]
+  },
+  {
+    "id": "watershed",
+    "prompt": "Qual medida ajuda a reduzir erosão das margens?",
+    "options": [
+      "Remover vegetação",
+      "Recuperar mata ciliar",
+      "Impermeabilizar toda a bacia",
+      "Lançar resíduos"
+    ],
+    "correct": 1,
+    "explanation": "A vegetação protege e estabiliza as margens.",
+    "kind": "flow",
+    "values": [
+      "Nascente",
+      "Afluente",
+      "Mata ciliar",
+      "Foz"
+    ]
+  },
+  {
+    "id": "windows",
+    "prompt": "Qual atalho copia um arquivo?",
+    "options": [
+      "Ctrl+X",
+      "Ctrl+C",
+      "Ctrl+V",
+      "Ctrl+Z"
+    ],
+    "correct": 1,
+    "explanation": "Ctrl+C copia.",
+    "kind": "flow",
+    "values": [
+      "Arquivo",
+      "Pasta",
+      "Copiar",
+      "Recortar e colar"
+    ]
+  },
+  {
+    "id": "word",
+    "prompt": "Qual recurso inicia página sem vários Enters?",
+    "options": [
+      "Tabulação",
+      "Quebra de página",
+      "Negrito",
+      "Localizar"
+    ],
+    "correct": 1,
+    "explanation": "A quebra insere divisão explícita.",
+    "kind": "flow",
+    "values": [
+      "Parágrafo",
+      "Estilos",
+      "Quebra de página",
+      "Cabeçalho"
+    ]
+  },
+  {
+    "id": "slides",
+    "prompt": "Qual recurso atua entre dois slides?",
+    "options": [
+      "Animação de objeto",
+      "Transição",
+      "Sublinhado",
+      "Filtro"
+    ],
+    "correct": 1,
+    "explanation": "Transição é a passagem entre slides.",
+    "kind": "flow",
+    "values": [
+      "Layout",
+      "Tema",
+      "Transição",
+      "Animação"
+    ]
+  },
+  {
+    "id": "collab",
+    "prompt": "Para consultar sem editar, qual acesso é suficiente?",
+    "options": [
+      "Editor",
+      "Proprietário",
+      "Leitor",
+      "Administrador global"
+    ],
+    "correct": 2,
+    "explanation": "Leitura é a permissão mínima adequada.",
+    "kind": "flow",
+    "values": [
+      "Proprietário",
+      "Editor",
+      "Leitor",
+      "Reunião"
+    ]
+  },
+  {
+    "id": "quantifiers",
+    "prompt": "Qual é a negação de Todos os alunos estudaram?",
+    "options": [
+      "Nenhum estudou.",
+      "Algum aluno não estudou.",
+      "Todos faltaram.",
+      "Algum aluno estudou."
+    ],
+    "correct": 1,
+    "explanation": "Basta um contraexemplo.",
+    "kind": "flow",
+    "values": [
+      "Todo A é B",
+      "Existe A que não é B",
+      "Existe A que é B",
+      "Nenhum A é B"
+    ]
+  },
+  {
+    "id": "normalization",
+    "prompt": "Que problema a normalização busca reduzir?",
+    "options": [
+      "Criptografia",
+      "Anomalias de atualização",
+      "Latência de rede",
+      "Autenticação"
+    ],
+    "correct": 1,
+    "explanation": "Dependências mal modeladas causam anomalias.",
+    "kind": "flow",
+    "values": [
+      "1FN",
+      "2FN",
+      "3FN",
+      "Resultado"
+    ]
+  },
+  {
+    "id": "scrum",
+    "prompt": "Qual evento inspeciona o resultado com interessados?",
+    "options": [
+      "Daily Scrum",
+      "Sprint Review",
+      "Retrospective",
+      "Refinamento"
+    ],
+    "correct": 1,
+    "explanation": "Sprint Review inspeciona resultado e adapta trabalho futuro.",
+    "kind": "flow",
+    "values": [
+      "Planning",
+      "Daily",
+      "Review",
+      "Retrospective"
+    ]
   }
 ]

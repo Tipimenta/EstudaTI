@@ -1628,6 +1628,22 @@ def test_desafios_semanais_sem_recompensa_duplicada():
     assert c.get("/api/study/game/weekly").status_code==401
 
 
+def test_visual_reward_once_and_scoped():
+    from db import tx
+    enroll(ALUNO)
+    uid=c.get("/api/me",headers=ALUNO).get_json()["user"]["id"]
+    with tx() as db:
+        db.x("DELETE FROM study_rewards WHERE user_id=? AND kind='visual'",(uid,))
+    wrong=c.post("/api/study/visual/answer",headers=ALUNO,json={"id":"crase","chosen":0})
+    assert wrong.status_code==200,wrong.get_json()
+    assert wrong.get_json()["earned"]==0
+    first=c.post("/api/study/visual/answer",headers=ALUNO,json={"id":"crase","chosen":2})
+    assert first.get_json()["earned"]==3
+    assert c.post("/api/study/visual/answer",headers=ALUNO,json={"id":"crase","chosen":2}).get_json()["earned"]==0
+    assert c.post("/api/study/visual/answer",headers=ALUNO,json={"id":"invalid","chosen":1}).status_code==404
+    assert c.post("/api/study/visual/answer",json={"id":"crase","chosen":2}).status_code==401
+
+
 if __name__ == "__main__":
     import inspect
 

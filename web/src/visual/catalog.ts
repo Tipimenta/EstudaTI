@@ -950,6 +950,557 @@ export const resources:VisualResource[]=[
       ]
     ],
     "tip": "Nem toda relação é proporcional."
+  },
+  {
+    "id": "signs",
+    "title": "Reta numérica",
+    "kind": "diagrama",
+    "topics": [
+      "Inteiros: operações e propriedades"
+    ],
+    "steps": [
+      [
+        "−5",
+        "Cinco unidades à esquerda de zero."
+      ],
+      [
+        "0",
+        "Origem."
+      ],
+      [
+        "+3",
+        "Três unidades à direita."
+      ],
+      [
+        "−5 + 3",
+        "Avance três unidades: −2."
+      ]
+    ],
+    "tip": "Somar positivo desloca à direita."
+  },
+  {
+    "id": "mmc",
+    "title": "MMC: sincronização",
+    "kind": "animacao",
+    "topics": [
+      "Mínimo múltiplo comum"
+    ],
+    "steps": [
+      [
+        "4",
+        "Múltiplos: 4, 8, 12, 16…"
+      ],
+      [
+        "6",
+        "Múltiplos: 6, 12, 18…"
+      ],
+      [
+        "12",
+        "Primeiro múltiplo positivo comum."
+      ],
+      [
+        "24",
+        "Também comum, mas não mínimo."
+      ]
+    ],
+    "tip": "MMC sincroniza eventos periódicos."
+  },
+  {
+    "id": "metric",
+    "title": "Escada de unidades",
+    "kind": "animacao",
+    "topics": [
+      "Sistema métrico"
+    ],
+    "steps": [
+      [
+        "km → m",
+        "Multiplique por 1.000."
+      ],
+      [
+        "m → cm",
+        "Multiplique por 100."
+      ],
+      [
+        "cm → mm",
+        "Multiplique por 10."
+      ],
+      [
+        "m² → cm²",
+        "Multiplique por 10.000."
+      ]
+    ],
+    "tip": "O fator de área é o quadrado do fator linear."
+  },
+  {
+    "id": "systems",
+    "title": "Elimine uma incógnita",
+    "kind": "animacao",
+    "topics": [
+      "Sistema de equações do primeiro grau"
+    ],
+    "steps": [
+      [
+        "x + y = 10",
+        "Primeira condição."
+      ],
+      [
+        "x − y = 2",
+        "Segunda condição."
+      ],
+      [
+        "2x = 12",
+        "Some as equações."
+      ],
+      [
+        "x = 6, y = 4",
+        "Substitua e confira."
+      ]
+    ],
+    "tip": "A solução satisfaz ambas as condições."
+  },
+  {
+    "id": "agreement",
+    "title": "Concordância: encontre o núcleo",
+    "kind": "diagrama",
+    "topics": [
+      "Concordância verbal e nominal",
+      "Concordância verbal",
+      "Concordância nominal"
+    ],
+    "steps": [
+      [
+        "As fichas",
+        "Núcleo feminino plural."
+      ],
+      [
+        "estão",
+        "Verbo plural."
+      ],
+      [
+        "anexas",
+        "Adjetivo feminino plural."
+      ],
+      [
+        "Houve dúvidas",
+        "Haver existencial é impessoal."
+      ]
+    ],
+    "tip": "Identifique o núcleo do sujeito."
+  },
+  {
+    "id": "regency",
+    "title": "Verbos e complementos",
+    "kind": "diagrama",
+    "topics": [
+      "Regência verbal e nominal"
+    ],
+    "steps": [
+      [
+        "Gostar",
+        "Gosta de música."
+      ],
+      [
+        "Obedecer",
+        "Obedece à regra."
+      ],
+      [
+        "Assistir",
+        "Presenciar: assiste ao filme."
+      ],
+      [
+        "Preferir",
+        "Prefere café a chá."
+      ]
+    ],
+    "tip": "O sentido determina a regência."
+  },
+  {
+    "id": "pronouns",
+    "title": "Posição dos pronomes",
+    "kind": "diagrama",
+    "topics": [
+      "Colocação pronominal",
+      "Pronomes: referência, tratamento e colocação"
+    ],
+    "steps": [
+      [
+        "Não me avisaram",
+        "Próclise."
+      ],
+      [
+        "Avisaram-me",
+        "Ênclise."
+      ],
+      [
+        "Avisar-me-ão",
+        "Mesóclise."
+      ],
+      [
+        "Quem me chamou?",
+        "Próclise."
+      ]
+    ],
+    "tip": "Palavras negativas atraem próclise."
+  },
+  {
+    "id": "literal",
+    "title": "Literal ou figurado?",
+    "kind": "diagrama",
+    "topics": [
+      "Sentido próprio e figurado",
+      "Sinônimos e antônimos"
+    ],
+    "steps": [
+      [
+        "Água fria",
+        "Temperatura."
+      ],
+      [
+        "Banho de água fria",
+        "Decepção, em sentido figurado."
+      ],
+      [
+        "Fala clara",
+        "Compreensível."
+      ],
+      [
+        "Sala clara",
+        "Iluminada."
+      ]
+    ],
+    "tip": "O contexto define o sentido."
+  },
+  {
+    "id": "population",
+    "title": "Indicadores populacionais",
+    "kind": "diagrama",
+    "topics": [
+      "População brasileira",
+      "Birigui: população e indicadores municipais"
+    ],
+    "steps": [
+      [
+        "100 mil habitantes",
+        "População absoluta."
+      ],
+      [
+        "200 km²",
+        "Área."
+      ],
+      [
+        "500 hab/km²",
+        "Densidade."
+      ],
+      [
+        "70% urbanos",
+        "Taxa de urbanização."
+      ]
+    ],
+    "tip": "Densidade é uma média territorial."
+  },
+  {
+    "id": "urban",
+    "title": "Urbanização e economia",
+    "kind": "diagrama",
+    "topics": [
+      "Economia e urbanização do Brasil",
+      "Globalização e políticas neoliberais"
+    ],
+    "steps": [
+      [
+        "Produção",
+        "Indústria, agricultura, serviços."
+      ],
+      [
+        "Circulação",
+        "Logística e redes."
+      ],
+      [
+        "Cidades",
+        "Concentração de serviços e pessoas."
+      ],
+      [
+        "Desigualdade",
+        "Acesso desigual a infraestrutura."
+      ]
+    ],
+    "tip": "Crescimento econômico não elimina desigualdade automaticamente."
+  },
+  {
+    "id": "wars",
+    "title": "Linha do tempo das guerras",
+    "kind": "timeline",
+    "topics": [
+      "Primeira Guerra Mundial",
+      "Nazifascismo e Segunda Guerra Mundial"
+    ],
+    "steps": [
+      [
+        "1914",
+        "Início da Primeira Guerra."
+      ],
+      [
+        "1919",
+        "Tratado de Versalhes."
+      ],
+      [
+        "1939",
+        "Início da Segunda Guerra na Europa."
+      ],
+      [
+        "1945",
+        "Fim da guerra e criação da ONU."
+      ]
+    ],
+    "tip": "Estude o contexto de cada marco."
+  },
+  {
+    "id": "coldwar",
+    "title": "Guerra Fria: transformações",
+    "kind": "timeline",
+    "topics": [
+      "Guerra Fria",
+      "Nova ordem mundial e geopolítica"
+    ],
+    "steps": [
+      [
+        "EUA e URSS",
+        "Superpotências rivais."
+      ],
+      [
+        "Corrida espacial",
+        "Competição tecnológica."
+      ],
+      [
+        "1989",
+        "Queda do Muro de Berlim."
+      ],
+      [
+        "1991",
+        "Dissolução da URSS."
+      ]
+    ],
+    "tip": "A rivalidade incluiu conflitos indiretos."
+  },
+  {
+    "id": "watershed",
+    "title": "Bacia hidrográfica",
+    "kind": "diagrama",
+    "topics": [
+      "Natureza brasileira",
+      "Impactos ambientais no Brasil"
+    ],
+    "steps": [
+      [
+        "Nascente",
+        "Origem do curso de água."
+      ],
+      [
+        "Afluente",
+        "Deságua em outro rio."
+      ],
+      [
+        "Mata ciliar",
+        "Protege margens."
+      ],
+      [
+        "Foz",
+        "Local de deságue."
+      ]
+    ],
+    "tip": "Uma bacia reúne áreas drenadas pela mesma rede."
+  },
+  {
+    "id": "windows",
+    "title": "Arquivos no Windows",
+    "kind": "diagrama",
+    "topics": [
+      "Windows 10"
+    ],
+    "steps": [
+      [
+        "Arquivo",
+        "Unidade de conteúdo."
+      ],
+      [
+        "Pasta",
+        "Organiza arquivos."
+      ],
+      [
+        "Copiar",
+        "Cria cópia no destino."
+      ],
+      [
+        "Recortar e colar",
+        "Move o item."
+      ]
+    ],
+    "tip": "Excluir nem sempre é apagar definitivamente."
+  },
+  {
+    "id": "word",
+    "title": "Estrutura de documentos",
+    "kind": "diagrama",
+    "topics": [
+      "Word 2016"
+    ],
+    "steps": [
+      [
+        "Parágrafo",
+        "Unidade de texto."
+      ],
+      [
+        "Estilos",
+        "Padronizam títulos e corpo."
+      ],
+      [
+        "Quebra de página",
+        "Inicia nova página."
+      ],
+      [
+        "Cabeçalho",
+        "Área repetida conforme a seção."
+      ]
+    ],
+    "tip": "Use estilos para organizar documentos."
+  },
+  {
+    "id": "slides",
+    "title": "Apresentações",
+    "kind": "diagrama",
+    "topics": [
+      "PowerPoint 2016"
+    ],
+    "steps": [
+      [
+        "Layout",
+        "Organiza conteúdo."
+      ],
+      [
+        "Tema",
+        "Aparência global."
+      ],
+      [
+        "Transição",
+        "Efeito entre slides."
+      ],
+      [
+        "Animação",
+        "Efeito em objetos."
+      ]
+    ],
+    "tip": "Use efeitos para comunicar."
+  },
+  {
+    "id": "collab",
+    "title": "Colaboração e permissões",
+    "kind": "diagrama",
+    "topics": [
+      "Google Workspace",
+      "Microsoft Teams"
+    ],
+    "steps": [
+      [
+        "Proprietário",
+        "Controla arquivo conforme regras."
+      ],
+      [
+        "Editor",
+        "Modifica conteúdo."
+      ],
+      [
+        "Leitor",
+        "Consulta sem editar."
+      ],
+      [
+        "Reunião",
+        "Comunicação síncrona."
+      ]
+    ],
+    "tip": "Compartilhe apenas permissões necessárias."
+  },
+  {
+    "id": "quantifiers",
+    "title": "Negação de quantificadores",
+    "kind": "animacao",
+    "topics": [
+      "Negação de universal e existencial"
+    ],
+    "steps": [
+      [
+        "Todo A é B",
+        "Universal afirmativa."
+      ],
+      [
+        "Existe A que não é B",
+        "Negação da universal."
+      ],
+      [
+        "Existe A que é B",
+        "Existencial afirmativa."
+      ],
+      [
+        "Nenhum A é B",
+        "Negação da existencial."
+      ]
+    ],
+    "tip": "Negar todo não significa negar cada elemento."
+  },
+  {
+    "id": "normalization",
+    "title": "Normalização relacional",
+    "kind": "diagrama",
+    "topics": [
+      "Dependências funcionais e normalização 1FN/2FN/3FN"
+    ],
+    "steps": [
+      [
+        "1FN",
+        "Valores atômicos no modelo."
+      ],
+      [
+        "2FN",
+        "Sem dependências parciais de atributos não-chave."
+      ],
+      [
+        "3FN",
+        "Restringe dependências transitivas."
+      ],
+      [
+        "Resultado",
+        "Reduz anomalias."
+      ]
+    ],
+    "tip": "Normalizar não elimina toda duplicação física."
+  },
+  {
+    "id": "scrum",
+    "title": "Eventos Scrum",
+    "kind": "diagrama",
+    "topics": [
+      "Scrum: papéis, eventos, incremento e DoD",
+      "Scrum, Kanban, WIP e métricas de fluxo"
+    ],
+    "steps": [
+      [
+        "Planning",
+        "Define objetivo e plano."
+      ],
+      [
+        "Daily",
+        "Inspeciona progresso rumo ao objetivo."
+      ],
+      [
+        "Review",
+        "Inspeciona resultado com interessados."
+      ],
+      [
+        "Retrospective",
+        "Planeja melhorias."
+      ]
+    ],
+    "tip": "A Daily ocorre durante a Sprint."
   }
 ]
 export function matchingVisuals(name:string){const title=name.split(' · ').pop()?.trim();return resources.filter(r=>r.topics.includes(title||''))}
