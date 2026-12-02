@@ -2905,6 +2905,27 @@ def test_editorial_v66_corrige_15_justificativas_identificadas():
         db.rollback()
 
 
+def test_v67_baseline_estrutural_birigui_sem_exigir_expansao():
+    from conteudo.birigui_auditoria import audit_items,baseline_readiness
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx
+    with tx() as db:
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        audit=audit_items(db,rid)
+    result=audit["readiness"]
+    assert result["structurally_ready"],result["blocking"]
+    assert len(result["checks"])==9 and all(result["checks"].values())
+    assert result["topics_under_5"]>0 and result["topics_under_15"]>0
+    assert result["lessons_without_source_review"]>0
+    assert "não atesta correção factual" in result["notice"]
+    assert audit["valid_questions"]>=2131
+    assert baseline_readiness({**audit,"invalid_questions":1})["blocking"]==["questoes_validas"]
+    assert baseline_readiness({**audit,"incomplete_rationales":1})["blocking"]==["justificativas_completas"]
+    assert not baseline_readiness({**audit,"inventory":[]})["structurally_ready"]
+    assert not baseline_readiness({**audit,"inventory":[{**audit["inventory"][0],"questions":2}]})["structurally_ready"]
+
+
 if __name__ == "__main__":
     import inspect
 
