@@ -277,5 +277,11 @@ from .aulas_guiadas_v6 import MORE_GUIDES as SIXTH
 assert not set(GUIDES) & set(SIXTH)
 GUIDES.update(SIXTH)
 
+from .aulas_guiadas_v7 import MORE_GUIDES as SEVENTH
+from .aulas_guiadas_adaptadas import extend_guides
+assert not set(GUIDES) & set(SEVENTH)
+GUIDES.update(SEVENTH)
+extend_guides(GUIDES)
+
 def guide_for(title):
     return GUIDES.get(title)
