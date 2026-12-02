@@ -8,6 +8,20 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_PATH"] = os.path.join(_tmp, "test.sqlite3")
+# Por padrão, nunca herdar a URL de um banco real ao executar testes.
+# O modo PostgreSQL aceita exclusivamente o serviço descartável de CI.
+if os.getenv("ESTUDA_TEST_POSTGRES") == "1":
+    from urllib.parse import urlsplit
+    url = urlsplit(os.environ.get("DATABASE_URL", ""))
+    if not (url.scheme in ("postgresql", "postgres") and
+            url.hostname in ("127.0.0.1", "localhost") and url.port == 5432 and
+            url.path == "/estuda_ci" and url.username == "estuda_ci"):
+        raise RuntimeError("Testes PostgreSQL exigem o banco local descartável estuda_ci")
+    import uuid
+    os.environ["PG_SCHEMA"] = "estuda_test_" + uuid.uuid4().hex
+else:
+    os.environ["DATABASE_URL"] = ""
+os.environ.pop("ADMIN_EMAIL", None)
 os.environ["AI_PROVIDER"] = "fake"
 os.environ["APP_SECRET"] = "x" * 40
 
