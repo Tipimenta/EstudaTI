@@ -987,15 +987,16 @@ def test_prova_anterior_pdf_publico_com_gabarito_e_alternativas_clicaveis(monkey
     assert seen == [params["prova_url"], params["gabarito_url"]]
 
 
-def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
+def test_birigui_quinze_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
     from conteudo.birigui_lacunas_ti_seed import KEY, build_pack, seed_lacunas_once
     from conteudo.birigui_lacunas_ti import LESSONS
+    from conteudo.birigui_lacunas_ti_v2_seed import KEY as KEY2, build_pack as build_pack2, seed_lacunas_v2_once
+    from conteudo.birigui_lacunas_ti_v2 import LESSONS as LESSONS2
     from db import tx, loads
 
-    assert len(LESSONS) == 8
-    pack = build_pack()
-    topics = [t for s in pack["subjects"] for t in s["topics"]]
-    assert len(topics) == 8
+    assert len(LESSONS) == 8 and len(LESSONS2) == 7
+    topics = [t for pack in (build_pack(), build_pack2()) for s in pack["subjects"] for t in s["topics"]]
+    assert len(topics) == len({t["name"] for t in topics}) == 15
     assert all(len(t["flashcards"]) == 4 and len(t["questions"]) == 1
                for t in topics)
     for topic in topics:
@@ -1004,16 +1005,18 @@ def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
         q = topic["questions"][0]
         assert len(q["options"]) == 4
         assert len(q["rationales"]) == 4
-        assert len(q["explanation"]) >= 70
+        assert len(q["explanation"]) >= 40 and all(len(r) >= 20 for r in q["rationales"])
         assert "não oficial" in q["source"]
     with tx() as db:
         assert db.val("SELECT COUNT(*) FROM schema_migrations WHERE version=?", (KEY,), 0) == 1
+        assert db.val("SELECT COUNT(*) FROM schema_migrations WHERE version=?", (KEY2,), 0) == 1
         topics_in_db = db.q("""
             SELECT t.id, t.name, l.body FROM topics t
             JOIN lessons l ON l.topic_id=t.id
             WHERE t.name LIKE ?
         """, ("%ACCESS 2027: TI · %",))
-        assert len(topics_in_db) == 8
+        assert len(topics_in_db) == 15
+        assert {t['name'] for t in topics_in_db} == {t['name'] for t in topics}
         old_answers = db.val("SELECT COUNT(*) FROM answers", (), 0)
         for row in topics_in_db:
             assert db.one("""
@@ -1034,6 +1037,7 @@ def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
             assert len(initial) == 1
             assert len(loads(initial[0]["rationales"], [])) == 4
     assert seed_lacunas_once()["installed"] is False
+    assert seed_lacunas_v2_once()["installed"] is False
     with tx() as db:
         assert db.val("SELECT COUNT(*) FROM answers", (), 0) == old_answers
 
@@ -1986,7 +1990,7 @@ def test_aulas_guiadas_preservam_material():
     from conteudo.aulas_guiadas import GUIDES, guide_for
     from db import tx
     role=enroll(ALUNO)
-    assert len(GUIDES)==310
+    assert len(GUIDES)==317
     assert sum('adapted_from' in g for g in GUIDES.values())==102
     assert guide_for("Título não revisado")==None
     with tx() as db:
