@@ -2494,7 +2494,8 @@ def test_dominio_topico_com_uma_unica_questao_exige_retencao_e_cartoes():
         assert before["available_questions"]==1 and before["practice_events"]==4
         assert before["status"]!="dominado"
         for card in cards:
-            db.x("INSERT INTO reviews(user_id,item_type,item_id,due,reps,last_at) VALUES (?,?,?,?,?,?)",
+            db.x("""INSERT INTO reviews(user_id,item_type,item_id,due,reps,last_at) VALUES (?,?,?,?,?,?)
+                ON CONFLICT(user_id,item_type,item_id) DO UPDATE SET due=excluded.due,reps=excluded.reps,last_at=excluded.last_at""",
                 (uid,"f",card["id"],"2026-11-19",2,"2026-11-13T12:00:00+00:00"))
         after=topic_stats(db,uid,[tid])[tid]
         assert after["status"]=="dominado" and after["stable_cards"]==2
