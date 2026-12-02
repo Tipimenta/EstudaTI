@@ -19,6 +19,7 @@ from .comentarios_unipampa_gerais_b import EXPLANATIONS as UG2
 from .comentarios_ufj_ti import EXPLANATIONS as J
 from .comentarios_ufj_gerais import EXPLANATIONS as JG
 from .provas_access_oficiais import PAPERS
+from .comentarios_crmpa import EXPLANATIONS as CRM
 
 OFFICIAL_SLUG = "ufac-2025-analista-ti-tipo1"
 UFAC = next(p for p in PAPERS if p["slug"] == OFFICIAL_SLUG)
@@ -41,7 +42,7 @@ for number, item in EXPLANATIONS.items():
 UNIPAMPA_SLUG = "unipampa-2026-ti-tipo1"
 PAPERS_BY_SLUG = {p["slug"]: p for p in PAPERS}
 UFJ_SLUG = "ufj-2023-analista-ti-sistemas"
-BY_PAPER = {OFFICIAL_SLUG: EXPLANATIONS, UNIPAMPA_SLUG: {int(n): v for part in (U, UG, UG2) for n, v in part.items()}, UFJ_SLUG: {int(n): v for part in (J, JG) for n, v in part.items()}}
+BY_PAPER = {OFFICIAL_SLUG: EXPLANATIONS, UNIPAMPA_SLUG: {int(n): v for part in (U, UG, UG2) for n, v in part.items()}, UFJ_SLUG: {int(n): v for part in (J, JG) for n, v in part.items()}, "crm-pa-2026-analista-ti-tipo1": CRM}
 for slug, items in BY_PAPER.items():
     paper = PAPERS_BY_SLUG[slug]
     for number, item in items.items():

@@ -1732,6 +1732,20 @@ def test_birigui_pratica_v2():
                 assert row["note"] in body
 
 
+def test_crmpa_comentarios_prioritarios():
+    from conteudo.comentarios_access import coverage,get_explanation
+    from conteudo.provas_access_oficiais import PAPERS
+    slug="crm-pa-2026-analista-ti-tipo1"
+    p=next(p for p in PAPERS if p["slug"]==slug)
+    assert coverage(slug)["commented"]==40
+    for n in list(range(1,11))+list(range(21,51)):
+        key=p["answer_key"][n-1]
+        exp=get_explanation(slug,n,key)
+        assert exp and len(exp["alternatives"])==4
+        assert sum(a["officially_correct"] for a in exp["alternatives"])==(0 if key=="X" else 1)
+    assert get_explanation(slug,11,"X") is None
+
+
 if __name__ == "__main__":
     import inspect
 
