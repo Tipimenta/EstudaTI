@@ -470,6 +470,40 @@ def practice_counts():
             return {"total":n,"new":n-seen,"answered":seen,"wrong":sum(r["answered"] and not r["correct"] for r in items)}
         return summary(rows)
 
+@bp.get("/questions/<int:qid>/notebook")
+@login_required
+def get_question_notebook(qid: int):
+    with tx() as db:
+        if not db.one("SELECT id FROM questions WHERE id=? AND status='publicada'",(qid,)):
+            raise ApiError(404,"Questão publicada não encontrada.")
+        row=db.one("SELECT favorite,notes FROM question_notes WHERE user_id=? AND question_id=?",(g.user["id"],qid))
+    return {"favorite":bool(row and row["favorite"]),"notes":row["notes"] if row else ""}
+
+@bp.post("/questions/<int:qid>/notebook")
+@login_required
+def save_question_notebook(qid: int):
+    data=body()
+    if not isinstance(data,dict) or not any(k in data for k in ("favorite","notes")):
+        raise ApiError(400,"Informe favorito ou anotação.")
+    if "favorite" in data and not isinstance(data["favorite"],bool):
+        raise ApiError(400,"Favorito deve ser verdadeiro ou falso.")
+    if "notes" in data and (not isinstance(data["notes"],str) or len(data["notes"])>5000):
+        raise ApiError(400,"Anotação deve ser texto de até 5.000 caracteres.")
+    uid=g.user["id"]
+    with tx() as db:
+        if not db.one("SELECT id FROM questions WHERE id=? AND status='publicada'",(qid,)):
+            raise ApiError(404,"Questão publicada não encontrada.")
+        db.x("""INSERT INTO question_notes(user_id,question_id,updated_at) VALUES (?,?,?)
+            ON CONFLICT(user_id,question_id) DO NOTHING""",(uid,qid,now()))
+        if "favorite" in data:
+            db.x("UPDATE question_notes SET favorite=?,updated_at=? WHERE user_id=? AND question_id=?",
+                (int(data["favorite"]),now(),uid,qid))
+        if "notes" in data:
+            db.x("UPDATE question_notes SET notes=?,updated_at=? WHERE user_id=? AND question_id=?",
+                (data["notes"],now(),uid,qid))
+        row=db.one("SELECT favorite,notes FROM question_notes WHERE user_id=? AND question_id=?",(uid,qid))
+    return {"favorite":bool(row["favorite"]),"notes":row["notes"]}
+
 @bp.get("/practice/error-notebook")
 @login_required
 def error_notebook():
@@ -535,6 +569,10 @@ def practice():
         if a.get("origin"):
             where.append("q.origin=?")
             params.append(a["origin"])
+        if mode in ("favoritas","anotadas"):
+            condition="qn.favorite=1" if mode=="favoritas" else "qn.notes<>''"
+            where.append(f"EXISTS (SELECT 1 FROM question_notes qn WHERE qn.user_id=? AND qn.question_id=q.id AND {condition})")
+            params.append(uid)
         rows = db.q(f"{Q_SELECT} WHERE {' AND '.join(where)}", params)
         last: dict[int, tuple[int, str]] = {}
         for r in db.q("SELECT question_id, correct, created_at FROM answers WHERE user_id=? ORDER BY id", (uid,)):
