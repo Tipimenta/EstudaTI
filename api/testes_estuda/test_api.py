@@ -248,6 +248,30 @@ def test_estuda_dominio_nao_depende_de_cinco_questoes():
     assert final["status"] == "dominado"
     assert final["study_days"] == 2 and final["attempts"] == 4
     assert final["accuracy"] == 1.0
+    assert final["first_accuracy"] == 1.0
+    assert final["practice_events"] == 4
+    assert final["retained_questions"] == 2
+    with tx() as db:
+        for _ in range(5):
+            db.insert("answers", {"user_id": uid, "question_id": qs[0]["id"],
+                                  "chosen": qs[0]["answer"], "correct": 1,
+                                  "context": "treino", "seconds": 5,
+                                  "created_at": "2026-11-11T13:00:00+00:00"})
+    repeated = c.get(f"/api/topics/{tid}", headers=headers).get_json()["stats"]
+    assert repeated["attempts"] == 9
+    assert repeated["practice_events"] == 4
+    assert repeated["retained_questions"] == 2
+    with tx() as db:
+        db.insert("answers", {"user_id": uid, "question_id": qs[0]["id"],
+                              "chosen": "", "correct": 0,
+                              "context": "treino", "seconds": 5,
+                              "created_at": "2026-11-12T13:00:00+00:00"})
+    lost = c.get(f"/api/topics/{tid}", headers=headers).get_json()["stats"]
+    assert lost["first_accuracy"] == 1.0
+    assert lost["accuracy"] == 0.5
+    assert lost["retained_questions"] == 1
+    assert lost["status"] != "dominado"
+
 
 
 def test_estuda_conclusao_repetida_nao_inflaciona_atividade():
