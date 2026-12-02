@@ -1952,7 +1952,7 @@ def test_aulas_guiadas_preservam_material():
     from conteudo.aulas_guiadas import GUIDES, guide_for
     from db import tx
     role=enroll(ALUNO)
-    assert len(GUIDES)==79
+    assert len(GUIDES)==122
     assert guide_for("Título não revisado")==None
     with tx() as db:
         topics=db.q("""SELECT t.id,t.name,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
