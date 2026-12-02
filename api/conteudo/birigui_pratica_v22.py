@@ -136,23 +136,23 @@ CASES=[
   ],
   [
     "Conjuntos · Operações, diagramas e inclusão-exclusão",
-    "Se A={1,2,3,4} e B={3,4,5}, qual é A−B?",
+    "Se A={2,4,6,8,10} e B={4,8,12}, quais elementos pertencem exclusivamente a A?",
     [
       [
-        "{1,2}",
-        "A diferença contém elementos de A que não pertencem a B."
+        "{2,6,10}",
+        "A diferença A−B retira 4 e 8 de A, deixando 2, 6 e 10."
       ],
       [
-        "{3,4}",
-        "{3,4} é a interseção."
+        "{4,8}",
+        "Esses elementos pertencem aos dois conjuntos: são a interseção."
       ],
       [
-        "{5}",
-        "{5} é B−A."
+        "{12}",
+        "O elemento 12 pertence exclusivamente a B."
       ],
       [
-        "{1,2,3,4,5}",
-        "O último conjunto representa a união."
+        "{2,6,10,12}",
+        "Esse conjunto inclui também o elemento exclusivo de B: é a diferença simétrica."
       ]
     ]
   ],
