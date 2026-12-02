@@ -260,5 +260,12 @@ GUIDES = {
   }
 }
 
+from .aulas_guiadas_v2 import MORE_GUIDES as SECOND
+from .aulas_guiadas_v3 import MORE_GUIDES as THIRD
+
+assert not (set(GUIDES) & set(SECOND) or set(GUIDES) & set(THIRD) or set(SECOND) & set(THIRD))
+GUIDES.update(SECOND)
+GUIDES.update(THIRD)
+
 def guide_for(title):
     return GUIDES.get(title)
