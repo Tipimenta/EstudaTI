@@ -1948,6 +1948,24 @@ def test_birigui_simulado_variedade_e_repeticao():
     assert diverse_pick([],10,set(),set())==[]
 
 
+def test_birigui_pratica_v10():
+    from conteudo.birigui_pratica_v10 import build, NOTES, SOURCE, CASES, calculation_cases
+    from conteudo.birigui_pratica_v10_seed import seed_birigui_pratica_v10_once
+    from db import tx
+    rows=build()
+    assert len(CASES)==40 and len(calculation_cases())==32
+    assert len(rows)==len({q["statement"] for _,q in rows})==72
+    assert len({title for title,_ in rows})==24
+    assert all(len(set(q["options"]))==len(q["rationales"])==4 and q["answer"] in "ABCD" for _,q in rows)
+    assert all(q["rationales"]["ABCD".index(q["answer"])]==q["explanation"] for _,q in rows)
+    assert seed_birigui_pratica_v10_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==72
+        for title,url,note in NOTES:
+            content=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
+            assert note in content
+
+
 if __name__ == "__main__":
     import inspect
 
