@@ -2070,6 +2070,38 @@ def test_birigui_pratica_v10():
             assert note in content
 
 
+def test_caderno_permanente_de_erros():
+    from db import tx,loads
+    role=enroll(ALUNO)
+    with tx() as db:
+        q=db.one("""SELECT q.id,q.topic_id,q.options,q.answer FROM questions q
+            JOIN role_topics rt ON rt.topic_id=q.topic_id AND rt.role_id=?
+            WHERE q.kind='multipla' AND q.status='publicada' AND q.answer IN ('A','B','C','D')
+            AND NOT EXISTS (SELECT 1 FROM answers a WHERE a.question_id=q.id AND a.correct=0)
+            ORDER BY q.id DESC LIMIT 1""",(role["id"],))
+    assert q
+    wrong=next(x for x in "ABCDE"[:len(loads(q["options"],[]))] if x!=q["answer"])
+    def notebook():
+        res=c.get("/api/practice/error-notebook",headers=ALUNO)
+        assert res.status_code==200
+        return res.get_json()
+    before=notebook()
+    for _ in range(2):
+        assert c.post(f"/api/questions/{q['id']}/answer",headers=ALUNO,json={"chosen":wrong}).get_json()["correct"] is False
+    after=notebook()
+    assert after["total"]==before["total"]+1
+    assert after["pending"]==before["pending"]+1
+    assert after["recurrent"]==before["recurrent"]+1
+    assert q["id"] in {r["id"] for r in c.get(f"/api/practice?mode=recorrentes&topic_id={q['topic_id']}&limit=60",headers=ALUNO).get_json()["questions"]}
+    assert c.post(f"/api/questions/{q['id']}/answer",headers=ALUNO,json={"chosen":q["answer"]}).get_json()["correct"]
+    recovered=notebook()
+    assert recovered["total"]==after["total"] and recovered["pending"]==after["pending"]-1
+    assert recovered["recovered"]==after["recovered"]+1
+    assert q["id"] in {r["id"] for r in c.get(f"/api/practice?mode=historico_erros&topic_id={q['topic_id']}&limit=60",headers=ALUNO).get_json()["questions"]}
+    assert recovered["recurrent"]==after["recurrent"]
+    assert c.get("/api/practice/error-notebook").status_code==401
+
+
 if __name__ == "__main__":
     import inspect
 
