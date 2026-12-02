@@ -1890,8 +1890,8 @@ def test_apiai_comentarios_prioritarios():
     from conteudo.provas_access_oficiais import PAPERS
     slug="apiai-2024-assistente-ti"
     paper=next(p for p in PAPERS if p["slug"]==slug)
-    assert coverage(slug)["commented"]==22
-    for n in list(range(21,26))+list(range(31,48)):
+    assert coverage(slug)["commented"]==36
+    for n in list(range(1,11))+[17,19,28,29]+list(range(21,26))+list(range(31,48)):
         exp=get_explanation(slug,n,paper["answer_key"][n-1])
         assert exp and len(exp["alternatives"])==4
         assert sum(a["officially_correct"] for a in exp["alternatives"])==1
