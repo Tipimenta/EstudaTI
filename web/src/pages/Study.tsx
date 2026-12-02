@@ -337,7 +337,7 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
   const { data: f } = useApi<Filters>('/filters')
   const [mode, setMode] = useState('inteligente')
   const [stage,setStage]=useState('basica')
-  const [subject, setSubject] = useState('')
+  const [subject, setSubject] = useState(()=>queryParam('materia')||'')
   const [topic, setTopic] = useState('')
   const [banca, setBanca] = useState('')
   const [origin, setOrigin] = useState('')
@@ -361,20 +361,18 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
   const counts=useApi<{total:number;new:number;answered:number;wrong:number}>(!run?'/practice/counts?'+countParams.toString():null)
   return (
     <div className="page narrow">
-      <div className="page-head"><div><h1>Questões</h1><p>Monte uma lista e resolva com correção na hora.</p></div></div>
-      {!run&&f?.access_practice&&<section className="panel pad stack" style={{marginBottom:16}}><strong>Questões reais ACCESS, avulsas</strong><p className="small muted">Escolha prova e bloco, responda uma por vez e receba correção imediatamente.</p><a className="btn" href="#/questoes-access">Praticar questões oficiais</a></section>}
-      {!run&&coverage.data&&<section className="panel pad-lg stack" style={{marginBottom:16}}>
-        <h2>Cobertura do conteúdo</h2>
+      <div className="page-head"><div><h1>Questões</h1><p>Monte uma lista e resolva com correção na hora.</p></div><div className="row wrap"><a className="btn" href="#/simulados">Simulados</a><a className="btn" href="#/praticar">Mais ferramentas</a></div></div>
+      {!run&&f?.access_practice&&<section className="panel pad stack" style={{marginBottom:16}}><strong>Questões reais ACCESS, avulsas</strong><p className="small muted">Escolha prova e bloco, responda uma por vez e receba correção imediatamente.</p><div className="row wrap"><a className="btn" href="#/questoes-access">Questões oficiais</a><a className="btn" href="#/provas-access">Provas anteriores</a></div></section>}
+      {!run&&coverage.data&&<details className="panel pad disclosure" style={{marginBottom:16}}><summary>Cobertura do conteúdo</summary><div className="stack" style={{marginTop:12}}>
         <p className="small muted">Inventário do edital ativo. Quantidade de material não comprova qualidade nem domínio.</p>
         <div className="grid-2">{[["Assuntos",coverage.data.total],["Sem aula",coverage.data.without_lesson],["Sem guia",coverage.data.without_guide],["Sem questões",coverage.data.without_questions],["Com 1 a 4 questões",coverage.data.few_questions],["Sem flashcards",coverage.data.without_cards]].map(([label,value])=><div key={label}><span className="small muted">{label}</span><h3>{value}</h3></div>)}</div>
         <details><summary>Ver lacunas por assunto</summary><div className="stack" style={{marginTop:12}}>
           {coverage.data.topics.filter(t=>!t.lesson||!t.guided||t.questions<5||!t.cards).map(t=><div key={t.topic_id} className="panel pad stack"><strong>{t.topic}</strong><p className="small muted">{t.subject} · {t.lesson?'Aula disponível':'Sem aula'} · {t.guided?'Com guia':'Sem guia'} · {t.questions} questões ({t.official} oficiais) · {t.cards} cartões</p><div className="row wrap">{t.lesson&&<a className="btn btn-sm" href={'#/topico/'+t.topic_id}>Estudar</a>}{t.questions>0&&<button className="btn btn-sm" onClick={()=>{setSubject(String(t.subject_id));setTopic(String(t.topic_id));setOrigin('');setBanca('');setMode('inteligente');setRun(Date.now())}}>Praticar</button>}</div></div>)}
           {!coverage.data.topics.some(t=>!t.lesson||!t.guided||t.questions<5||!t.cards)&&<p className="small muted">Nenhuma lacuna quantitativa nesses critérios.</p>}
         </div></details>
-      </section>}
+      </div></details>}
       {!run&&coverage.error&&<p className="small muted">Não foi possível consultar a cobertura do conteúdo.</p>}
-      {!run&&notebook.data&&<section className="panel pad-lg stack" style={{marginBottom:16}}>
-        <h2>Caderno permanente de erros</h2>
+      {!run&&notebook.data&&<details className="panel pad disclosure" style={{marginBottom:16}}><summary>Caderno de erros · {notebook.data.pending} pendentes</summary><div className="stack" style={{marginTop:12}}>
         <p className="small muted">Histórico das questões individuais do edital ativo. Um acerto posterior mantém a questão no histórico, mas não comprova domínio definitivo.</p>
         <div className="grid-2">{[["Pendentes",notebook.data.pending],["Recuperadas",notebook.data.recovered],["Erros recorrentes",notebook.data.recurrent],["Já errei",notebook.data.total]].map(([label,value])=><div key={label}><span className="small muted">{label}</span><h3>{value}</h3></div>)}</div>
         <div className="row wrap">
@@ -383,7 +381,7 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
           <button className="btn" disabled={!notebook.data.total} onClick={()=>notebookPractice('historico_erros')}>Revisar histórico</button>
         </div>
         {!!notebook.data.topics.length&&<details><summary>Diagnóstico por assunto · {notebook.data.topics.length}</summary><div className="stack" style={{marginTop:12}}>{notebook.data.topics.map(t=><div key={t.topic_id} className="panel pad stack"><strong>{t.topic}</strong><p className="small muted">{t.pending} pendentes · {t.recovered} recuperadas · {t.mistakes} erros registrados</p><div className="row wrap"><a href={'#/topico/'+t.topic_id} className="btn btn-sm">Reestudar aula</a><button className="btn btn-sm" onClick={()=>notebookPractice(t.pending?'erradas':'historico_erros',t.topic_id)}>Praticar assunto</button></div></div>)}</div></details>}
-      </section>}
+      </div></details>}
       {!run&&notebook.error&&<p className="small muted">Não foi possível consultar o caderno de erros.</p>}
       {!run ? (
         <div className="panel pad-lg stack-lg">
