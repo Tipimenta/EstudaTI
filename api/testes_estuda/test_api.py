@@ -2137,6 +2137,22 @@ def test_pratica_v11_aplicacao_e_precisao():
         assert count==96
         assert not db.val("SELECT COUNT(*) FROM questions WHERE source=? AND origin<>'autoral'",(SOURCE,))
 
+def test_favoritos_e_anotacoes_privadas():
+    enroll(ALUNO)
+    q=c.get("/api/practice?limit=1",headers=ALUNO).get_json()["questions"][0]
+    path=f"/api/questions/{q['id']}/notebook"
+    assert c.get(path).status_code==401
+    assert c.get(path,headers=ALUNO).get_json()=={"favorite":False,"notes":""}
+    assert c.post(path,headers=ALUNO,json={"favorite":True,"notes":"Rever este raciocínio."}).get_json()=={"favorite":True,"notes":"Rever este raciocínio."}
+    assert c.get(path,headers=ADMIN).get_json()=={"favorite":False,"notes":""}
+    assert q["id"] in {r["id"] for r in c.get("/api/practice?mode=favoritas&limit=60",headers=ALUNO).get_json()["questions"]}
+    assert q["id"] in {r["id"] for r in c.get("/api/practice?mode=anotadas&limit=60",headers=ALUNO).get_json()["questions"]}
+    assert c.post(path,headers=ALUNO,json={"favorite":"sim"}).status_code==400
+    assert c.post(path,headers=ALUNO,json={"notes":"x"*5001}).status_code==400
+    assert c.post(path,headers=ALUNO,json={"favorite":False}).get_json()=={"favorite":False,"notes":"Rever este raciocínio."}
+    assert c.post(path,headers=ALUNO,json={"notes":""}).get_json()=={"favorite":False,"notes":""}
+    assert q["id"] not in {r["id"] for r in c.get("/api/practice?mode=favoritas&limit=60",headers=ALUNO).get_json()["questions"]}
+
 if __name__ == "__main__":
     import inspect
 
