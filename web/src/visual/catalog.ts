@@ -1527,6 +1527,287 @@ export const resources:VisualResource[]=[
       "BIA, RTO, RPO e teste de recuperação"
     ]
   }
-
+,
+{
+  "id": "quadratic",
+  "title": "Parábola: raízes, vértice e concavidade",
+  "kind": "laboratorio",
+  "topics": [
+    "Função do 2º grau",
+    "Equações do 2º grau",
+    "Inequações do 2º grau"
+  ]
+},
+{
+  "id": "progressions",
+  "title": "PA e PG: compare o crescimento",
+  "kind": "laboratorio",
+  "topics": [
+    "Progressões aritmética e geométrica",
+    "Progressões e sequências",
+    "Sequências lógicas de números, letras e figuras"
+  ]
+},
+{
+  "id": "route-match",
+  "title": "Roteamento: escolha o prefixo mais específico",
+  "kind": "laboratorio",
+  "topics": [
+    "Rota mais específica, rotas estáticas e OSPF",
+    "Roteamento estático e dinâmico",
+    "Oficina: Sub-redes, sumarização e escolha da rota"
+  ]
+},
+{
+  "id": "service-budget",
+  "title": "SLA: orçamento de indisponibilidade",
+  "kind": "laboratorio",
+  "topics": [
+    "ITIL 4: SLA, SLO, SLI e melhoria contínua",
+    "Indicadores: SLA, SLO e SLI",
+    "SLA, SLO e indicadores",
+    "Oficina: SLA, SLI e SLO em gestão de serviços"
+  ]
+},
+{
+  "id": "counting",
+  "title": "Contagem: equipes versus cargos",
+  "kind": "laboratorio",
+  "topics": [
+    "Análise combinatória",
+    "Análise combinatória: arranjos e combinações",
+    "Princípio multiplicativo e permutações",
+    "Combinação e permutação"
+  ]
+},
+{
+  "id": "ipv6-address",
+  "title": "IPv6: compreenda a abreviação e a descoberta",
+  "kind": "diagrama",
+  "topics": [
+    "IPv6 e SLAAC"
+  ],
+  "steps": [
+    [
+      "128 bits",
+      "Oito grupos de 16 bits, em hexadecimal."
+    ],
+    [
+      "Zeros iniciais",
+      "2001:0db8:0000:0000:0000:0000:0000:0001 pode omitir os zeros iniciais de cada grupo."
+    ],
+    [
+      "Compressão",
+      "2001:db8::1 usa :: uma vez para representar grupos consecutivos de zeros."
+    ],
+    [
+      "Configuração",
+      "Router Advertisement pode anunciar prefixos e informações de roteador padrão; Neighbor Discovery usa ICMPv6."
+    ]
+  ],
+  "tip": "IPv6 não usa ARP. Endereço configurado não garante rota padrão."
+},
+{
+  "id": "gpo-scope",
+  "title": "GPO: confira a política efetiva",
+  "kind": "diagrama",
+  "topics": [
+    "GPO, unidades organizacionais e aplicação de políticas",
+    "Active Directory: OU, grupos e GPO",
+    "Oficina: Troubleshooting de domínio Windows, DNS e GPO"
+  ],
+  "steps": [
+    [
+      "Objeto",
+      "Localize usuário ou computador alvo."
+    ],
+    [
+      "Escopo",
+      "Confira domínio, site, OU e vínculos relevantes."
+    ],
+    [
+      "Filtros",
+      "Avalie permissões, filtros, herança e precedência."
+    ],
+    [
+      "Resultado",
+      "Use gpresult para verificar políticas resultantes."
+    ]
+  ],
+  "tip": "OU e grupo de segurança têm finalidades diferentes."
+},
+{
+  "id": "pit-recovery",
+  "title": "PITR: volte ao instante anterior à exclusão",
+  "kind": "diagrama",
+  "topics": [
+    "Backup lógico, WAL, PITR e replicação",
+    "Backup e recuperação em bancos"
+  ],
+  "steps": [
+    [
+      "08:00 · base",
+      "Backup base consistente e recuperável."
+    ],
+    [
+      "08:00–10:14 · logs",
+      "Registros necessários para refazer alterações."
+    ],
+    [
+      "10:15 · exclusão",
+      "O incidente altera os dados; uma réplica pode acompanhar a alteração."
+    ],
+    [
+      "Recuperação",
+      "Restaure base e reaplique registros até ponto anterior à exclusão; valide o resultado."
+    ]
+  ],
+  "tip": "Linha do tempo fictícia. A recuperação depende da cadeia de backups e logs."
+},
+{
+  "id": "data-access",
+  "title": "LGPD: escolha a base antes de coletar",
+  "kind": "diagrama",
+  "topics": [
+    "LGPD: bases legais e dados sensíveis",
+    "LGPD: bases legais e setor público",
+    "LGPD: princípios, bases legais e agentes (aprofundamento)"
+  ],
+  "steps": [
+    [
+      "Finalidade",
+      "Qual serviço e objetivo justificam o tratamento?"
+    ],
+    [
+      "Classificação",
+      "Identifique dado pessoal comum ou sensível."
+    ],
+    [
+      "Hipótese legal",
+      "Examine a hipótese aplicável, incluindo o regime do Poder Público."
+    ],
+    [
+      "Necessidade",
+      "Limite a coleta e defina proteção, transparência e retenção."
+    ]
+  ],
+  "tip": "Consentimento não é a única hipótese e não elimina os princípios legais."
+},
+{
+  "id": "procurement-flow",
+  "title": "Contratação de TI: necessidade até aceite",
+  "kind": "diagrama",
+  "topics": [
+    "Lei 14.133: fases e planejamento",
+    "Lei 14.133: ETP, TR e fiscalização",
+    "ETP, termo de referência e fiscalização"
+  ],
+  "steps": [
+    [
+      "Necessidade",
+      "Identifique o problema público, não a marca pretendida."
+    ],
+    [
+      "ETP",
+      "Avalie alternativas e viabilidade quando aplicável."
+    ],
+    [
+      "TR",
+      "Descreva objeto, requisitos e condições de aceite."
+    ],
+    [
+      "Seleção",
+      "Siga as fases e critérios legais da hipótese."
+    ],
+    [
+      "Execução",
+      "Fiscalize entregas e registre evidências."
+    ]
+  ],
+  "tip": "Fluxo didático, não lista exaustiva de fases legais."
+},
+{
+  "id": "queue-ack",
+  "title": "Mensageria: reentrega e idempotência",
+  "kind": "diagrama",
+  "topics": [
+    "Monólitos, microsserviços e comunicação assíncrona"
+  ],
+  "steps": [
+    [
+      "Evento E1",
+      "Produtor envia mensagem com identificador."
+    ],
+    [
+      "Processamento",
+      "Consumidor aplica efeito e registra identificador de modo consistente."
+    ],
+    [
+      "Falha no ACK",
+      "A confirmação se perde; o broker pode reenviar E1."
+    ],
+    [
+      "Reentrega",
+      "Consumidor reconhece E1 e evita repetir o efeito."
+    ]
+  ],
+  "tip": "A garantia depende do sistema; idempotência reduz duplicação de efeitos."
+},
+{
+  "id": "uml-select",
+  "title": "UML: escolha a visão certa",
+  "kind": "diagrama",
+  "topics": [
+    "UML: classes, sequência, casos de uso e atividades",
+    "UML e modelagem"
+  ],
+  "steps": [
+    [
+      "Casos de uso",
+      "Atores e objetivos de interação."
+    ],
+    [
+      "Classes",
+      "Estrutura, atributos, operações e relações."
+    ],
+    [
+      "Sequência",
+      "Mensagens ordenadas entre participantes."
+    ],
+    [
+      "Atividades",
+      "Fluxos de ações, decisões e sincronização."
+    ]
+  ],
+  "tip": "Os diagramas respondem a perguntas distintas."
+},
+{
+  "id": "binary-search-steps",
+  "title": "Busca binária: descarte metade",
+  "kind": "diagrama",
+  "topics": [
+    "Complexidade Big-O: constante, linear e quadrática",
+    "Complexidade e estruturas de dados"
+  ],
+  "steps": [
+    [
+      "Lista ordenada",
+      "2, 4, 6, 8, 10, 12, 14. Procure 12."
+    ],
+    [
+      "Meio = 8",
+      "12 é maior: descarte a metade esquerda e o 8."
+    ],
+    [
+      "Meio = 12",
+      "Encontrou o alvo na metade restante."
+    ],
+    [
+      "Custo",
+      "Com acesso aleatório adequado, o número de comparações cresce como O(log n)."
+    ]
+  ],
+  "tip": "Busca binária precisa de ordem compatível com a comparação."
+}
 ]
 export function matchingVisuals(name:string){const title=name.split(' · ').pop()?.trim();return resources.filter(r=>r.topics.includes(title||''))}
