@@ -2479,14 +2479,17 @@ def test_dominio_topico_com_uma_unica_questao_exige_retencao_e_cartoes():
     with tx() as db:
         tid=db.val("""SELECT t.id FROM topics t JOIN role_topics rt ON rt.topic_id=t.id
             WHERE rt.role_id=? AND (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id
-            AND q.status='publicada' AND q.answer<>'X')=1
+            AND q.status='publicada' AND q.answer<>'X')>=2
             AND (SELECT COUNT(*) FROM flashcards f WHERE f.topic_id=t.id AND f.status='publicada')>=2
             ORDER BY t.id LIMIT 1""",(role["id"],))
         assert tid
-        q=db.one("SELECT id,answer FROM questions WHERE topic_id=? AND status='publicada' AND answer<>'X'",(tid,))
+        q=db.one("SELECT id,answer FROM questions WHERE topic_id=? AND status='publicada' AND answer<>'X' ORDER BY id LIMIT 1",(tid,))
         cards=db.q("SELECT id FROM flashcards WHERE topic_id=? AND status='publicada' ORDER BY id LIMIT 2",(tid,))
     assert c.post(f"/api/topics/{tid}/done",headers=headers).status_code==200
     with tx() as db:
+        # Simula escassez dentro da transação de teste, independentemente
+        # da expansão futura do acervo; a alteração é revertida ao final.
+        db.x("UPDATE questions SET status='rascunho' WHERE topic_id=? AND id<>? AND status='publicada'",(tid,q["id"]))
         for day in range(10,14):
             db.insert("answers",{"user_id":uid,"question_id":q["id"],"chosen":q["answer"],"correct":1,
                 "context":"revisao","seconds":20,"created_at":f"2026-11-{day}T12:00:00+00:00"})
@@ -2508,7 +2511,7 @@ def test_dominio_topico_com_uma_unica_questao_exige_retencao_e_cartoes():
             "kind":"multipla","statement":prompt,"options":dumps(options),"answer":"A",
             "origin":"autoral","status":"publicada","fingerprint":fingerprint(prompt,options),"created_at":now()})
         assert topic_stats(db,uid,[tid])[tid]["status"]!="dominado"
-        db.x("DELETE FROM questions WHERE id=?",(qid,))
+        db.rollback()  # restaura o acervo e remove os dados sintéticos desta transação
 
 
 def test_pratica_inteligente_sem_matricula_aceita_questao_sem_topico():
