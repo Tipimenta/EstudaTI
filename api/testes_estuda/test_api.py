@@ -2765,6 +2765,35 @@ def test_editorial_v62_comentarios_legislacao_preservam_identidade():
         db.rollback()
 
 
+def test_editorial_v63_comentarios_portugues_logico_legado_preservam_identidade():
+    from conteudo.birigui_editorial_v63 import ROWS,repair,seed_editorial_v63_once
+    from db import tx,loads,fingerprint,dumps
+    assert len(ROWS)==66
+    assert seed_editorial_v63_once()["installed"] is False
+    with tx() as db:
+        for item in ROWS:
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item["explanation"]
+            assert loads(row["options"],[])==item["options"]
+            assert loads(row["rationales"],[])==item["rationales"],item["statement"]
+            assert len(set(item["rationales"]))==4
+        assert repair(db)["updated"]==0
+        item=ROWS[0]
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps([]),qid))
+        assert repair(db)["updated"]==1
+        after=db.one("SELECT id,answer,rationales FROM questions WHERE fingerprint=?",(fp,))
+        assert after["id"]==qid and after["answer"]==item["answer"]
+        assert loads(after["rationales"],[])==item["rationales"]
+        # Comentários personalizados já existentes não devem ser sobrescritos.
+        custom=["Comentário A","Comentário B","Comentário C","Comentário D"]
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(custom),qid))
+        assert repair(db)["updated"]==0
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==custom
+        db.rollback()
+
+
 if __name__ == "__main__":
     import inspect
 
