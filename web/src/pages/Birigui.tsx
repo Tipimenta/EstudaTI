@@ -10,8 +10,8 @@ type Syllabus = { name: string; items: { code: string; title: string }[] }
 type AuditTopic = { id: number; name: string; subject: string }
 type AuditItem = { code: string; title: string; status: string; urgency: string; lessons: number; questions: number; cards: number; explained: number; examples: AuditTopic[] }
 type AuditSection = { name: string; missing: number; weak: number; items: AuditItem[] }
-type InventoryTopic={id:number;name:string;subject:string;questions:number;reasoned:number;has_lesson:boolean;review:{date:string;source:string;kind:string}|null}
-type Audit = { inventory?:InventoryTopic[];under_15?:number;sections: AuditSection[]; total: number; without_material: number; needs_questions: number; notice: string }
+type InventoryTopic={id:number;name:string;subject:string;questions:number;reasoned:number;has_lesson:boolean;guided?:boolean;review:{date:string;source:string;kind:string}|null}
+type Audit = { guided_lessons?:number;published_lessons?:number;inventory?:InventoryTopic[];under_15?:number;sections: AuditSection[]; total: number; without_material: number; needs_questions: number; notice: string }
 type Overview = {
   exam: string; banca: string; edital: string; edital_url: string
   publications_url: string; exam_date: string; time: string
@@ -128,6 +128,13 @@ export function BiriguiAccessPage({ isAdmin = false }: { isAdmin?: boolean }) {
           o edital fixa somente 10 questões de Conhecimentos Específicos no conjunto.</p>
       </div>
 
+      {data.audit?.published_lessons!=null&&<section className="panel pad-lg stack">
+        <h2>Qualidade e organização das aulas</h2>
+        <p className="small muted">Todas as aulas publicadas podem ser lidas em seções ou em texto contínuo, com índice e revisão rápida quando há cartões cadastrados.</p>
+        <div className="row spread wrap"><strong>{data.audit.guided_lessons??0} de {data.audit.published_lessons} com guia didático específico</strong><span className="small muted">{data.audit.published_lessons?Math.round(100*(data.audit.guided_lessons??0)/data.audit.published_lessons):0}%</span></div>
+        <progress style={{width:'100%'}} max={Math.max(1,data.audit.published_lessons)} value={data.audit.guided_lessons??0} aria-label="Cobertura de guias didáticos específicos"/>
+        <p className="tiny muted">Guia específico significa introdução autoral, analogia, método, exemplo, pegadinha e recuperação ativa. A contagem não certifica revisão factual de toda a teoria.</p>
+      </section>}
       <div className="panel pad-lg stack">
         <h2>Seu progresso por matéria</h2>
         <p className="small muted">Metas de estudo: concluir as aulas úteis, fazer questões,
