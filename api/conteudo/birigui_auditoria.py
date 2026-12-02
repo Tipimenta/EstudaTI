@@ -799,7 +799,7 @@ def audit_items(db, role_id: int) -> dict:
         section["weak"] = sum(it["urgency"] == "media" for it in section["items"])
         sections.append(section)
     all_items = [item for section in sections for item in section["items"]]
-    return {
+    result = {
         "sections": sections, "total": len(all_items), "inventory":inventory,
         "valid_questions":sum(t["questions"] for t in inventory),
         "fully_reasoned_questions":sum(t["reasoned"] for t in inventory),
@@ -815,4 +815,33 @@ def audit_items(db, role_id: int) -> dict:
         "facets_without_lesson":sum(not f["lessons"] for it in all_items for f in it["facets"]),
         "notice": "Diagnóstico preliminar de títulos e contagens. Não atesta cobertura "
                   "integral do edital, atualização legal, correção ou profundidade.",
+    }
+
+    result["readiness"] = baseline_readiness(result)
+    return result
+
+
+def baseline_readiness(audit: dict) -> dict:
+    """Critérios finitos de entrega inicial. Não certifica precisão factual nem aprovação."""
+    inventory = audit["inventory"]
+    checks = {
+        "trilha_nao_vazia": bool(inventory) and audit["total"] > 0,
+        "aulas_publicadas": bool(inventory) and all(t["has_lesson"] for t in inventory),
+        "aulas_guiadas": bool(inventory) and all(t["guided"] for t in inventory),
+        "grupos_com_material": audit["without_material"] == 0,
+        "grupos_com_pratica": audit["needs_questions"] == 0,
+        "componentes_com_aula_identificada": audit["facets_without_lesson"] == 0,
+        "minimo_tres_questoes_por_topico": bool(inventory) and all(t["questions"] >= 3 for t in inventory),
+        "questoes_validas": audit["valid_questions"] > 0 and audit["invalid_questions"] == 0,
+        "justificativas_completas": audit["incomplete_rationales"] == 0,
+    }
+    return {
+        "structurally_ready": all(checks.values()),
+        "checks": checks,
+        "blocking": [key for key, ok in checks.items() if not ok],
+        "topics_under_5": sum(t["questions"] < 5 for t in inventory),
+        "topics_under_15": sum(t["questions"] < 15 for t in inventory),
+        "lessons_without_source_review": sum(t["has_lesson"] and not t["source_checked"] for t in inventory),
+        "future_question_target": 5000,
+        "notice": "Prontidão estrutural da versão inicial; não atesta correção factual integral, atualização do edital ou aprovação. Publicação e verificação funcional do ambiente são etapas separadas.",
     }
