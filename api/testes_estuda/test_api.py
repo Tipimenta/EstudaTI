@@ -2016,7 +2016,10 @@ def test_ferramentas_de_aprendizagem():
     from db import tx
     role=enroll(ALUNO)
     assert len(TERMS)==98 and len({r[0] for r in TERMS})==98
-    assert len(TABLES)==15 and len(CHAINS)==22
+    assert len(TABLES)==27 and len(CHAINS)==33
+    assert comparison_for('Desempenho · Índices B-tree, composto e EXPLAIN')['title']=='Índice não é garantia de plano'
+    assert comparison_for('Segurança de redes · VLAN, trunk e roteamento inter-VLAN')['title']=='Segmentação Ethernet'
+    assert comparison_for('Lógica proposicional · Implicação, recíproca, inversa e contrapositiva')['title']=='Implicação e suas transformações'
     assert glossary_for("sem termo","texto sem sigla")==[]
     assert {r["term"] for r in glossary_for("DNS e DHCP","ARP DNS")}=={"DNS","DHCP","ARP"}
     assert comparison_for("Assunto não cadastrado") is None
