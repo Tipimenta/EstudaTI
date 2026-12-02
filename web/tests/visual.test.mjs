@@ -10,3 +10,5 @@ test('IPv4: limites de rede e broadcast',()=>{assert.deepEqual(m.subnet(26,70),{
 test('percentuais sucessivos e equações',()=>{assert.equal(m.percentPrice(100,10,-10).final,99);assert.equal(m.linear(3,5,17),4)})
 test('implicação e contrapositiva',()=>{for(const p of [true,false])for(const q of [true,false])assert.equal(m.truth(p,q).imp,m.truth(p,q).contra);assert.equal(m.truth(true,false).imp,false)})
 test('referências Excel e JOIN',()=>{assert.equal(m.excelRef(1,2,true,false,1,1),'$B3');assert.equal(m.excelRef(1,2,false,true,1,1),'C$2');assert.equal(m.joins('inner').length,3);assert.equal(m.joins('left').length,4);assert.ok(m.joins('left').some(r=>r.name==='Bruno'&&r.order==='NULL'))})
+
+test('24 desafios visuais com vínculo e alternativas válidas',async()=>{const v=await load('../src/visual/challenges.ts');assert.equal(v.challenges.length,24);assert.equal(new Set(v.challenges.map(x=>x.id)).size,24);for(const x of v.challenges){assert.ok(c.resources.some(r=>r.id===x.id));assert.equal(new Set(x.options).size,4);assert.ok(Number.isInteger(x.correct)&&x.correct>=0&&x.correct<4);assert.ok(x.explanation.length>10)}})

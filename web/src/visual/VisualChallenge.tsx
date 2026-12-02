@@ -1,0 +1,18 @@
+import {useState} from 'react'
+import {challenges,type Challenge} from './challenges'
+function Figure({c}:{c:Challenge}){
+ const v=c.values
+ if(c.kind==='fraction'){const n=Number(v[1]),a=Number(v[0]);return <svg className="visual-stage" viewBox="0 0 340 220" role="img" aria-label={a+' de '+n+' partes iguais destacadas'}>{Array.from({length:n},(_,i)=>{const x=i*2*Math.PI/n-Math.PI/2,y=(i+1)*2*Math.PI/n-Math.PI/2;return <path key={i} d={'M170 110 L'+(170+85*Math.cos(x))+' '+(110+85*Math.sin(x))+' A85 85 0 0 1 '+(170+85*Math.cos(y))+' '+(110+85*Math.sin(y))+' Z'} className={i<a?'v-blue':'v-fill'} stroke="var(--surface)" strokeWidth="2"/>})}</svg>}
+ if(c.kind==='balls')return <div className="visual-urn" role="img" aria-label={v[0]+' bolas azuis de '+v[1]}>{Array.from({length:Number(v[1])},(_,i)=><span key={i} className={i<Number(v[0])?'blue':'red'}/>)}</div>
+ if(c.kind==='triangle')return <svg className="visual-stage" viewBox="0 0 340 220" role="img" aria-label={'Triângulo retângulo com catetos '+v.join(' e ')}><polygon points="70,175 250,175 70,40" className="v-blue-soft" stroke="currentColor" strokeWidth="2"/><path d="M70 160H85V175" className="v-line"/><text x="160" y="198" textAnchor="middle">{v[0]}</text><text x="60" y="110" textAnchor="end">{v[1]}</text></svg>
+ if(c.kind==='venn')return <svg className="visual-stage" viewBox="0 0 340 220" role="img" aria-label="A contém 1, 2, 3. B contém 3, 4, 5."><circle cx="125" cy="110" r="84" fill="#1866be" fillOpacity=".15" stroke="#1866be"/><circle cx="215" cy="110" r="84" fill="#17854b" fillOpacity=".15" stroke="#17854b"/><text x="85" y="50">A</text><text x="245" y="50">B</text><text x="90" y="115">1, 2</text><text x="170" y="115" textAnchor="middle">3</text><text x="250" y="115" textAnchor="middle">4, 5</text></svg>
+ if(c.kind==='bars')return <div className="visual-bars">{v.map((x,i)=><div key={i}><span>Valor {i+1}</span><div><i style={{width:Number(x)/Math.max(...v.map(Number))*100+'%'}}/></div><strong>{x}</strong></div>)}</div>
+ if(c.kind==='disks')return <div className="visual-disks">{v.map((x,i)=><div key={i} className="visual-disk"><span className="disk-platter"/><strong>{x}</strong></div>)}</div>
+ if(c.kind==='sentence')return <div className="visual-sentence">{v.map((x,i)=><span key={i} className={'visual-word '+(i===2?'word-2 active':'')}>{x}{i===2?' ←':''}</span>)}</div>
+ return <div className="visual-deck">{v.map((x,i)=><div key={i} className={'visual-node '+(c.kind==='segments'&&i===1?'active':'')}><strong>{x}</strong></div>)}</div>
+}
+export default function VisualChallenge({resourceId}:{resourceId:string}){
+ const c=challenges.find(x=>x.id===resourceId),[chosen,setChosen]=useState(-1),[revealed,setRevealed]=useState(false)
+ if(!c)return null
+ return <details className="panel pad stack"><summary><strong>Teste o que entendeu</strong></summary><div className="stack" style={{marginTop:12}}><Figure c={c}/><strong>{c.prompt}</strong>{c.options.map((o,i)=><button key={o} className="btn" style={{justifyContent:'flex-start',whiteSpace:'normal',textAlign:'left'}} disabled={revealed} aria-pressed={chosen===i} onClick={()=>setChosen(i)}>{String.fromCharCode(65+i)}. {o}{revealed&&i===c.correct?' ✓':revealed&&chosen===i?' ✕':''}</button>)}{!revealed?<button className="btn btn-primary" disabled={chosen<0} onClick={()=>setRevealed(true)}>Conferir resposta</button>:<><div className="visual-result" role="status"><strong>{chosen===c.correct?'Correto!':'Confira a explicação'}</strong><p>{c.explanation}</p></div><button className="btn btn-sm" onClick={()=>{setChosen(-1);setRevealed(false)}}>Tentar novamente</button></>}<p className="tiny muted">Desafio de fixação local, sem alterar notas ou cristais.</p></div></details>
+}
