@@ -2,7 +2,7 @@ export type LessonSection={title:string;markdown:string;kind:'base'|'example'|'t
 
 /** Divide somente em títulos Markdown de nível 1/2 fora de código.
  * Preserva a ordem e o conteúdo; não interpreta nem reescreve as fontes. */
-export function splitLesson(body:string):LessonSection[]{
+export function splitLesson(body:string, detail=false):LessonSection[]{
   const sections:LessonSection[]=[]
   let lines:string[]=[],title='Introdução',fenced=false
   function flush(){
@@ -18,7 +18,7 @@ export function splitLesson(body:string):LessonSection[]{
   }
   for(const line of body.replace(/\r\n?/g,'\n').split('\n')){
     if(/^\s*```/.test(line)){fenced=!fenced;lines.push(line);continue}
-    const h=!fenced&&line.match(/^#{1,2}\s+(.+)$/)
+    const h=!fenced&&line.match(detail?/^#{1,3}\s+(.+)$/:/^#{1,2}\s+(.+)$/)
     if(h){flush();lines=[];title=h[1].replace(/#+\s*$/,'').trim()}
     lines.push(line)
   }
