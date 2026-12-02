@@ -2195,6 +2195,29 @@ def test_pratica_v13_transferencia():
         assert db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
             WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(SOURCE,role["id"]))==30
 
+def test_cobertura_edital_ativo():
+    from db import tx
+    role=enroll(ALUNO)
+    response=c.get("/api/practice/coverage",headers=ALUNO)
+    assert response.status_code==200
+    result=response.get_json()
+    rows=result["topics"]
+    assert result["total"]==len(rows)==len({t["topic_id"] for t in rows})
+    assert result["without_questions"]==sum(t["questions"]==0 for t in rows)
+    assert result["few_questions"]==sum(0<t["questions"]<5 for t in rows)
+    assert result["without_lesson"]==sum(not t["lesson"] for t in rows)
+    assert result["without_guide"]==sum(t["lesson"] and not t["guided"] for t in rows)
+    assert all(0<=t["official"]<=t["questions"] for t in rows)
+    with tx() as db:
+        expected={r["topic_id"] for r in db.q("SELECT topic_id FROM role_topics WHERE role_id=?",(role["id"],))}
+    assert {t["topic_id"] for t in rows}==expected
+    assert c.get("/api/practice/coverage").status_code==401
+    practice=c.get("/api/practice?mode=inteligente&limit=10",headers=ALUNO)
+    assert practice.status_code==200
+    assert len(practice.get_json()["questions"])<=10
+    assert all("answer" not in q for q in practice.get_json()["questions"])
+
+
 if __name__ == "__main__":
     import inspect
 
