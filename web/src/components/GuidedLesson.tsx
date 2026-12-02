@@ -49,35 +49,66 @@ export function GuidedIntro({ guide }: {guide: GuidedLesson}) {
 export function LessonText({ body, topicId }: {body:string; topicId:number}) {
   const root=useRef<HTMLDivElement>(null)
   const [headings,setHeadings]=useState<{id:string; title:string; level:number}[]>([])
-  const [structured,setStructured]=useState(true)
+  const [format,setFormat]=useState<'steps'|'sections'|'continuous'>('steps')
   const sections=splitLesson(body)
+  const steps=splitLesson(body,true)
+  // Save reading position locally, not completion or mastery. Reset after content changes.
+  const signature=body.length+'-'+Array.from(body.slice(0,500)).reduce((h,ch)=>(Math.imul(h,31)+ch.charCodeAt(0))|0,0)
+  const storageKey='estudati:lesson-position:'+topicId+':'+signature
+  const [position,setPosition]=useState(0)
+  const [ready,setReady]=useState(false)
+  useEffect(()=>{
+    let n=0
+    try { const value=Number(localStorage.getItem(storageKey)); if(Number.isInteger(value)&&value>=0&&value<steps.length)n=value } catch {}
+    setPosition(n);setReady(true)
+  },[storageKey,steps.length])
+  const index=Math.min(position,Math.max(0,steps.length-1))
+  function move(n:number){
+    const next=Math.max(0,Math.min(n,steps.length-1))
+    setPosition(next)
+    try{localStorage.setItem(storageKey,String(next))}catch{}
+    requestAnimationFrame(()=>root.current?.scrollIntoView({block:'start',behavior:'smooth'}))
+  }
   const names={base:'Fundamentos',example:'Exemplo e aplicação',trap:'Atenção na prova',review:'Revisão e fixação',depth:'Aprofundamento',theory:'Teoria'}
   useEffect(()=>{
     const nodes=Array.from(root.current?.querySelectorAll('h2,h3')||[])
-    const entries=nodes.map((node,i)=>{
+    setHeadings(nodes.map((node,i)=>{
       const id='lesson-'+topicId+'-section-'+i
       node.id=id
       return {id,title:node.textContent||'Seção '+(i+1),level:node.tagName==='H3'?3:2}
-    })
-    setHeadings(entries)
-  },[body,topicId,structured])
+    }))
+  },[body,topicId,format])
   return <div>
-    <div className="row spread wrap lesson-format">
+    <div className="stack lesson-format">
       <strong>Teoria completa</strong>
-      <div className="seg" role="group" aria-label="Formato de leitura">
-        <button type="button" aria-pressed={structured} onClick={()=>setStructured(true)}>Por seções</button>
-        <button type="button" aria-pressed={!structured} onClick={()=>setStructured(false)}>Texto contínuo</button>
+      <div className="row wrap" role="group" aria-label="Formato de leitura">
+        <button className={'btn btn-sm '+(format==='steps'?'btn-primary':'')} type="button" aria-pressed={format==='steps'} onClick={()=>setFormat('steps')}>Uma etapa por vez</button>
+        <button className={'btn btn-sm '+(format==='sections'?'btn-primary':'')} type="button" aria-pressed={format==='sections'} onClick={()=>setFormat('sections')}>Por seções</button>
+        <button className={'btn btn-sm '+(format==='continuous'?'btn-primary':'')} type="button" aria-pressed={format==='continuous'} onClick={()=>setFormat('continuous')}>Texto contínuo</button>
       </div>
     </div>
-    {headings.length>1&&<details className="lesson-index"><summary>Índice da teoria · {headings.length} títulos</summary>
+    {format==='steps'&&steps.length>0&&<div className="panel pad stack">
+      <div className="row spread"><strong>Etapa {index+1} de {steps.length}</strong><span className="small muted">Posição de leitura</span></div>
+      <progress max={steps.length} value={index+1} aria-label="Posição de leitura" style={{width:'100%'}}/>
+      <label className="small">Ir para etapa <select className="select lesson-step-select" value={index} disabled={!ready} onChange={e=>move(Number(e.target.value))}>{steps.map((s,i)=><option key={i} value={i}>{i+1}. {s.title}</option>)}</select></label>
+      <p className="tiny muted">A posição é lembrada neste navegador. Avançar não registra conclusão ou domínio da aula.</p>
+    </div>}
+    {format!=='steps'&&headings.length>1&&<details className="lesson-index"><summary>Índice da teoria · {headings.length} títulos</summary>
       <nav aria-label="Seções da aula">{headings.map(h=><button type="button" key={h.id} className={h.level===3?'index-sub':''} onClick={()=>document.getElementById(h.id)?.scrollIntoView({block:'start',behavior:'smooth'})}>{h.title}</button>)}</nav>
     </details>}
     <div ref={root} className="reader-source">
-      {structured?sections.map((s,i)=><section className={'lesson-section lesson-section-'+s.kind} key={i}>
+      {format==='steps'&&steps[index]?<section className={'lesson-section lesson-section-'+steps[index].kind} key={index}>
+        <span className="section-kind" aria-hidden="true">{names[steps[index].kind]}</span>
+        <Markdown text={steps[index].markdown}/>
+      </section>:format==='sections'?sections.map((s,i)=><section className={'lesson-section lesson-section-'+s.kind} key={i}>
         <span className="section-kind" aria-hidden="true">{i+1}/{sections.length} · {names[s.kind]}</span>
         <Markdown text={s.markdown}/>
       </section>):<Markdown text={body}/>}
     </div>
+    {format==='steps'&&steps.length>0&&<div className="row spread wrap lesson-step-nav">
+      <button className="btn" disabled={index===0} onClick={()=>move(index-1)}>Anterior</button>
+      {index<steps.length-1?<button className="btn btn-primary" onClick={()=>move(index+1)}>Próxima etapa</button>:<span className="small muted">Última etapa · faça a fixação abaixo</span>}
+    </div>}
   </div>
 }
 
