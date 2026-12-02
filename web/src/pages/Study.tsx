@@ -2,6 +2,7 @@ import { matchingVisuals } from '../visual/catalog'
 import { LessonVisual } from '../components/LessonVisual'
 import { saveOfflineLesson, type OfflineLesson } from '../offline'
 import { LessonAudio } from '../components/LessonAudio'
+import { GuidedIntro, LessonText, narratedGuide, type GuidedLesson } from '../components/GuidedLesson'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { api, go, pct, plural, prefetch, queryParam, STATUS_LABEL, useApi } from '../lib'
 import { Drawer, Empty, ErrorBox, Icon, Markdown, PageLoading, Spinner, useToast } from '../components/ui'
@@ -9,7 +10,7 @@ import { FlashcardSession, FlashcardTurn, FlashRecallSummary, PracticeSession, Q
 
 type TopicData = {
   id: number; name: string; subject: string; subject_id: number; done: boolean; notes: string; ai: boolean
-  lesson: { body: string; summary: string; minutes: number; origin: string; editorial_revision?: string } | null
+  lesson: { body: string; summary: string; minutes: number; origin: string; editorial_revision?: string; guided?: GuidedLesson | null } | null
   stats: { status: string; accuracy: number | null; answered: number; attempts: number; study_days: number; stable_cards: number; next_step: string }
   n_questions: number; n_cards: number
   related?: { id: number; name: string; reason: string }[]
@@ -138,10 +139,13 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
             <button className="btn btn-sm" aria-pressed={focus} onClick={() => setFocus(v => !v)}>{focus ? 'Sair do foco' : 'Modo foco'}</button>
           </div>
           {resumeAt > .015 && !data.done && <div className="reader-resume row wrap spread"><span className="small muted">Você já começou esta aula.</span><button className="btn btn-sm" onClick={resumeReading}>Retomar leitura</button></div>}
-          <LessonAudio text={data.lesson.body} getText={()=>articleRef.current?.innerText||data.lesson!.body}/>
+          <LessonAudio key={id} text={data.lesson.body} getText={()=>[narratedGuide(data.lesson?.guided),articleRef.current?.querySelector('.reader-source')?.textContent||data.lesson!.body].filter(Boolean).join('\n\n')}/>
           <details className="panel pad disclosure" style={{marginBottom:12}}><summary>Resumo e ferramentas de leitura</summary><div className="stack"><Markdown text={data.lesson.summary||"Resumo ainda não cadastrado."}/><div className="row wrap"><button className="btn btn-sm" disabled={savingFavorite} onClick={()=>bookmark("")}>Favoritar aula</button><button className="btn btn-sm" disabled={savingFavorite} onClick={saveForOffline}>Salvar offline</button><a className="btn btn-sm" href="#/biblioteca">Biblioteca</a><a className="btn btn-sm" href={"#/mapa?topico="+id}>Mapa de conhecimento</a>{data.n_cards>0&&data.n_questions>0&&<a className="btn btn-sm" href={"#/missao?topico="+id}>Missão guiada</a>}</div></div></details>
-          <LessonVisual key={id} name={data.name}/>
-          <div ref={articleRef} className="reader-article" style={{ '--reading-size': `${size}px` } as CSSProperties}><Markdown text={data.lesson.body} /></div>
+          <div ref={articleRef} className="reader-article" style={{ '--reading-size': `${size}px` } as CSSProperties}>
+            {data.lesson.guided&&<GuidedIntro key={id} guide={data.lesson.guided}/>}
+            <LessonVisual key={id} name={data.name}/>
+            <LessonText key={id} body={data.lesson.body} topicId={id}/>
+          </div>
           <button className="btn btn-sm" disabled={savingFavorite} onPointerDown={e=>e.preventDefault()} onClick={()=>{const s=window.getSelection();const v=s?.toString().trim()||"";if(!v||v.length>500||!s?.anchorNode||!s.focusNode||!articleRef.current?.contains(s.anchorNode)||!articleRef.current.contains(s.focusNode)){libraryToast("Selecione um trecho de até 500 caracteres dentro da aula.",true);return}void bookmark(v)}}>Salvar trecho selecionado</button>
           <hr className="divider" />
           <div className="row wrap spread">
