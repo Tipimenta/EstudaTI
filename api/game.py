@@ -11,8 +11,8 @@ REWARDS={"lesson":10,"question":2,"card":1,"association":5}
 def local_day():
     return datetime.now(ZoneInfo("America/Sao_Paulo")).date()
 
-def lock_wallet(db,uid):
-    day=local_day()
+def lock_wallet(db,uid,day=None):
+    day=day or local_day()
     key=day.isoformat()
     db.x("INSERT INTO study_wallet(user_id,life_day) VALUES (?,?) ON CONFLICT(user_id) DO NOTHING",(uid,key))
     # Serializa alterações concorrentes, inclusive compras e viradas de dia.
@@ -46,7 +46,7 @@ def goals(n):
 
 def snapshot(db,uid,w=None):
     w=w or lock_wallet(db,uid)
-    day=local_day().isoformat()
+    day=w["life_day"]
     n=counts(db,uid,day)
     return {"crystals":w["crystals"],"lives":w["lives"],"max_lives":MAX_LIVES,"life_cost":LIFE_COST,
             "streak":w["streak"],"best_streak":w["best_streak"],"goals":goals(n),"counts":n,
@@ -54,11 +54,18 @@ def snapshot(db,uid,w=None):
 
 def reward(db,uid,kind,item):
     w=lock_wallet(db,uid)
-    day=local_day().isoformat()
+    day=w["life_day"]
     if kind not in REWARDS:
         return snapshot(db,uid,w)
     key=str(item)
-    if db.one("SELECT item_key FROM study_rewards WHERE user_id=? AND kind=? AND item_key=? AND day=?",(uid,kind,key,day)):
+    # Aulas e associações concluídas não geram novos cristais a cada dia.
+    # Questões e cartões podem voltar a premiar após o intervalo mínimo.
+    if kind in ("lesson","association"):
+        existing=db.one("SELECT item_key FROM study_rewards WHERE user_id=? AND kind=? AND item_key=? LIMIT 1",(uid,kind,key))
+    else:
+        cutoff=(date.fromisoformat(day)-timedelta(days=1)).isoformat()
+        existing=db.one("SELECT item_key FROM study_rewards WHERE user_id=? AND kind=? AND item_key=? AND day>=? LIMIT 1",(uid,kind,key,cutoff))
+    if existing:
         return snapshot(db,uid,w)
     amount=REWARDS[kind]
     db.x("INSERT INTO study_rewards(user_id,kind,item_key,day,amount) VALUES (?,?,?,?,?)",(uid,kind,key,day,amount))
@@ -81,10 +88,11 @@ def recover(db,uid):
     if w["crystals"]<LIFE_COST:
         raise ApiError(409,f"Você precisa de {LIFE_COST} cristais para recuperar uma vida.")
     db.x("UPDATE study_wallet SET crystals=crystals-?,lives=lives+1 WHERE user_id=?",(LIFE_COST,uid))
-    return snapshot(db,uid)
+    w.update(crystals=w["crystals"]-LIFE_COST,lives=w["lives"]+1)
+    return snapshot(db,uid,w)
 
-def weekly(db,uid):
-    day=local_day()
+def weekly(db,uid,day=None):
+    day=day or local_day()
     start=(day-timedelta(days=day.weekday())).isoformat()
     end=(day+timedelta(days=7-day.weekday())).isoformat()
     counts={r["kind"]:int(r["n"]) for r in db.q("""SELECT kind,COUNT(DISTINCT item_key) AS n FROM study_rewards
@@ -100,11 +108,12 @@ def weekly(db,uid):
 
 def claim_weekly(db,uid,key):
     w=lock_wallet(db,uid)
-    state=weekly(db,uid)
+    day=date.fromisoformat(w["life_day"])
+    state=weekly(db,uid,day)
     goal=next((x for x in state["goals"] if x["id"]==key),None)
     if not goal or goal["done"]<goal["target"]:
         raise ApiError(409,"Desafio semanal ainda não concluído.")
     if not goal["claimed"]:
         db.x("INSERT INTO study_rewards(user_id,kind,item_key,day,amount) VALUES (?,?,?,?,?)",(uid,"weekly",key,state["start"],goal["reward"]))
         db.x("UPDATE study_wallet SET crystals=crystals+? WHERE user_id=?",(goal["reward"],uid))
-    return weekly(db,uid)
+    return weekly(db,uid,day)
