@@ -65,7 +65,16 @@ def main():
                     for facet in item["facets"]:
                         if not facet["lessons"]:
                             print(f"{item['code']} | {facet['name']}")
+            readiness=result["readiness"]
+            print("\n=== CRITÉRIOS DE ENTREGA INICIAL ===")
+            for key,ok in readiness["checks"].items():
+                print(f"{key}: {'OK' if ok else 'PENDENTE'}")
+            print("Prontidão estrutural:",readiness["structurally_ready"])
+            print("Expansão futura (não bloqueante):",readiness["topics_under_5"],"tópicos abaixo de cinco questões;",readiness["lessons_without_source_review"],"aulas sem revisão de fonte registrada.")
+            print(readiness["notice"])
             print("\nAviso:",result["notice"])
+            if not readiness["structurally_ready"]:
+                raise SystemExit("Critérios de entrega pendentes: "+", ".join(readiness["blocking"]))
 
 if __name__=="__main__":
     main()
