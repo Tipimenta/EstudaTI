@@ -29,3 +29,14 @@ test('leitura em seções preserva o texto e não divide código',async()=>{
  assert.equal(splitLesson('').length,0)
  assert.equal(splitLesson('sem título')[0].markdown,'sem título')
 })
+
+
+test('modo por etapas divide subtítulos e conserva teoria integral e código',async()=>{
+ const {splitLesson}=await load('../src/components/lessonSections.ts')
+ const body='## Fundamentos\n\nTexto\n\n### Um detalhe\n\n```js\n### dentro do código\n```\n\n### Outro detalhe\nTexto final'
+ const sections=splitLesson(body,true)
+ assert.equal(sections.length,3)
+ assert.equal(sections.map(x=>x.markdown).join('\n'),body)
+ assert.equal(splitLesson(body).length,1)
+ assert.ok(sections[1].markdown.includes('### dentro do código'))
+})
