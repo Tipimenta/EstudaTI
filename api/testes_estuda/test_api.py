@@ -1721,7 +1721,7 @@ def test_access_pratica_avulsa_gabarito_e_isolamento():
     h=ALUNO
     catalog=c.get("/api/provas-access/practice",headers=h)
     assert catalog.status_code==200,catalog.get_json()
-    assert catalog.get_json()["total"]==201
+    assert catalog.get_json()["total"]==251
     p=next(p for p in catalog.get_json()["papers"] if p["slug"]=="crm-pa-2026-analista-ti-tipo1")
     assert "answer_key" not in p and 4 not in p["practice_sections"][0]["numbers"]
     route="/api/provas-access/practice/"+p["slug"]
