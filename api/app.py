@@ -254,6 +254,10 @@ def create_app() -> Flask:
         matematica_v71=seed_matematica_clareza_v71_once()
         if matematica_v71["installed"]:
             print(f"Birigui Matemática v71: {matematica_v71}",flush=True)
+        from conteudo.gerais_clareza_v72 import seed_gerais_clareza_v72_once
+        gerais_v72=seed_gerais_clareza_v72_once()
+        if gerais_v72["installed"]:
+            print(f"Birigui Gerais v72: {gerais_v72}",flush=True)
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 
     from api_admin import bp as admin_bp
