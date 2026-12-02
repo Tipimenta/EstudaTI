@@ -1779,6 +1779,24 @@ def test_birigui_pratica_v4():
             body=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
             assert note in body and url in body
 
+def test_birigui_pratica_v6():
+    from conteudo.birigui_pratica_v6 import build, NOTES, SOURCE
+    from conteudo.birigui_pratica_v6_seed import seed_birigui_pratica_v6_once
+    from collections import Counter
+    from db import tx
+    rows=build()
+    assert len(rows)==32 and len({q["statement"] for _,q in rows})==32
+    assert len(Counter(title for title,_ in rows))==16
+    assert all(n==2 for n in Counter(title for title,_ in rows).values())
+    assert all(len(set(q["options"]))==len(q["rationales"])==4 and q["explanation"]==q["rationales"]["ABCD".index(q["answer"])] for _,q in rows)
+    assert seed_birigui_pratica_v6_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==32
+        for title,url,note in NOTES:
+            body=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
+            assert note in body
+
+
 if __name__ == "__main__":
     import inspect
 
