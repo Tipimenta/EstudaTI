@@ -11,11 +11,50 @@ function Choice({values,value,onChange,label}:{values:string[];value:string;onCh
 function Result({children}:{children:ReactNode}){return <div className="visual-result" aria-live="polite">{children}</div>}
 function Note({children}:{children:ReactNode}){return <p className="small muted visual-note">{children}</p>}
 function Stage({children,label}:{children:ReactNode;label:string}){return <svg className="visual-stage" viewBox="0 0 340 220" role="img" aria-label={label}>{children}</svg>}
+// Cenas específicas para processos e estruturas. As legendas complementam
+// o desenho, e o controle de etapas permanece acessível por teclado.
+function ProcessScene({r,i}:{r:VisualResource;i:number}){
+ const id=r.id,labels=r.steps?.map(x=>x[0])||[]
+ const box=(x:number,y:number,w:number,h:number,label:string,active:boolean)=><g><rect x={x} y={y} width={w} height={h} rx="8" className={active?'v-blue':'v-fill'}/><text x={x+w/2} y={y+h/2+4} textAnchor="middle" className={active?'v-white':''}>{label}</text></g>
+ const arrow=(x:number,y:number,xx:number,yy:number,active:boolean)=>{
+  const ang=Math.atan2(yy-y,xx-x),a=ang+.5,b=ang-.5
+  return <g className={active?'v-blue-line':'v-line'} strokeWidth={active?3:1.5}><path d={'M'+x+' '+y+'L'+xx+' '+yy}/><path d={'M'+(xx-9*Math.cos(a))+' '+(yy-9*Math.sin(a))+'L'+xx+' '+yy+'L'+(xx-9*Math.cos(b))+' '+(yy-9*Math.sin(b))}/></g>
+ }
+ if(id==='dhcp'){
+  return <Stage label={'DHCP '+labels[i]}>{box(8,12,104,40,'Cliente',i%2===0)}{box(228,12,104,40,'Servidor',i%2===1)}<path d="M60 54V211M280 54V211" className="v-dashed"/>{labels.map((label,n)=>{const from=n%2===0?60:280,to=n%2===0?280:60,y=70+n*39;return <g key={n} opacity={n<=i?1:.18}>{arrow(from,y,to,y+12,n===i)}<rect x="127" y={y-9} width="86" height="23" rx="6" className={n===i?'v-blue':'v-fill'}/><text x="170" y={y+7} textAnchor="middle" className={n===i?'v-white':''}>{label}</text></g>})}</Stage>
+ }
+ if(id==='memory'){
+  const widths=[90,140,200,280],names=['Registradores','Cache','RAM','SSD / HD']
+  return <Stage label={'Hierarquia de memória: '+names[i]}>{widths.map((w,n)=><g key={n}><rect x={170-w/2} y={12+n*43} width={w} height="34" rx="5" className={n===i?'v-blue':'v-fill'}/><text x="170" y={34+n*43} textAnchor="middle" className={n===i?'v-white':''}>{names[n]}</text></g>)}<text x="15" y="207">Mais capacidade em geral ↓</text></Stage>
+ }
+ if(id==='ethernet'){
+  const widths=[62,62,48,91,43],names=['Destino','Origem','Tipo','Dados','FCS'];let x=17
+  return <Stage label={'Campos do quadro Ethernet: '+labels[i]}>{widths.map((w,n)=>{const start=x;x+=w;return <g key={n}><rect x={start} y="78" width={w-2} height="57" rx="3" className={n===i?'v-blue':'v-fill'}/><text x={start+w/2} y="109" textAnchor="middle" className={n===i?'v-white':''}>{names[n]}</text>{n===i&&<path d={'M'+(start+w/2)+' 141V169'} className="v-blue-line" strokeWidth="2"/>}</g>})}<text x="170" y="193" textAnchor="middle">Esquema dos campos, fora de escala</text></Stage>
+ }
+ if(id==='dns'){
+  const nodes=['Navegador','Resolvedor','DNS autoritativo','Endereço IP']
+  return <Stage label={'Esquema '+r.title+' — '+labels[i]}>{arrow(125,48,215,48,i===1)}{arrow(273,72,273,148,i===2)}{arrow(215,171,125,171,i===3)}{arrow(67,148,67,72,i===0)}{box(8,24,118,48,nodes[0],i===0)}{box(214,24,118,48,nodes[1],i===1)}{box(214,148,118,48,nodes[2],i===2)}{box(8,148,118,48,nodes[3],i===3)}<text x="170" y="113" textAnchor="middle">Relações conceituais</text></Stage>
+ }
+ if(id==='backup'){
+  return <Stage label="Linha do tempo de recuperação"><path d="M30 112H310" className="v-line" strokeWidth="2"/>{['Cópia','Falha','Restauro','Validação'].map((v,n)=><g key={n}><circle cx={40+n*85} cy="112" r={i===n?11:7} className={i===n?'v-blue':'v-fill'}/><text x={40+n*85} y="89" textAnchor="middle">{v}</text></g>)}<path d="M40 146H125M125 146H295" className="v-dashed"/><path d="M40 140V152 M125 140V152 M295 140V152" className="v-line"/><text x="82" y="168" textAnchor="middle">Perda em tempo</text><text x="211" y="168" textAnchor="middle">Tempo de recuperação</text><text x="170" y="204" textAnchor="middle">Compare com RPO e RTO definidos</text></Stage>
+ }
+ if(id==='transaction'){
+  return <Stage label="Transferência de 100 unidades entre contas, exemplo de transação">{box(12,30,130,44,'Conta A',i===1)}{box(198,30,130,44,'Conta B',i===2)}{arrow(142,52,198,52,i===1||i===2)}<text x="77" y="105" textAnchor="middle" fontSize="16">{i===0?'500':i===3?'400 / 500':'400'}</text><text x="263" y="105" textAnchor="middle" fontSize="16">{i<2?'200':i===3?'300 / 200':'300'}</text><text x="170" y="137" textAnchor="middle">{i===0?'BEGIN':i===1?'Débito pendente':i===2?'Crédito pendente':'COMMIT / ROLLBACK'}</text><text x="170" y="174" textAnchor="middle">{i===3?'Confirma ambos ou desfaz ambos':'Alterações da transação ainda não confirmadas'}</text></Stage>
+ }
+ if(id==='crypto'||id==='signature'||id==='http'){
+  const a=id==='crypto'?['Texto claro','Cifrar','Texto cifrado','Decifrar']:id==='signature'?['Mensagem','Assinar','Assinatura','Verificar']:['Cliente','Processar','Resposta','Cliente']
+  return <Stage label={r.title+' etapa '+(i+1)}>{box(8,24,115,48,a[0],i===0)}{box(217,24,115,48,a[1],i===1)}{box(217,148,115,48,a[2],i===2)}{box(8,148,115,48,a[3],i===3)}{arrow(123,48,217,48,i===1)}{arrow(275,72,275,148,i===2)}{arrow(217,172,123,172,i===3)}<text x="170" y="115" textAnchor="middle">{id==='crypto'?'Chave simétrica':id==='signature'?'Chaves privada e pública':'Método e status HTTP'}</text></Stage>
+ }
+ if(id==='climate'){
+  return <Stage label={'Clima: '+labels[i]}>{box(8,12,130,43,'Emissões',i===0)}{box(202,12,130,43,'Aquecimento',i===1)}{arrow(138,33,202,33,i===1)}{box(8,150,130,43,'Mitigação',i===2)}{box(202,150,130,43,'Adaptação',i===3)}{arrow(73,150,73,55,i===2)}{arrow(267,55,267,150,i===3)}<text x="170" y="101" textAnchor="middle">Causas e impactos</text></Stage>
+ }
+ return null
+}
 function Deck({r}:{r:VisualResource}){
  const steps=r.steps||[],[i,setI]=useState(0),[playing,setPlaying]=useState(false)
  const motion=r.kind==='animacao'
  useEffect(()=>{if(!playing)return;const timer=setTimeout(()=>{if(i<steps.length-1)setI(i+1);else setPlaying(false)},2400);return()=>clearTimeout(timer)},[playing,i,steps.length])
- return <div className="stack"><div className={'visual-deck '+(r.kind==='timeline'?'visual-timeline':'')} role="group" aria-label="Etapas ou conceitos">{steps.map(([title],n)=><button key={n} type="button" aria-pressed={n===i} className={'visual-node '+(n===i?'active':'')} onClick={()=>{setPlaying(false);setI(n)}}><span>{r.kind==='timeline'?'':String(n+1).padStart(2,'0')}</span><strong>{title}</strong></button>)}</div>
+ return <div className="stack"><ProcessScene r={r} i={i}/><div className={'visual-deck '+(r.kind==='timeline'?'visual-timeline':'')} role="group" aria-label="Etapas ou conceitos">{steps.map(([title],n)=><button key={n} type="button" aria-pressed={n===i} className={'visual-node '+(n===i?'active':'')} onClick={()=>{setPlaying(false);setI(n)}}><span>{r.kind==='timeline'?'':String(n+1).padStart(2,'0')}</span><strong>{title}</strong></button>)}</div>
  <Result><strong>{steps[i]?.[0]}</strong><p>{steps[i]?.[1]}</p></Result>
  <div className="row wrap"><button className="btn btn-sm" disabled={i===0} onClick={()=>{setPlaying(false);setI(i-1)}}>Anterior</button><button className="btn btn-sm" onClick={()=>{setPlaying(false);setI((i+1)%steps.length)}}>{i===steps.length-1?'Reiniciar':'Próximo'}</button>{motion&&<button className="btn btn-sm" onClick={()=>{if(!playing&&i===steps.length-1)setI(0);setPlaying(!playing)}}>{playing?'Pausar':'Reproduzir'}</button>}<span className="small muted">{i+1}/{steps.length}</span></div><Note>{r.tip}</Note></div>
 }
