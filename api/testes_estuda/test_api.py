@@ -1148,9 +1148,10 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
         ("ufj-2023-analista-ti-sistemas", 55, 5),
         ("crm-pa-2026-analista-ti-tipo1", 50, 4),
         ("apiai-2024-assistente-ti", 50, 4),
+        ("ufj-2023-analista-ti-redes", 55, 5),
     ]
-    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0]
-    assert PAPERS[-1]["answer_key"] == "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
+    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0, 1]
+    assert PAPERS[4]["answer_key"] == "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
     assert PAPERS[0]["answer_key"][0] == "D"
     assert PAPERS[0]["answer_key"][2] == "X"
     assert PAPERS[0]["answer_key"][18] == "X"
@@ -1162,7 +1163,7 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
                x["key_url"].startswith(("https://anexos", "https://www.apiai.sp.leg.br/arquivo/")) for x in PAPERS)
     assert c.get("/api/provas-access").status_code == 401
     data = c.get("/api/provas-access", headers=ALUNO).get_json()
-    assert len(data["papers"]) == 5
+    assert len(data["papers"]) == 6
     assert all("answer_key" not in p and "key_url" not in p for p in data["papers"])
     assert all(p["total"] in (50, 55, 60) for p in data["papers"])
 
@@ -2392,6 +2393,29 @@ def test_db_percentuais_literais_e_parametros():
         assert bool(db.val("SELECT 'ESTUDA_TEMPLATE_V1' LIKE ?",("%TEMPLATE%",)))
         assert db.val("SELECT ?",("100%",))=="100%"
         assert not bool(db.val("SELECT ? LIKE '%TEMPLATE%'",("OUTRO",)))
+
+
+def test_access_ufj_redes_catalogo_e_correcao():
+    from conteudo.provas_access_oficiais import PAPERS
+    from conteudo.comentarios_access import coverage
+    slug="ufj-2023-analista-ti-redes"
+    paper=next(p for p in PAPERS if p["slug"]==slug)
+    systems=next(p for p in PAPERS if p["slug"]=="ufj-2023-analista-ti-sistemas")
+    assert paper["answer_key"][:30]==systems["answer_key"][:30]
+    assert paper["answer_key"][30:]=="CBECDEABADCEDCAECDABDBABE"
+    assert paper["answer_key"][16]=="X"
+    assert coverage(slug)["status"]=="pendente"
+    response=c.post(f"/api/provas-access/{slug}/start",json={},headers=ALUNO)
+    assert response.status_code==200
+    aid=response.get_json()["id"]
+    route=f"/api/provas-access/attempts/{aid}"
+    attempt=c.get(route,headers=ALUNO).get_json()
+    assert "answer_key" not in attempt and attempt["paper"]["total"]==55
+    assert c.patch(route,json={"responses":{"31":"C"}},headers=ALUNO).status_code==200
+    assert c.post(route+"/finish",json={},headers=ALUNO).status_code==200
+    result=c.get(route,headers=ALUNO).get_json()
+    assert result["result"]["points"]==2 and result["result"]["correct_valid"]==1
+    assert result["answer_key"][30]=="C"
 
 
 if __name__ == "__main__":
