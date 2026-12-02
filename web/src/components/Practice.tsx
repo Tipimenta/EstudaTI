@@ -58,6 +58,43 @@ export function Options({ q, chosen, onChoose, reveal }: { q: Question; chosen: 
 }
 
 /** Uma questão com resposta imediata, explicação e "Não entendi" (IA). */
+function PersonalQuestionNotes({ questionId }: {questionId:number}){
+  const [data,setData]=useState<{favorite:boolean;notes:string}|null>(null)
+  const [draft,setDraft]=useState('')
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const [revision,setRevision]=useState(0)
+  const toast=useToast()
+  useEffect(()=>{
+    let alive=true
+    setData(null);setError('')
+    api<{favorite:boolean;notes:string}>(`/questions/${questionId}/notebook`,{fresh:true})
+      .then(r=>{if(alive){setData(r);setDraft(r.notes)}})
+      .catch(e=>{if(alive)setError((e as Error).message)})
+    return ()=>{alive=false}
+  },[questionId,revision])
+  async function save(patch:{favorite?:boolean;notes?:string}){
+    if(!data||busy)return
+    setBusy(true)
+    try{
+      const r=await api<{favorite:boolean;notes:string}>(`/questions/${questionId}/notebook`,{body:patch})
+      setData(r)
+      if(patch.notes!==undefined)setDraft(r.notes)
+      toast(patch.notes!==undefined?'Anotação salva':r.favorite?'Questão favoritada':'Questão removida dos favoritos')
+    }catch(e){toast((e as Error).message,true)}finally{setBusy(false)}
+  }
+  return <div className="stack" style={{margin:'10px 0'}}>
+    {error?<div className="row wrap"><span className="small muted">Não foi possível carregar suas anotações.</span><button className="btn btn-sm" onClick={()=>setRevision(x=>x+1)}>Tentar novamente</button></div>:!data?<span className="tiny muted">Carregando caderno pessoal…</span>:<>
+      <button type="button" className="btn btn-sm" aria-pressed={data.favorite} disabled={busy} onClick={()=>save({favorite:!data.favorite})}>{data.favorite?'★ Favoritada':'☆ Favoritar questão'}</button>
+      <details className="guided-block"><summary>Minha anotação {data.notes?'· salva':''}{draft!==data.notes?' · não salva':''}</summary>
+        <p className="tiny muted">Anotação privada, disponível na sua conta. Salve antes de sair.</p>
+        <textarea className="input" rows={3} aria-label="Anotação pessoal da questão" maxLength={5000} value={draft} onChange={e=>setDraft(e.target.value)} disabled={busy}/>
+        <div className="row spread wrap"><span className="tiny muted">{draft.length}/5000</span><button type="button" className="btn btn-sm" disabled={busy||draft===data.notes} onClick={()=>save({notes:draft})}>Salvar anotação</button></div>
+      </details>
+    </>}
+  </div>
+}
+
 export function QuestionCard({ q, onAnswered, context = 'treino', aiEnabled }: { q: Question; onAnswered?: (r: Reveal) => void; context?: string; aiEnabled?: boolean }) {
   const [chosen, setChosen] = useState('')
   const [reveal, setReveal] = useState<Reveal | null>(null)
@@ -111,6 +148,7 @@ export function QuestionCard({ q, onAnswered, context = 'treino', aiEnabled }: {
   return (
     <article>
       <QuestionMeta q={q} />
+      <PersonalQuestionNotes key={q.id} questionId={q.id}/>
       <p className="q-statement">{q.statement}</p>
       <Options q={q} chosen={reveal ? reveal.chosen : chosen} onChoose={setChosen} reveal={reveal || undefined} />
       {!reveal && (
