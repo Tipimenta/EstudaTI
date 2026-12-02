@@ -335,11 +335,15 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
   else if (subject) params.set('subject_id', subject)
   if (banca) params.set('banca', banca)
   if (origin) params.set('origin', origin)
+  const countParams=new URLSearchParams(params);countParams.delete('mode');countParams.delete('limit');countParams.delete('stage')
+  const counts=useApi<{total:number;new:number;answered:number;wrong:number}>(!run?'/practice/counts?'+countParams.toString():null)
   return (
     <div className="page narrow">
       <div className="page-head"><div><h1>Questões</h1><p>Monte uma lista e resolva com correção na hora.</p></div></div>
       {!run ? (
         <div className="panel pad-lg stack-lg">
+          {counts.data&&<section className="panel pad stack" aria-label="Banco de questões dos filtros selecionados"><div className="eyebrow">Prática individual · filtros atuais</div><div className="grid-2" style={{gridTemplateColumns:"1fr 1fr",gap:12}}>{[["Disponíveis",counts.data.total],["Inéditas",counts.data.new],["Respondidas",counts.data.answered],["Última resposta errada",counts.data.wrong]].map(([label,n])=><div key={label}><span className="small muted">{label}</span><h2>{Number(n).toLocaleString("pt-BR")}</h2></div>)}</div><p className="tiny muted">Contagem de questões distintas, sem provas em PDF; o modo progressivo pode restringir a lista.</p></section>}
+          {counts.error&&<p className="small muted">Não foi possível consultar as contagens agora.</p>}
           <div className="field"><span>Quais questões?</span>
             <div className="seg" role="group" aria-label="Modo">
               {[['inteligente', 'Prioridade'], ['progressivo','Progressivo'], ['novas', 'Inéditas'], ['erradas', 'Que errei'], ['todas', 'Qualquer']].map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}
@@ -373,7 +377,7 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
             </label>
           </div>
           <div className="field"><span>Quantidade</span>
-            <div className="seg" role="group" aria-label="Quantidade">{[5, 10, 20, 30].map(v => <button key={v} aria-pressed={n === v} onClick={() => setN(v)}>{v}</button>)}</div>
+            <div className="seg" role="group" aria-label="Quantidade">{[5, 10, 20, 30, 50, 60].map(v => <button key={v} aria-pressed={n === v} onClick={() => setN(v)}>{v}</button>)}</div>
           </div>
           <button className="btn btn-primary btn-lg" onClick={() => setRun(Date.now())}>Começar</button>
         </div>

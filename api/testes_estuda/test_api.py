@@ -1673,6 +1673,16 @@ def test_birigui_pratica_v1():
             assert note in body and url in body
 
 
+def test_practice_counts_match_scope():
+    enroll(ALUNO)
+    count=c.get("/api/practice/counts",headers=ALUNO).get_json()
+    assert count["total"]>0 and count["total"]==count["new"]+count["answered"]
+    assert c.get("/api/practice?mode=todas&limit=1",headers=ALUNO).get_json()["available"]==count["total"]
+    assert c.get("/api/practice?mode=novas&limit=1",headers=ALUNO).get_json()["available"]==count["new"]
+    assert c.get("/api/practice/counts?topic_id=999999",headers=ALUNO).get_json()["total"]==0
+    assert c.get("/api/practice/counts").status_code==401
+
+
 if __name__ == "__main__":
     import inspect
 

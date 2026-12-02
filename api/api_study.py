@@ -408,6 +408,32 @@ def filters():
     return {"subjects": subjects, "bancas": bancas}
 
 
+@bp.get("/practice/counts")
+@login_required
+def practice_counts():
+    """Contagens da prática individual, somente o edital ativo e questões válidas."""
+    uid=g.user["id"]
+    with tx() as db:
+        e=active_enrollment(db,uid)
+        rows=db.q("""SELECT q.id,q.topic_id,q.subject_id,q.kind,q.options,q.answer,q.origin,q.banca,
+            CASE WHEN la.id IS NULL THEN 0 ELSE 1 END AS answered,
+            COALESCE(la.correct,0) AS correct
+            FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id AND rt.role_id=?
+            LEFT JOIN answers la ON la.id=(SELECT MAX(a.id) FROM answers a WHERE a.user_id=? AND a.question_id=q.id)
+            WHERE q.status='publicada' AND q.answer<>'X'""",(e["role_id"],uid))
+        subject=request.args.get("subject_id",type=int)
+        topic=request.args.get("topic_id",type=int)
+        banca=request.args.get("banca","")
+        origin=request.args.get("origin","")
+        rows=[r for r in rows if (not subject or r["subject_id"]==subject) and (not topic or r["topic_id"]==topic)
+          and (not banca or r["banca"]==banca) and (not origin or r["origin"]==origin)]
+        # A lista comum pode incluir outros formatos; os contadores espelham seus filtros.
+        def summary(items):
+            n=len(items)
+            seen=sum(r["answered"] for r in items)
+            return {"total":n,"new":n-seen,"answered":seen,"wrong":sum(r["answered"] and not r["correct"] for r in items)}
+        return summary(rows)
+
 @bp.get("/practice")
 @login_required
 def practice():
@@ -415,7 +441,7 @@ def practice():
     a = request.args
     mode = a.get("mode", "inteligente")
     limit = max(1, min(60, int(a.get("limit", 10))))
-    where, params = ["q.status='publicada'"], []
+    where, params = ["q.status='publicada'", "q.answer<>'X'"], []
     with tx() as db:
         e = db.one("SELECT role_id FROM enrollments WHERE user_id=? AND active=1", (uid,))
         if e:
