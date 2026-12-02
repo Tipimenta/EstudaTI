@@ -139,7 +139,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
             <button className="btn btn-sm" aria-pressed={focus} onClick={() => setFocus(v => !v)}>{focus ? 'Sair do foco' : 'Modo foco'}</button>
           </div>
           {resumeAt > .015 && !data.done && <div className="reader-resume row wrap spread"><span className="small muted">Você já começou esta aula.</span><button className="btn btn-sm" onClick={resumeReading}>Retomar leitura</button></div>}
-          <LessonAudio key={id} text={data.lesson.body} getText={()=>[narratedGuide(data.lesson?.guided),data.lesson!.body].filter(Boolean).join('\n\n')}/>
+          <LessonAudio key={id} text={[narratedGuide(data.lesson.guided),data.lesson.body].filter(Boolean).join('\n\n')}/>
           <details className="panel pad disclosure" style={{marginBottom:12}}><summary>Resumo e ferramentas de leitura</summary><div className="stack"><Markdown text={data.lesson.summary||"Resumo ainda não cadastrado."}/><div className="row wrap"><button className="btn btn-sm" disabled={savingFavorite} onClick={()=>bookmark("")}>Favoritar aula</button><button className="btn btn-sm" disabled={savingFavorite} onClick={saveForOffline}>Salvar offline</button><a className="btn btn-sm" href="#/biblioteca">Biblioteca</a><a className="btn btn-sm" href={"#/mapa?topico="+id}>Mapa de conhecimento</a>{data.n_cards>0&&data.n_questions>0&&<a className="btn btn-sm" href={"#/missao?topico="+id}>Missão guiada</a>}</div></div></details>
           <div ref={articleRef} className="reader-article" style={{ '--reading-size': `${size}px` } as CSSProperties}>
             {data.lesson.guided&&<GuidedIntro key={id} guide={data.lesson.guided}/>}
