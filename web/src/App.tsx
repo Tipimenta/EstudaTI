@@ -17,16 +17,16 @@ export type Me = { user: { id: number; name: string; email: string; is_admin: bo
 
 const NAV: [string, string, string][] = [
   ['/hoje', 'Início', 'home'],
-  ['/estudar', 'Estudar', 'book'],
-  ['/praticar', 'Praticar', 'questoes'],
+  ['/trilha', 'Matérias', 'book'],
+  ['/questoes', 'Questões', 'questoes'],
   ['/revisao', 'Revisar', 'revisao'],
   ['/desempenho', 'Evolução', 'desempenho'],
 ]
 
 const GROUPS: Record<string, string[]> = {
   '/hoje': ['/', '/hoje', '/pmsp'],
-  '/estudar': ['/estudar', '/trilha', '/topico/', '/associacoes', '/missao', '/biblioteca', '/mapa'],
-  '/praticar': ['/praticar', '/diagnostico', '/questoes', '/questoes-access', '/simulados', '/simulado/', '/provas-access', '/prova-access/', '/discursivas', '/discursiva/'],
+  '/trilha': ['/estudar', '/trilha', '/topico/', '/associacoes', '/missao', '/biblioteca', '/mapa'],
+  '/questoes': ['/praticar', '/diagnostico', '/questoes', '/questoes-access', '/simulados', '/simulado/', '/provas-access', '/prova-access/', '/discursivas', '/discursiva/'],
   '/revisao': ['/revisao', '/flashcards'],
   '/desempenho': ['/desempenho'],
 }
@@ -126,7 +126,7 @@ function Root() {
   else if (path.split('?')[0] === '/mapa') page = <MapPage key={path} />
   else if (path === '/trilha') page = <Trail />
   else if ((m = match('/topico/:id', path))) page = <TopicPage key={`${me.user.id}:${m.id}`} id={Number(m.id)} userId={me.user.id} />
-  else if (path.startsWith('/questoes')) page = <QuestionsPage aiEnabled={me.ai.enabled} />
+  else if (path.startsWith('/questoes')) page = <QuestionsPage key={path} aiEnabled={me.ai.enabled} />
   else if (path === '/revisao') page = <ReviewPage aiEnabled={me.ai.enabled} />
   else if (path === '/flashcards') page = <FlashcardLibrary />
   else if (path === '/simulados') page = <Simulados me={me} />

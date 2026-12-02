@@ -223,7 +223,14 @@ def topic(tid: int):
         if lesson and lesson["status"] == "publicado":
             from conteudo.aulas_guiadas import guide_for
             from conteudo.aulas_revisao_fontes import review_for
-            lesson = {**lesson, "guided": guide_for(t["name"]), "source_review": review_for(t["name"]),
+            from conteudo.aulas_glossario import glossary_for
+            from conteudo.aulas_comparacoes import comparison_for
+            from conteudo.aulas_access_desafios import challenge_for
+            guided = guide_for(t["name"])
+            lesson = {**lesson, "guided": guided, "source_review": review_for(t["name"]),
+                      "glossary": glossary_for(t["name"], lesson["body"], guided),
+                      "comparison": comparison_for(t["name"]),
+                      "access_challenge": challenge_for(t["name"]),
                       "recall_cards": db.q("""SELECT id,front,back FROM flashcards
                           WHERE topic_id=? AND status='publicada' ORDER BY id LIMIT 4""",(tid,))}
         prog = db.one("SELECT done_at, notes FROM lesson_progress WHERE user_id=? AND topic_id=?", (uid, tid))
@@ -231,7 +238,7 @@ def topic(tid: int):
         n_q = db.val("SELECT COUNT(*) FROM questions WHERE topic_id=? AND status='publicada'", (tid,), 0)
         n_f = db.val("SELECT COUNT(*) FROM flashcards WHERE topic_id=? AND status='publicada'", (tid,), 0)
         nav = {"prev": None, "next": None}
-        connections = {"related": [], "associations": []}
+        connections = {"related": [], "associations": [], "prerequisites": []}
         e = db.one("SELECT role_id FROM enrollments WHERE user_id=? AND active=1", (uid,))
         if e:
             ordered = db.q(
@@ -247,6 +254,11 @@ def topic(tid: int):
                     JOIN lessons l ON l.topic_id=t.id AND l.status='publicado'
                     WHERE rt.role_id=? ORDER BY t.position,t.id""", (e["role_id"],))
                 connections = connections_for(t, candidates)
+                from conteudo.aulas_prerequisitos import prerequisites_for
+                connections["prerequisites"] = prerequisites_for(t, candidates)
+                completed = {r["topic_id"] for r in db.q("SELECT topic_id FROM lesson_progress WHERE user_id=? AND done_at IS NOT NULL",(uid,))}
+                for prerequisite in connections["prerequisites"]:
+                    prerequisite["done"] = prerequisite["id"] in completed
                 from api_associacoes import available_activities
                 allowed = {a["id"] for a in available_activities(db,g.user["id"])}
                 connections["associations"] = [a for a in connections["associations"] if a["id"] in allowed]
@@ -255,7 +267,12 @@ def topic(tid: int):
                 nav["prev"] = ordered[i - 1] if i > 0 else None
                 nav["next"] = ordered[i + 1] if i + 1 < len(ordered) else None
                 nav["index"], nav["total"] = i + 1, len(ordered)
-    return {"id": t["id"], "name": t["name"], "subject": t["subject"], "subject_id": t["subject_id"],
+        retention = db.one("""SELECT COUNT(*) AS scheduled,
+            COALESCE(SUM(CASE WHEN r.due<=? THEN 1 ELSE 0 END),0) AS due,
+            MIN(r.due) AS next_due
+            FROM reviews r JOIN flashcards f ON r.item_id=f.id
+            WHERE r.user_id=? AND r.item_type='f' AND f.topic_id=? AND f.status='publicada'""",(today(),uid,tid))
+    return {"id": t["id"], "name": t["name"], "subject": t["subject"], "subject_id": t["subject_id"], "retention": retention,
             "lesson": lesson, "done": bool(prog and prog["done_at"]), "notes": (prog or {}).get("notes", ""), "stats": stats,
             "n_questions": n_q, "n_cards": n_f, "nav": nav, **connections, "ai": ai.status()["enabled"]}
 
@@ -453,6 +470,105 @@ def practice_counts():
             return {"total":n,"new":n-seen,"answered":seen,"wrong":sum(r["answered"] and not r["correct"] for r in items)}
         return summary(rows)
 
+@bp.get("/questions/<int:qid>/notebook")
+@login_required
+def get_question_notebook(qid: int):
+    with tx() as db:
+        if not db.one("SELECT id FROM questions WHERE id=? AND status='publicada'",(qid,)):
+            raise ApiError(404,"Questão publicada não encontrada.")
+        row=db.one("SELECT favorite,notes FROM question_notes WHERE user_id=? AND question_id=?",(g.user["id"],qid))
+    return {"favorite":bool(row and row["favorite"]),"notes":row["notes"] if row else ""}
+
+@bp.post("/questions/<int:qid>/notebook")
+@login_required
+def save_question_notebook(qid: int):
+    data=body()
+    if not isinstance(data,dict) or not any(k in data for k in ("favorite","notes")):
+        raise ApiError(400,"Informe favorito ou anotação.")
+    if "favorite" in data and not isinstance(data["favorite"],bool):
+        raise ApiError(400,"Favorito deve ser verdadeiro ou falso.")
+    if "notes" in data and (not isinstance(data["notes"],str) or len(data["notes"])>5000):
+        raise ApiError(400,"Anotação deve ser texto de até 5.000 caracteres.")
+    uid=g.user["id"]
+    with tx() as db:
+        if not db.one("SELECT id FROM questions WHERE id=? AND status='publicada'",(qid,)):
+            raise ApiError(404,"Questão publicada não encontrada.")
+        db.x("""INSERT INTO question_notes(user_id,question_id,updated_at) VALUES (?,?,?)
+            ON CONFLICT(user_id,question_id) DO NOTHING""",(uid,qid,now()))
+        if "favorite" in data:
+            db.x("UPDATE question_notes SET favorite=?,updated_at=? WHERE user_id=? AND question_id=?",
+                (int(data["favorite"]),now(),uid,qid))
+        if "notes" in data:
+            db.x("UPDATE question_notes SET notes=?,updated_at=? WHERE user_id=? AND question_id=?",
+                (data["notes"],now(),uid,qid))
+        row=db.one("SELECT favorite,notes FROM question_notes WHERE user_id=? AND question_id=?",(uid,qid))
+    return {"favorite":bool(row["favorite"]),"notes":row["notes"]}
+
+@bp.get("/practice/coverage")
+@login_required
+def practice_coverage():
+    """Cobertura observável do edital ativo; não certifica qualidade pedagógica."""
+    from conteudo.aulas_guiadas import guide_for
+    uid=g.user["id"]
+    with tx() as db:
+        e=active_enrollment(db,uid)
+        subjects=planner.role_structure(db,e["role_id"])
+        counts=db.q("""SELECT q.topic_id,COUNT(*) AS total,
+            SUM(CASE WHEN q.origin='oficial' THEN 1 ELSE 0 END) AS official
+            FROM questions q WHERE q.status='publicada' AND q.answer<>'X'
+            AND EXISTS (SELECT 1 FROM role_topics rt WHERE rt.role_id=? AND rt.topic_id=q.topic_id)
+            GROUP BY q.topic_id""",(e["role_id"],))
+    by_topic={r["topic_id"]:r for r in counts}
+    rows=[]
+    for subject in subjects:
+        for t in subject["topics"]:
+            n=by_topic.get(t["id"],{})
+            rows.append({"topic_id":t["id"],"topic":t["name"],"subject":subject["name"],
+                "subject_id":subject["id"],"lesson":bool(t["has_lesson"]),
+                "guided":bool(t["has_lesson"] and guide_for(t["name"])),
+                "questions":int(n.get("total",0)),"official":int(n.get("official",0) or 0),
+                "cards":int(t["n_cards"])})
+    rows.sort(key=lambda t:(t["lesson"],t["questions"],t["guided"],t["cards"],t["topic"]))
+    return {"total":len(rows),"without_lesson":sum(not t["lesson"] for t in rows),
+        "without_guide":sum(t["lesson"] and not t["guided"] for t in rows),
+        "without_questions":sum(t["questions"]==0 for t in rows),
+        "few_questions":sum(0<t["questions"]<5 for t in rows),
+        "without_cards":sum(t["cards"]==0 for t in rows),"topics":rows}
+
+
+@bp.get("/practice/error-notebook")
+@login_required
+def error_notebook():
+    """Histórico permanente das respostas do próprio aluno, sem replicar dados."""
+    uid=g.user["id"]
+    with tx() as db:
+        e=active_enrollment(db,uid)
+        rows=db.q("""SELECT q.id,q.topic_id,t.name AS topic,s.name AS subject,
+             h.mistakes,la.correct AS last_correct
+             FROM (SELECT question_id,MAX(id) AS last_id,
+               SUM(CASE WHEN correct=0 THEN 1 ELSE 0 END) AS mistakes
+               FROM answers WHERE user_id=? GROUP BY question_id
+               HAVING SUM(CASE WHEN correct=0 THEN 1 ELSE 0 END)>0) h
+             JOIN answers la ON la.id=h.last_id
+             JOIN questions q ON q.id=h.question_id
+             JOIN topics t ON t.id=q.topic_id JOIN subjects s ON s.id=q.subject_id
+             WHERE q.status='publicada' AND q.answer<>'X'
+               AND EXISTS (SELECT 1 FROM role_topics rt WHERE rt.role_id=? AND rt.topic_id=q.topic_id)
+             ORDER BY h.mistakes DESC,q.id""",(uid,e["role_id"]))
+    grouped={}
+    for r in rows:
+        g0=grouped.setdefault(r["topic_id"],{"topic_id":r["topic_id"],"topic":r["topic"],
+            "subject":r["subject"],"total":0,"pending":0,"recovered":0,"recurrent":0,"mistakes":0})
+        g0["total"]+=1
+        g0["pending"]+=int(not r["last_correct"])
+        g0["recovered"]+=int(bool(r["last_correct"]))
+        g0["recurrent"]+=int(r["mistakes"]>=2)
+        g0["mistakes"]+=int(r["mistakes"])
+    topics=sorted(grouped.values(),key=lambda r:(-r["pending"],-r["mistakes"],r["topic"]))
+    return {"total":len(rows),"pending":sum(t["pending"] for t in topics),
+        "recovered":sum(t["recovered"] for t in topics),"recurrent":sum(t["recurrent"] for t in topics),
+        "topics":topics}
+
 @bp.get("/practice")
 @login_required
 def practice():
@@ -485,10 +601,18 @@ def practice():
         if a.get("origin"):
             where.append("q.origin=?")
             params.append(a["origin"])
+        if mode in ("favoritas","anotadas"):
+            condition="qn.favorite=1" if mode=="favoritas" else "qn.notes<>''"
+            where.append(f"EXISTS (SELECT 1 FROM question_notes qn WHERE qn.user_id=? AND qn.question_id=q.id AND {condition})")
+            params.append(uid)
         rows = db.q(f"{Q_SELECT} WHERE {' AND '.join(where)}", params)
         last: dict[int, tuple[int, str]] = {}
         for r in db.q("SELECT question_id, correct, created_at FROM answers WHERE user_id=? ORDER BY id", (uid,)):
             last[r["question_id"]] = (r["correct"], r["created_at"])
+        errors = {}
+        if mode in ("historico_erros","recorrentes"):
+            errors={r["question_id"]:int(r["n"]) for r in db.q(
+                "SELECT question_id,COUNT(*) AS n FROM answers WHERE user_id=? AND correct=0 GROUP BY question_id",(uid,))}
     random.shuffle(rows)
     if mode == "progressivo":
         # Dificuldade observada, não estimada pela extensão do enunciado.
@@ -508,12 +632,27 @@ def practice():
         rows = [r for r in rows if r["id"] not in last]
     elif mode == "erradas":
         rows = [r for r in rows if r["id"] in last and not last[r["id"]][0]]
+    elif mode in ("historico_erros","recorrentes"):
+        minimum=2 if mode=="recorrentes" else 1
+        rows=[r for r in rows if errors.get(r["id"],0)>=minimum]
+        rows.sort(key=lambda r:(bool(last[r["id"]][0]),-errors[r["id"]],last[r["id"]][1]))
     elif mode == "inteligente":
+        # Prioriza evidências pessoais, não dificuldade presumida da banca.
+        topic_ids=sorted({r["topic_id"] for r in rows if r["topic_id"] is not None})
+        with tx() as db:
+            evidence=planner.topic_stats(db,uid,topic_ids)
+            due={r["item_id"] for r in db.q(
+                "SELECT item_id FROM reviews WHERE user_id=? AND item_type='q' AND due<=?",
+                (uid,today()))}
         def prio(r):
-            if r["id"] not in last:
-                return (0, "")
-            ok, at = last[r["id"]]
-            return (1 if not ok else 2, at)
+            qid=r["id"]
+            state=evidence.get(r["topic_id"],{"status":"novo","accuracy":None})
+            ok,at=last.get(qid,(None,""))
+            weak=state["status"]=="reforco"
+            # Revisões vencidas, erros, questões novas em temas frágeis,
+            # demais inéditas e, por último, acertos sem revisão vencida.
+            band=0 if qid in due else 1 if ok==0 else 2 if ok is None and weak else 3 if ok is None else 4
+            return (band,0 if weak else 1,state["accuracy"] if state["accuracy"] is not None else 0.5,at or "")
         rows.sort(key=prio)
     total = len(rows)
     return {"questions": [q_public(r) for r in rows[:limit]], "available": total}
@@ -1064,21 +1203,25 @@ def discursiva(did: int):
 @bp.post("/discursivas/<int:did>/answer")
 @login_required
 def discursiva_answer(did: int):
-    text = str(body().get("text", "")).strip()
+    payload=body()
+    if not isinstance(payload,dict) or not isinstance(payload.get("text"),str):
+        raise ApiError(400,"Envie a resposta em texto.")
+    text=payload["text"].strip()
+    if len(text)>12000:
+        raise ApiError(400,"A resposta deve ter até 12.000 caracteres.")
     if len(text) < 40:
         raise ApiError(400, "Escreva sua resposta (pelo menos algumas linhas) antes de enviar.")
     with tx() as db:
         d = db.one("SELECT * FROM discursives WHERE id=?", (did,))
     if not d:
         raise ApiError(404, "Questão discursiva não encontrada.")
-    feedback, score = None, None
-    if ai.status()["enabled"]:
+    rubric=loads(d["rubric"], [])
+    feedback=ai.self_review_discursive(rubric,text)
+    score=None
+    if ai.status()["enabled"] and payload.get("use_ai",True) is not False:
         use_ai_quota(g.user)
-        feedback = ai.grade_discursive(d["prompt"], loads(d["rubric"], []), d["model_answer"], text)
-        try:
-            score = float(feedback.get("score"))
-        except (TypeError, ValueError):
-            score = None
+        feedback=ai.grade_discursive(d["prompt"],rubric,d["model_answer"],text)
+        score=feedback["score"]
     with tx() as db:
         aid = db.insert("discursive_answers", {"user_id": g.user["id"], "discursive_id": did, "text": text,
                                                "feedback": dumps(feedback) if feedback else None, "score": score,

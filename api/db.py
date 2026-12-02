@@ -49,11 +49,18 @@ class DB:
         self.pg = pg
 
     def _sql(self, sql: str) -> str:
-        return sql.replace("?", "%s") if self.pg else sql
+        # O contrato interno usa ? para parâmetros e % literal em SQL.
+        # Psycopg interpreta % como marcador quando recebe parâmetros.
+        return sql.replace("%", "%%").replace("?", "%s") if self.pg else sql
 
     def _cur(self, sql, params=()):
         cur = self.conn.cursor()
-        cur.execute(self._sql(sql), tuple(params))
+        values = tuple(params)
+        if values:
+            cur.execute(self._sql(sql), values)
+        else:
+            # Sem parâmetros, não há interpolação: LIKE e módulo mantêm %.
+            cur.execute(sql)
         return cur
 
     def q(self, sql, params=()):

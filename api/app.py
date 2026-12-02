@@ -106,6 +106,166 @@ def create_app() -> Flask:
         practice_v9=seed_birigui_pratica_v9_once()
         if practice_v9["installed"]:
             print(f"Birigui prática v9: {practice_v9}",flush=True)
+        from conteudo.birigui_pratica_v10_seed import seed_birigui_pratica_v10_once
+        practice_v10=seed_birigui_pratica_v10_once()
+        if practice_v10["installed"]:
+            print(f"Birigui prática v10: {practice_v10}",flush=True)
+        from conteudo.aulas_math_precision_seed import seed_math_precision_once
+        math_precision=seed_math_precision_once()
+        if math_precision["installed"]:
+            print(f"Precisão matemática: {math_precision}",flush=True)
+        from conteudo.birigui_pratica_v11_seed import seed_birigui_pratica_v11_once
+        practice_v11=seed_birigui_pratica_v11_once()
+        if practice_v11["installed"]:
+            print(f"Birigui prática v11: {practice_v11}",flush=True)
+        from conteudo.birigui_pratica_v12_seed import seed_birigui_pratica_v12_once
+        practice_v12=seed_birigui_pratica_v12_once()
+        if practice_v12["installed"]:
+            print(f"Birigui prática v12: {practice_v12}",flush=True)
+        from conteudo.birigui_pratica_v13_seed import seed_birigui_pratica_v13_once
+        practice_v13=seed_birigui_pratica_v13_once()
+        if practice_v13["installed"]:
+            print(f"Birigui prática v13: {practice_v13}",flush=True)
+        from conteudo.birigui_pratica_v14_seed import seed_birigui_pratica_v14_once
+        practice_v14=seed_birigui_pratica_v14_once()
+        if practice_v14["installed"]:
+            print(f"Birigui prática v14: {practice_v14}",flush=True)
+        from conteudo.birigui_pratica_v15_seed import seed_birigui_pratica_v15_once
+        practice_v15=seed_birigui_pratica_v15_once()
+        if practice_v15["installed"]:
+            print(f"Birigui prática v15: {practice_v15}",flush=True)
+        from conteudo.birigui_lacunas_ti_v2_seed import seed_lacunas_v2_once
+        lacunas_v2=seed_lacunas_v2_once()
+        if lacunas_v2["installed"]:
+            print(f"Birigui lacunas v2: {lacunas_v2}",flush=True)
+        from conteudo.birigui_pratica_v16_seed import seed_birigui_pratica_v16_once
+        practice_v16=seed_birigui_pratica_v16_once()
+        if practice_v16["installed"]:
+            print(f"Birigui prática v16: {practice_v16}",flush=True)
+        from conteudo.birigui_pratica_v17_seed import seed_birigui_pratica_v17_once
+        practice_v17=seed_birigui_pratica_v17_once()
+        if practice_v17["installed"]:
+            print(f"Birigui prática v17: {practice_v17}",flush=True)
+        from conteudo.birigui_pratica_v18_seed import seed_birigui_pratica_v18_once
+        practice_v18=seed_birigui_pratica_v18_once()
+        if practice_v18["installed"]:
+            print(f"Birigui prática v18: {practice_v18}",flush=True)
+        from conteudo.birigui_pratica_v19_seed import seed_birigui_pratica_v19_once
+        practice_v19=seed_birigui_pratica_v19_once()
+        if practice_v19["installed"]:
+            print(f"Birigui prática v19: {practice_v19}",flush=True)
+        from conteudo.birigui_editorial_v38 import seed_editorial_v38_once
+        editorial_v38=seed_editorial_v38_once()
+        if editorial_v38["installed"]:
+            print(f"Birigui editorial v38: {editorial_v38}",flush=True)
+        from conteudo.birigui_pratica_v20_seed import seed_birigui_pratica_v20_once
+        practice_v20=seed_birigui_pratica_v20_once()
+        if practice_v20["installed"]:
+            print(f"Birigui prática v20: {practice_v20}",flush=True)
+        from conteudo.birigui_pratica_v21_seed import seed_birigui_pratica_v21_once
+        practice_v21=seed_birigui_pratica_v21_once()
+        if practice_v21["installed"]:
+            print(f"Birigui prática v21: {practice_v21}",flush=True)
+        from conteudo.birigui_pratica_v22_seed import seed_birigui_pratica_v22_once
+        practice_v22=seed_birigui_pratica_v22_once()
+        if practice_v22["installed"]:
+            print(f"Birigui prática v22: {practice_v22}",flush=True)
+        from conteudo.birigui_pratica_v23_seed import seed_birigui_pratica_v23_once
+        practice_v23=seed_birigui_pratica_v23_once()
+        if practice_v23["installed"]:
+            print(f"Birigui prática v23: {practice_v23}",flush=True)
+        from conteudo.birigui_pratica_v22_seed import seed_birigui_pratica_v22_repair_once
+        practice_v22_repair=seed_birigui_pratica_v22_repair_once()
+        if practice_v22_repair["installed"]:
+            print(f"Birigui correção v22: {practice_v22_repair}",flush=True)
+        from conteudo.birigui_pratica_v24_seed import seed_birigui_pratica_v24_once
+        practice_v24=seed_birigui_pratica_v24_once()
+        if practice_v24["installed"]:
+            print(f"Birigui prática v24: {practice_v24}",flush=True)
+        from conteudo.birigui_pratica_v25_seed import seed_birigui_pratica_v25_once
+        practice_v25=seed_birigui_pratica_v25_once()
+        if practice_v25["installed"]:
+            print(f"Birigui prática v25: {practice_v25}",flush=True)
+        from conteudo.birigui_pratica_v26_seed import seed_birigui_pratica_v26_once
+        practice_v26=seed_birigui_pratica_v26_once()
+        if practice_v26["installed"]:
+            print(f"Birigui prática v26: {practice_v26}",flush=True)
+        from conteudo.birigui_pratica_v27_seed import seed_birigui_pratica_v27_once
+        practice_v27=seed_birigui_pratica_v27_once()
+        if practice_v27["installed"]:
+            print(f"Birigui prática v27: {practice_v27}",flush=True)
+        from conteudo.birigui_pratica_v28_seed import seed_birigui_pratica_v28_once
+        practice_v28=seed_birigui_pratica_v28_once()
+        if practice_v28["installed"]:
+            print(f"Birigui prática v28: {practice_v28}",flush=True)
+        from conteudo.birigui_pratica_v29_seed import seed_birigui_pratica_v29_once
+        practice_v29=seed_birigui_pratica_v29_once()
+        if practice_v29["installed"]:
+            print(f"Birigui prática v29: {practice_v29}",flush=True)
+        from conteudo.birigui_editorial_v56 import seed_editorial_v56_once
+        editorial_v56=seed_editorial_v56_once()
+        if editorial_v56["installed"]:
+            print(f"Birigui revisão v56: {editorial_v56}",flush=True)
+        from conteudo.birigui_editorial_v57 import seed_editorial_v57_once
+        editorial_v57=seed_editorial_v57_once()
+        if editorial_v57["installed"]:
+            print(f"Birigui revisão v57: {editorial_v57}",flush=True)
+        from conteudo.birigui_editorial_v58 import seed_editorial_v58_once
+        editorial_v58=seed_editorial_v58_once()
+        if editorial_v58["installed"]:
+            print(f"Birigui revisão v58: {editorial_v58}",flush=True)
+        from conteudo.birigui_editorial_v59 import seed_editorial_v59_once
+        editorial_v59=seed_editorial_v59_once()
+        if editorial_v59["installed"]:
+            print(f"Birigui revisão v59: {editorial_v59}",flush=True)
+        from conteudo.birigui_editorial_v60 import seed_editorial_v60_once
+        editorial_v60=seed_editorial_v60_once()
+        if editorial_v60["installed"]:
+            print(f"Birigui revisão v60: {editorial_v60}",flush=True)
+        from conteudo.birigui_editorial_v61 import seed_editorial_v61_once
+        editorial_v61=seed_editorial_v61_once()
+        if editorial_v61["installed"]:
+            print(f"Birigui revisão v61: {editorial_v61}",flush=True)
+        from conteudo.birigui_editorial_v62 import seed_editorial_v62_once
+        editorial_v62=seed_editorial_v62_once()
+        if editorial_v62["installed"]:
+            print(f"Birigui revisão v62: {editorial_v62}",flush=True)
+        from conteudo.birigui_editorial_v63 import seed_editorial_v63_once
+        editorial_v63=seed_editorial_v63_once()
+        if editorial_v63["installed"]:
+            print(f"Birigui revisão v63: {editorial_v63}",flush=True)
+        from conteudo.birigui_pratica_v30_seed import seed_birigui_pratica_v30_once
+        practice_v30=seed_birigui_pratica_v30_once()
+        if practice_v30["installed"]:
+            print(f"Birigui prática v30: {practice_v30}",flush=True)
+        from conteudo.birigui_editorial_v66 import seed_editorial_v66_once
+        editorial_v66=seed_editorial_v66_once()
+        if editorial_v66["installed"]:
+            print(f"Birigui revisão v66: {editorial_v66}",flush=True)
+        from conteudo.aulas_clareza_v69 import seed_clarity_v69_once
+        clarity_v69=seed_clarity_v69_once()
+        if clarity_v69["installed"]:
+            print(f"Birigui clareza v69: {clarity_v69}",flush=True)
+        from conteudo.portugues_clareza_v70 import seed_portugues_clareza_v70_once
+        portugues_v70=seed_portugues_clareza_v70_once()
+        if portugues_v70["installed"]:
+            print(f"Birigui Português v70: {portugues_v70}",flush=True)
+        from conteudo.matematica_clareza_v71 import seed_matematica_clareza_v71_once
+        matematica_v71=seed_matematica_clareza_v71_once()
+        if matematica_v71["installed"]:
+            print(f"Birigui Matemática v71: {matematica_v71}",flush=True)
+        from conteudo.gerais_clareza_v72 import seed_gerais_clareza_v72_once
+        gerais_v72=seed_gerais_clareza_v72_once()
+        if gerais_v72["installed"]:
+            print(f"Birigui Gerais v72: {gerais_v72}",flush=True)
+        from conteudo.portugues_iniciantes_v73 import seed_portugues_iniciantes_v73_once
+        iniciantes_v73=seed_portugues_iniciantes_v73_once()
+        if iniciantes_v73["installed"]:
+            print(f"Birigui iniciantes v73: {iniciantes_v73}",flush=True)
+        from conteudo.portugues_iniciantes_v74 import seed_portugues_iniciantes_v74_once
+        iniciantes_v74=seed_portugues_iniciantes_v74_once()
+        if iniciantes_v74["installed"]:
+            print(f"Birigui iniciantes v74: {iniciantes_v74}",flush=True)
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 
     from api_admin import bp as admin_bp

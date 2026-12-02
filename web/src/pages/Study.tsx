@@ -2,6 +2,7 @@ import { matchingVisuals } from '../visual/catalog'
 import { LessonVisual } from '../components/LessonVisual'
 import { saveOfflineLesson, type OfflineLesson } from '../offline'
 import { LessonAudio } from '../components/LessonAudio'
+import { LessonToolkit, AccessChallenge, type AccessCase, type GlossaryTerm, type Comparison, type Prerequisite, type Retention } from '../components/LessonToolkit'
 import { GuidedIntro, LessonText, QuickRecall, SourceReview, narratedGuide, type GuidedLesson, type LessonSourceReview } from '../components/GuidedLesson'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { api, go, pct, plural, prefetch, queryParam, STATUS_LABEL, useApi } from '../lib'
@@ -10,9 +11,10 @@ import { FlashcardSession, FlashcardTurn, FlashRecallSummary, PracticeSession, Q
 
 type TopicData = {
   id: number; name: string; subject: string; subject_id: number; done: boolean; notes: string; ai: boolean
-  lesson: { body: string; summary: string; minutes: number; origin: string; editorial_revision?: string; guided?: GuidedLesson | null; source_review?: LessonSourceReview | null; recall_cards?: {id:number;front:string;back:string}[] } | null
-  stats: { status: string; accuracy: number | null; answered: number; attempts: number; study_days: number; stable_cards: number; next_step: string }
+  lesson: { body: string; summary: string; minutes: number; origin: string; editorial_revision?: string; guided?: GuidedLesson | null; source_review?: LessonSourceReview | null; glossary?: GlossaryTerm[]; comparison?: Comparison | null; access_challenge?: AccessCase | null; recall_cards?: {id:number;front:string;back:string}[] } | null
+  stats: { status: string; accuracy: number | null; answered: number; attempts: number; study_days: number; stable_cards: number; next_step: string; first_accuracy?: number | null; practice_events?: number; retained_questions?: number }
   n_questions: number; n_cards: number
+  prerequisites?: Prerequisite[]; retention?: Retention
   related?: { id: number; name: string; reason: string }[]
   associations?: { id: string; title: string }[]
   nav: { prev: { id: number; name: string } | null; next: { id: number; name: string } | null; index?: number; total?: number }
@@ -95,6 +97,8 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
       <div className="row wrap" style={{ marginTop: 10, gap: 8 }}>
         <span className={`chip ${data.stats.status === 'dominado' ? 'ok' : data.stats.status === 'reforco' ? 'bad' : data.stats.status === 'estudando' ? 'ink' : ''}`}>{STATUS_LABEL[data.stats.status]}</span>
         {data.stats.answered > 0 && <span className="chip">{pct(data.stats.accuracy)} de acerto em {data.stats.answered}</span>}
+        {data.stats.first_accuracy!=null&&<span className="chip">{pct(data.stats.first_accuracy)} no primeiro contato</span>}
+        {data.stats.retained_questions!=null&&<span className="chip">{data.stats.retained_questions} questões retidas em dias distintos</span>}
         {data.lesson?.origin === 'ia' && <span className="chip mark">Aula gerada por IA</span>}
         {data.lesson?.editorial_revision && <span className="sr">Conteúdo revisado editorialmente</span>}
         {data.lesson && <button className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setTutor(true)}><Icon name="chat" /> Guia de dúvidas</button>}
@@ -109,6 +113,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
           </div>
         </div>
       )}
+      {data.stats.practice_events!=null&&<p className="small muted">Evidência: {data.stats.practice_events} combinações de questão e dia, em {data.stats.study_days} dias. Repetições no mesmo dia não aumentam esse indicador.</p>}
       {data.stats.next_step && data.stats.status !== 'dominado' && (
         <p className="small muted" style={{ marginTop: 12, marginBottom: 6 }}>
           <strong>Próximo passo:</strong> {data.stats.next_step}
@@ -139,13 +144,27 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
             <button className="btn btn-sm" aria-pressed={focus} onClick={() => setFocus(v => !v)}>{focus ? 'Sair do foco' : 'Modo foco'}</button>
           </div>
           {resumeAt > .015 && !data.done && <div className="reader-resume row wrap spread"><span className="small muted">Você já começou esta aula.</span><button className="btn btn-sm" onClick={resumeReading}>Retomar leitura</button></div>}
-          <LessonAudio key={id} text={[narratedGuide(data.lesson.guided),data.lesson.body].filter(Boolean).join('\n\n')}/>
+          <LessonAudio key={id} text={data.lesson.body.includes('### 1. Comece aqui:')?data.lesson.body:[narratedGuide(data.lesson.guided),data.lesson.body].filter(Boolean).join('\n\n')}/>
           <details className="panel pad disclosure" style={{marginBottom:12}}><summary>Resumo e ferramentas de leitura</summary><div className="stack"><Markdown text={data.lesson.summary||"Resumo ainda não cadastrado."}/><div className="row wrap"><button className="btn btn-sm" disabled={savingFavorite} onClick={()=>bookmark("")}>Favoritar aula</button><button className="btn btn-sm" disabled={savingFavorite} onClick={saveForOffline}>Salvar offline</button><a className="btn btn-sm" href="#/biblioteca">Biblioteca</a><a className="btn btn-sm" href={"#/mapa?topico="+id}>Mapa de conhecimento</a>{data.n_cards>0&&data.n_questions>0&&<a className="btn btn-sm" href={"#/missao?topico="+id}>Missão guiada</a>}</div></div></details>
           <div ref={articleRef} className="reader-article" style={{ '--reading-size': `${size}px` } as CSSProperties}>
-            {data.lesson.guided&&<GuidedIntro key={id} guide={data.lesson.guided}/>}
+            {data.lesson.body.includes('### 1. Comece aqui:')?<>
+            <LessonText key={id} body={data.lesson.body} topicId={id} userId={userId} cards={data.lesson.recall_cards}/>
+              <details className="panel pad disclosure"><summary>Materiais complementares da aula</summary><div className="stack" style={{marginTop:12}}>
+            <LessonToolkit key={'tools-'+id} guide={data.lesson.guided} glossary={data.lesson.glossary} comparison={data.lesson.comparison} prerequisites={data.prerequisites} retention={data.retention} onReview={()=>{setTab('flashcards');window.scrollTo({top:0})}}/>
+            {data.lesson.guided&&<GuidedIntro key={id} guide={data.lesson.guided}/>} 
             <LessonVisual key={id} name={data.name}/>
             {data.lesson.source_review&&<SourceReview key={'source-'+id} review={data.lesson.source_review}/>}
-            <LessonText key={id} body={data.lesson.body} topicId={id}/>
+
+              </div></details>
+            </>:<>
+            <LessonToolkit key={'tools-'+id} guide={data.lesson.guided} glossary={data.lesson.glossary} comparison={data.lesson.comparison} prerequisites={data.prerequisites} retention={data.retention} onReview={()=>{setTab('flashcards');window.scrollTo({top:0})}}/>
+            {data.lesson.guided&&<GuidedIntro key={id} guide={data.lesson.guided}/>} 
+            <LessonVisual key={id} name={data.name}/>
+            {data.lesson.source_review&&<SourceReview key={'source-'+id} review={data.lesson.source_review}/>}
+            <LessonText key={id} body={data.lesson.body} topicId={id} userId={userId} cards={data.lesson.recall_cards}/>
+
+            </>}
+            {data.lesson.access_challenge&&<AccessChallenge key={'access-'+id} exercise={data.lesson.access_challenge}/>}
             {!!data.lesson.recall_cards?.length&&<QuickRecall key={id} cards={data.lesson.recall_cards}/>}
           </div>
           <button className="btn btn-sm" disabled={savingFavorite} onPointerDown={e=>e.preventDefault()} onClick={()=>{const s=window.getSelection();const v=s?.toString().trim()||"";if(!v||v.length>500||!s?.anchorNode||!s.focusNode||!articleRef.current?.contains(s.anchorNode)||!articleRef.current.contains(s.focusNode)){libraryToast("Selecione um trecho de até 500 caracteres dentro da aula.",true);return}void bookmark(v)}}>Salvar trecho selecionado</button>
@@ -330,7 +349,7 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
   const { data: f } = useApi<Filters>('/filters')
   const [mode, setMode] = useState('inteligente')
   const [stage,setStage]=useState('basica')
-  const [subject, setSubject] = useState('')
+  const [subject, setSubject] = useState(()=>queryParam('materia')||'')
   const [topic, setTopic] = useState('')
   const [banca, setBanca] = useState('')
   const [origin, setOrigin] = useState('')
@@ -344,21 +363,48 @@ export function QuestionsPage({ aiEnabled }: { aiEnabled: boolean }) {
   if (banca) params.set('banca', banca)
   if (origin) params.set('origin', origin)
   const countParams=new URLSearchParams(params);countParams.delete('mode');countParams.delete('limit');countParams.delete('stage')
+  const notebook=useApi<{total:number;pending:number;recovered:number;recurrent:number;topics:{topic_id:number;topic:string;subject:string;total:number;pending:number;recovered:number;recurrent:number;mistakes:number}[]}>(!run?'/practice/error-notebook':null)
+  function notebookPractice(nextMode:string,topicId?:number){
+    const found=topicId?notebook.data?.topics.find(t=>t.topic_id===topicId):undefined
+    const sid=found?f?.subjects.find(s=>s.name===found.subject)?.id:undefined
+    setSubject(sid?String(sid):'');setTopic(topicId?String(topicId):'');setBanca('');setOrigin('');setMode(nextMode);setRun(Date.now())
+  }
+  const coverage=useApi<{total:number;without_lesson:number;without_guide:number;without_questions:number;few_questions:number;without_cards:number;topics:{topic_id:number;topic:string;subject:string;subject_id:number;lesson:boolean;guided:boolean;questions:number;official:number;cards:number}[]}>(!run?'/practice/coverage':null)
   const counts=useApi<{total:number;new:number;answered:number;wrong:number}>(!run?'/practice/counts?'+countParams.toString():null)
   return (
     <div className="page narrow">
-      <div className="page-head"><div><h1>Questões</h1><p>Monte uma lista e resolva com correção na hora.</p></div></div>
-      {!run&&f?.access_practice&&<section className="panel pad stack" style={{marginBottom:16}}><strong>Questões reais ACCESS, avulsas</strong><p className="small muted">Escolha prova e bloco, responda uma por vez e receba correção imediatamente.</p><a className="btn" href="#/questoes-access">Praticar questões oficiais</a></section>}
+      <div className="page-head"><div><h1>Questões</h1><p>Monte uma lista e resolva com correção na hora.</p></div><div className="row wrap"><a className="btn" href="#/simulados">Simulados</a><a className="btn" href="#/praticar">Mais ferramentas</a></div></div>
+      {!run&&f?.access_practice&&<section className="panel pad stack" style={{marginBottom:16}}><strong>Questões reais ACCESS, avulsas</strong><p className="small muted">Escolha prova e bloco, responda uma por vez e receba correção imediatamente.</p><div className="row wrap"><a className="btn" href="#/questoes-access">Questões oficiais</a><a className="btn" href="#/provas-access">Provas anteriores</a></div></section>}
+      {!run&&coverage.data&&<details className="panel pad disclosure" style={{marginBottom:16}}><summary>Cobertura do conteúdo</summary><div className="stack" style={{marginTop:12}}>
+        <p className="small muted">Inventário do edital ativo. Quantidade de material não comprova qualidade nem domínio.</p>
+        <div className="grid-2">{[["Assuntos",coverage.data.total],["Sem aula",coverage.data.without_lesson],["Sem guia",coverage.data.without_guide],["Sem questões",coverage.data.without_questions],["Com 1 a 4 questões",coverage.data.few_questions],["Sem flashcards",coverage.data.without_cards]].map(([label,value])=><div key={label}><span className="small muted">{label}</span><h3>{value}</h3></div>)}</div>
+        <details><summary>Ver lacunas por assunto</summary><div className="stack" style={{marginTop:12}}>
+          {coverage.data.topics.filter(t=>!t.lesson||!t.guided||t.questions<5||!t.cards).map(t=><div key={t.topic_id} className="panel pad stack"><strong>{t.topic}</strong><p className="small muted">{t.subject} · {t.lesson?'Aula disponível':'Sem aula'} · {t.guided?'Com guia':'Sem guia'} · {t.questions} questões ({t.official} oficiais) · {t.cards} cartões</p><div className="row wrap">{t.lesson&&<a className="btn btn-sm" href={'#/topico/'+t.topic_id}>Estudar</a>}{t.questions>0&&<button className="btn btn-sm" onClick={()=>{setSubject(String(t.subject_id));setTopic(String(t.topic_id));setOrigin('');setBanca('');setMode('inteligente');setRun(Date.now())}}>Praticar</button>}</div></div>)}
+          {!coverage.data.topics.some(t=>!t.lesson||!t.guided||t.questions<5||!t.cards)&&<p className="small muted">Nenhuma lacuna quantitativa nesses critérios.</p>}
+        </div></details>
+      </div></details>}
+      {!run&&coverage.error&&<p className="small muted">Não foi possível consultar a cobertura do conteúdo.</p>}
+      {!run&&notebook.data&&<details className="panel pad disclosure" style={{marginBottom:16}}><summary>Caderno de erros · {notebook.data.pending} pendentes</summary><div className="stack" style={{marginTop:12}}>
+        <p className="small muted">Histórico das questões individuais do edital ativo. Um acerto posterior mantém a questão no histórico, mas não comprova domínio definitivo.</p>
+        <div className="grid-2">{[["Pendentes",notebook.data.pending],["Recuperadas",notebook.data.recovered],["Erros recorrentes",notebook.data.recurrent],["Já errei",notebook.data.total]].map(([label,value])=><div key={label}><span className="small muted">{label}</span><h3>{value}</h3></div>)}</div>
+        <div className="row wrap">
+          <button className="btn btn-primary" disabled={!notebook.data.pending} onClick={()=>notebookPractice('erradas')}>Reforçar pendentes</button>
+          <button className="btn" disabled={!notebook.data.recurrent} onClick={()=>notebookPractice('recorrentes')}>Erros recorrentes</button>
+          <button className="btn" disabled={!notebook.data.total} onClick={()=>notebookPractice('historico_erros')}>Revisar histórico</button>
+        </div>
+        {!!notebook.data.topics.length&&<details><summary>Diagnóstico por assunto · {notebook.data.topics.length}</summary><div className="stack" style={{marginTop:12}}>{notebook.data.topics.map(t=><div key={t.topic_id} className="panel pad stack"><strong>{t.topic}</strong><p className="small muted">{t.pending} pendentes · {t.recovered} recuperadas · {t.mistakes} erros registrados</p><div className="row wrap"><a href={'#/topico/'+t.topic_id} className="btn btn-sm">Reestudar aula</a><button className="btn btn-sm" onClick={()=>notebookPractice(t.pending?'erradas':'historico_erros',t.topic_id)}>Praticar assunto</button></div></div>)}</div></details>}
+      </div></details>}
+      {!run&&notebook.error&&<p className="small muted">Não foi possível consultar o caderno de erros.</p>}
       {!run ? (
         <div className="panel pad-lg stack-lg">
           {counts.data&&<section className="panel pad stack" aria-label="Banco de questões dos filtros selecionados"><div className="eyebrow">Prática individual · filtros atuais</div><div className="grid-2" style={{gridTemplateColumns:"1fr 1fr",gap:12}}>{[["Disponíveis",counts.data.total],["Inéditas",counts.data.new],["Respondidas",counts.data.answered],["Última resposta errada",counts.data.wrong]].map(([label,n])=><div key={label}><span className="small muted">{label}</span><h2>{Number(n).toLocaleString("pt-BR")}</h2></div>)}</div><p className="tiny muted">Contagem de questões distintas, sem provas em PDF; o modo progressivo pode restringir a lista.</p></section>}
           {counts.error&&<p className="small muted">Não foi possível consultar as contagens agora.</p>}
           <div className="field"><span>Quais questões?</span>
             <div className="seg" role="group" aria-label="Modo">
-              {[['inteligente', 'Prioridade'], ['progressivo','Progressivo'], ['novas', 'Inéditas'], ['erradas', 'Que errei'], ['todas', 'Qualquer']].map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}
+              {[['inteligente', 'Prioridade'], ['progressivo','Progressivo'], ['novas', 'Inéditas'], ['erradas', 'Que errei'], ['historico_erros','Histórico de erros'], ['recorrentes','Recorrentes'], ['favoritas','Favoritas'], ['anotadas','Com anotações'], ['todas', 'Qualquer']].map(([v, l]) => <button key={v} aria-pressed={mode === v} onClick={() => setMode(v)}>{l}</button>)}
             </div>
             {mode==='progressivo'&&<label className="field"><span>Dificuldade</span><select className="select" value={stage} onChange={e=>setStage(e.target.value)}><option value="basica">Básica</option><option value="intermediaria">Intermediária</option><option value="avancada">Avançada</option></select></label>}
-            <small>{mode==='progressivo'?'Níveis baseados no acerto de pelo menos 10 outros alunos. Questões sem amostra aparecem identificadas, sem classificação presumida.':mode === 'inteligente' ? 'Primeiro as que você nunca fez, depois as que errou.' : mode === 'erradas' ? 'Só as questões cuja última resposta foi errada.' : mode === 'novas' ? 'Só questões que você nunca respondeu.' : 'Sorteio entre todas.'}</small>
+            <small>{mode==='progressivo'?'Níveis baseados no acerto de pelo menos 10 outros alunos. Questões sem amostra aparecem identificadas, sem classificação presumida.':mode === 'inteligente' ? 'Revisões vencidas e erros primeiro; depois questões inéditas, priorizando assuntos frágeis.' : mode === 'erradas' ? 'Só as questões cuja última resposta foi errada.' : mode === 'historico_erros' ? 'Todas que você errou ao menos uma vez, incluindo recuperadas.' : mode === 'recorrentes' ? 'Questões com dois ou mais erros registrados.' : mode === 'favoritas' ? 'Questões que você favoritou.' : mode === 'anotadas' ? 'Questões com uma anotação pessoal salva.' : mode === 'novas' ? 'Só questões que você nunca respondeu.' : 'Sorteio entre todas.'}</small>
           </div>
           <div className="grid-2" style={{ gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             <label className="field"><span>Matéria</span>

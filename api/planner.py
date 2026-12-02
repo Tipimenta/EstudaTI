@@ -3,8 +3,8 @@
 Estados de um tópico para o aluno:
   novo      -> ainda não leu a aula nem respondeu questões
   estudando -> começou, mas ainda não comprovou domínio
-  dominado  -> leu a aula (ou respondeu bastante) e acerta 70%+ nas últimas respostas de 5+ questões
-  reforco   -> respondeu 4+ questões e acerta menos de 50%
+  dominado  -> aula concluída, acerto atual e evidência de prática em dias distintos
+  reforco   -> pelo menos duas questões distintas e acerto abaixo de 50%
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ def role_structure(db: DB, role_id: int) -> list[dict]:
         """SELECT t.id, t.subject_id, t.name, t.position,
                   (SELECT COUNT(*) FROM lessons l WHERE l.topic_id=t.id AND l.status='publicado') AS has_lesson,
                   (SELECT l.minutes FROM lessons l WHERE l.topic_id=t.id AND l.status='publicado') AS minutes,
-                  (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id AND q.status='publicada') AS n_questions,
+                  (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id AND q.status='publicada' AND q.answer<>'X') AS n_questions,
                   (SELECT COUNT(*) FROM flashcards f WHERE f.topic_id=t.id AND f.status='publicada') AS n_cards
            FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
            WHERE rt.role_id=? ORDER BY t.position, t.id""",
@@ -49,7 +49,8 @@ def topic_stats(db: DB, user_id: int, topic_ids: list[int]) -> dict[int, dict]:
     marks = ",".join("?" for _ in topic_ids)
     stats = {tid: {
         "read": False, "answered": 0, "correct": 0, "attempts": 0,
-        "study_days": 0, "stable_cards": 0
+        "study_days": 0, "stable_cards": 0, "first_correct": 0,
+        "first_accuracy": None, "practice_events": 0, "retained_questions": 0
     } for tid in topic_ids}
     for r in db.q(
         f"SELECT topic_id, done_at FROM lesson_progress WHERE user_id=? "
@@ -61,21 +62,35 @@ def topic_stats(db: DB, user_id: int, topic_ids: list[int]) -> dict[int, dict]:
     # evidências em mais de um dia para não inflar progresso por repetição.
     last: dict[tuple[int, int], int] = {}
     days: dict[int, set[str]] = {tid: set() for tid in topic_ids}
+    first: dict[tuple[int,int], int] = {}
+    events: dict[int,set[tuple[int,str]]] = {tid:set() for tid in topic_ids}
+    correct_days: dict[tuple[int,int],set[str]] = {}
     for r in db.q(
         f"""SELECT q.topic_id, a.question_id, a.correct, a.created_at
             FROM answers a JOIN questions q ON q.id=a.question_id
-            WHERE a.user_id=? AND q.status='publicada' AND q.topic_id IN ({marks})
+            WHERE a.user_id=? AND q.status='publicada' AND q.answer<>'X' AND q.topic_id IN ({marks})
             ORDER BY a.id""", (user_id, *topic_ids)
     ):
         tid = r["topic_id"]
         stats[tid]["attempts"] += 1
+        key=(tid,r["question_id"])
+        ok=int(r["correct"])
+        first.setdefault(key,ok)
         if r["created_at"]:
-            days[tid].add(str(r["created_at"])[:10])
-        last[(tid, r["question_id"])] = int(r["correct"])
+            day=str(r["created_at"])[:10]
+            days[tid].add(day)
+            events[tid].add((r["question_id"],day))
+            if ok:
+                correct_days.setdefault(key,set()).add(day)
+            else:
+                correct_days.pop(key,None)
+        last[key]=ok
 
     for (tid, _qid), ok in last.items():
         stats[tid]["answered"] += 1
         stats[tid]["correct"] += 1 if ok else 0
+        stats[tid]["first_correct"] += first[(tid,_qid)]
+        stats[tid]["retained_questions"] += int(bool(ok) and len(correct_days.get((tid,_qid),set()))>=2)
 
     # Cartões estabilizados: pelo menos duas avaliações positivas
     # registradas no algoritmo de repetição espaçada.
@@ -89,13 +104,30 @@ def topic_stats(db: DB, user_id: int, topic_ids: list[int]) -> dict[int, dict]:
     ):
         stats[r["topic_id"]]["stable_cards"] = int(r["stable"] or 0)
 
+    available = {r["topic_id"]: int(r["n"]) for r in db.q(
+        f"""SELECT topic_id, COUNT(*) AS n FROM questions
+            WHERE status='publicada' AND answer<>'X' AND topic_id IN ({marks})
+            GROUP BY topic_id""", tuple(topic_ids)
+    )}
+
     for tid, state in stats.items():
         n, c = state["answered"], state["correct"]
+        state["available_questions"] = available.get(tid, 0)
+        # Exceção estrita para lacuna real do acervo: não penalizar o aluno
+        # que dispõe de uma única questão, nem premiar a repetição fácil
+        # quando há outras questões publicadas no mesmo tópico.
+        scarce = state["available_questions"] == 1
         acc = c / n if n else None
         state["accuracy"] = round(acc, 3) if acc is not None else None
         state["study_days"] = len(days[tid])
-        enough_practice = state["attempts"] >= 4 and state["study_days"] >= 2
-        mixed_evidence = n >= 2 or (n >= 1 and state["stable_cards"] >= 2)
+        state["first_accuracy"] = round(state["first_correct"]/n,3) if n else None
+        state["practice_events"] = len(events[tid])
+        enough_practice = state["practice_events"] >= 4 and state["study_days"] >= 2
+        mixed_evidence = (
+            n >= 2 and (state["retained_questions"] >= 1 or state["stable_cards"] >= 2)
+        ) or (
+            scarce and n == 1 and state["retained_questions"] == 1 and state["stable_cards"] >= 2
+        )
 
         if state["read"] and acc is not None and acc >= 0.75 and enough_practice and mixed_evidence:
             state["status"] = "dominado"
@@ -113,10 +145,12 @@ def topic_stats(db: DB, user_id: int, topic_ids: list[int]) -> dict[int, dict]:
                 state["next_step"] = "Revise os erros e pratique para elevar o desempenho."
             elif state["study_days"] < 2:
                 state["next_step"] = "Revise em outro dia: acerto imediato ainda não comprova retenção."
-            elif state["attempts"] < 4:
-                state["next_step"] = "Faça mais tentativas de recuperação, sem consultar o gabarito."
+            elif state["practice_events"] < 4:
+                state["next_step"] = "Pratique questões diferentes ou retorne em outro dia; repetir no mesmo dia não aumenta essa evidência."
+            elif scarce:
+                state["next_step"] = "Há apenas uma questão disponível: confirme retenção em dias diferentes e consolide dois flashcards."
             else:
-                state["next_step"] = "Revise dois flashcards ou pratique mais uma questão diferente."
+                state["next_step"] = "Comprove retenção: acerte novamente uma questão em outro dia ou consolide dois flashcards, mantendo pelo menos duas questões distintas."
         else:
             state["status"] = "novo"
             state["next_step"] = "Comece pela aula: aprenda os termos antes das questões."

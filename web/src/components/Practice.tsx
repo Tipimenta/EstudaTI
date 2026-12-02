@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { api, LETTERS, pct, plural } from '../lib'
+import { api, LETTERS, pct } from '../lib'
 import { Empty, ErrorBox, Icon, Markdown, Spinner, useToast } from './ui'
 
 export type Question = {
@@ -58,24 +58,63 @@ export function Options({ q, chosen, onChoose, reveal }: { q: Question; chosen: 
 }
 
 /** Uma questão com resposta imediata, explicação e "Não entendi" (IA). */
+function PersonalQuestionNotes({ questionId }: {questionId:number}){
+  const [data,setData]=useState<{favorite:boolean;notes:string}|null>(null)
+  const [draft,setDraft]=useState('')
+  const [error,setError]=useState('')
+  const [busy,setBusy]=useState(false)
+  const [revision,setRevision]=useState(0)
+  const toast=useToast()
+  useEffect(()=>{
+    let alive=true
+    setData(null);setError('')
+    api<{favorite:boolean;notes:string}>(`/questions/${questionId}/notebook`,{fresh:true})
+      .then(r=>{if(alive){setData(r);setDraft(r.notes)}})
+      .catch(e=>{if(alive)setError((e as Error).message)})
+    return ()=>{alive=false}
+  },[questionId,revision])
+  async function save(patch:{favorite?:boolean;notes?:string}){
+    if(!data||busy)return
+    setBusy(true)
+    try{
+      const r=await api<{favorite:boolean;notes:string}>(`/questions/${questionId}/notebook`,{body:patch})
+      setData(r)
+      if(patch.notes!==undefined)setDraft(r.notes)
+      toast(patch.notes!==undefined?'Anotação salva':r.favorite?'Questão favoritada':'Questão removida dos favoritos')
+    }catch(e){toast((e as Error).message,true)}finally{setBusy(false)}
+  }
+  return <div className="stack" style={{margin:'10px 0'}}>
+    {error?<div className="row wrap"><span className="small muted">Não foi possível carregar suas anotações.</span><button className="btn btn-sm" onClick={()=>setRevision(x=>x+1)}>Tentar novamente</button></div>:!data?<span className="tiny muted">Carregando caderno pessoal…</span>:<>
+      <button type="button" className="btn btn-sm" aria-pressed={data.favorite} disabled={busy} onClick={()=>save({favorite:!data.favorite})}>{data.favorite?'★ Favoritada':'☆ Favoritar questão'}</button>
+      <details className="guided-block"><summary>Minha anotação {data.notes?'· salva':''}{draft!==data.notes?' · não salva':''}</summary>
+        <p className="tiny muted">Anotação privada, disponível na sua conta. Salve antes de sair.</p>
+        <textarea className="input" rows={3} aria-label="Anotação pessoal da questão" maxLength={5000} value={draft} onChange={e=>setDraft(e.target.value)} disabled={busy}/>
+        <div className="row spread wrap"><span className="tiny muted">{draft.length}/5000</span><button type="button" className="btn btn-sm" disabled={busy||draft===data.notes} onClick={()=>save({notes:draft})}>Salvar anotação</button></div>
+      </details>
+    </>}
+  </div>
+}
+
 export function QuestionCard({ q, onAnswered, context = 'treino', aiEnabled }: { q: Question; onAnswered?: (r: Reveal) => void; context?: string; aiEnabled?: boolean }) {
   const [chosen, setChosen] = useState('')
   const [reveal, setReveal] = useState<Reveal | null>(null)
   const [busy, setBusy] = useState(false)
   const [explain, setExplain] = useState<{ loading: boolean; text: string; source: string }>({ loading: false, text: '', source: '' })
   const started = useRef(Date.now())
+  const submitLock = useRef(false)
   const toast = useToast()
 
   useEffect(() => { setChosen(''); setReveal(null); setExplain({ loading: false, text: '', source: '' }); started.current = Date.now() }, [q.id])
 
   async function submit() {
-    if (!chosen || busy) return
+    if (!chosen || busy || reveal || submitLock.current) return
+    submitLock.current = true
     setBusy(true)
     try {
       const r = await api<Reveal>(`/questions/${q.id}/answer`, { body: { chosen, seconds: Math.round((Date.now() - started.current) / 1000), context } })
       setReveal(r)
       onAnswered?.(r)
-    } catch (e) { toast((e as Error).message, true) } finally { setBusy(false) }
+    } catch (e) { toast((e as Error).message, true) } finally { submitLock.current = false; setBusy(false) }
   }
 
   async function askWhy(useAI = false) {
@@ -109,6 +148,7 @@ export function QuestionCard({ q, onAnswered, context = 'treino', aiEnabled }: {
   return (
     <article>
       <QuestionMeta q={q} />
+      <PersonalQuestionNotes key={q.id} questionId={q.id}/>
       <p className="q-statement">{q.statement}</p>
       <Options q={q} chosen={reveal ? reveal.chosen : chosen} onChoose={setChosen} reveal={reveal || undefined} />
       {!reveal && (
@@ -145,18 +185,40 @@ export function QuestionCard({ q, onAnswered, context = 'treino', aiEnabled }: {
   )
 }
 
-/** Sequência de questões com barra de progresso e resumo no fim. */
+/** Segunda tentativa local: reforça o conceito sem gravar acerto, tempo ou recompensa. */
+function RetryQuestion({ q, original, onNext }: { q: Question; original: Reveal; onNext: (correct: boolean) => void }) {
+  const [choice,setChoice]=useState('')
+  const [checked,setChecked]=useState(false)
+  const correct=choice===original.answer
+  return <div className="panel pad-lg stack">
+    <QuestionMeta q={q}/>
+    <p className="q-statement">{q.statement}</p>
+    <Options q={q} chosen={choice} onChoose={setChoice} reveal={checked?original:undefined}/>
+    {!checked ? <button className="btn btn-primary" disabled={!choice} onClick={()=>setChecked(true)}>Conferir segunda tentativa</button> : <>
+      <div className={'feedback '+(correct?'ok':'bad')}>
+        <h3>{correct?'Acertou no reforço!':'Ainda precisa revisar · resposta '+original.answer}</h3>
+        {original.explanation&&<Markdown text={original.explanation} className="small"/>}
+      </div>
+      <div className="row wrap">{q.topic_id!=null&&<a className="btn btn-sm" href={'#/topico/'+q.topic_id} target="_blank" rel="noopener noreferrer">Abrir aula em outra aba</a>}
+        <button className="btn btn-primary" onClick={()=>onNext(correct)}>Continuar</button></div>
+    </>}
+  </div>
+}
+
+/** Sequência com diagnóstico por tópico e reforço opcional ao final. */
 export function PracticeSession({ load, title, onExit, aiEnabled, context = 'treino', emptyAction }: {
   load: () => Promise<{ questions: Question[]; available?: number }>; title?: string; onExit?: () => void; aiEnabled?: boolean; context?: string; emptyAction?: ReactNode
 }) {
   const [qs, setQs] = useState<Question[] | null>(null)
   const [error, setError] = useState('')
   const [i, setI] = useState(0)
-  const [results, setResults] = useState<boolean[]>([])
+  const [results, setResults] = useState<Reveal[]>([])
   const [answered, setAnswered] = useState(false)
+  const [retryIndex,setRetryIndex]=useState<number|null>(null)
+  const [retryResults,setRetryResults]=useState<boolean[]>([])
 
   async function start() {
-    setQs(null); setError(''); setI(0); setResults([]); setAnswered(false)
+    setQs(null); setError(''); setI(0); setResults([]); setAnswered(false); setRetryIndex(null); setRetryResults([])
     try { setQs((await load()).questions) } catch (e) { setError((e as Error).message) }
   }
   useEffect(() => { start() }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -165,16 +227,39 @@ export function PracticeSession({ load, title, onExit, aiEnabled, context = 'tre
   if (!qs) return <div className="panel pad-lg"><Spinner label="Separando as questões…" /></div>
   if (!qs.length) return <div className="panel"><Empty title="Nenhuma questão por aqui" action={emptyAction}>Não há questões com esse filtro. Tente outro modo ou outra matéria.</Empty></div>
 
+  const missed=results.flatMap((r,index)=>!r.correct?[{q:qs[index],r}]:[])
   const done = i >= qs.length
+  if (done && retryIndex!==null && retryIndex<missed.length) {
+    const item=missed[retryIndex]
+    return <div className="stack">
+      <div className="row spread"><strong>Reforço dos erros</strong><span className="small muted">{retryIndex+1}/{missed.length}</span></div>
+      <p className="small muted">Tente recuperar o raciocínio sem consultar. Esta tentativa não altera seu histórico, revisão ou cristais.</p>
+      <RetryQuestion key={item.q.id+'-'+retryIndex} q={item.q} original={item.r} onNext={ok=>{setRetryResults(v=>[...v,ok]);setRetryIndex(n=>(n??0)+1)}}/>
+      <button className="btn" onClick={()=>setRetryIndex(missed.length)}>Encerrar reforço</button>
+    </div>
+  }
   if (done) {
-    const ok = results.filter(Boolean).length
+    const ok = results.filter(r=>r.correct).length
+    const byTopic=new Map<number,{name:string;total:number;misses:number}>()
+    qs.forEach((q,k)=>{
+      if(q.topic_id==null)return
+      const entry=byTopic.get(q.topic_id)||{name:q.topic||q.subject,total:0,misses:0}
+      entry.total++
+      if(!results[k]?.correct)entry.misses++
+      byTopic.set(q.topic_id,entry)
+    })
+    const focus=[...byTopic.entries()].filter(([,v])=>v.misses>0).sort((a,b)=>b[1].misses-a[1].misses||b[1].misses/b[1].total-a[1].misses/a[1].total)
     return (
       <div className="panel pad-lg stack">
         <h2>{ok === qs.length ? 'Gabaritou!' : `${ok} de ${qs.length} certas`}</h2>
-        <p className="muted">{pct(ok / qs.length)} de acerto. As que você errou voltam na revisão de amanhã.</p>
-        <div className="progress-steps">{results.map((r, k) => <i key={k} className={r ? 'ok' : 'bad'} />)}</div>
+        <p className="muted">{pct(ok / qs.length)} de acerto na primeira tentativa. Os erros foram registrados para a revisão espaçada.</p>
+        <div className="progress-steps">{results.map((r, k) => <i key={k} className={r.correct ? 'ok' : 'bad'} />)}</div>
+        {retryResults.length>0&&<div className="panel pad"><strong>Reforço: {retryResults.filter(Boolean).length}/{retryResults.length} recuperadas</strong><p className="tiny muted">Resultado separado da pontuação original, sem nova recompensa ou alteração da revisão.</p></div>}
+        {missed.length>0&&retryIndex===null&&<button className="btn btn-primary btn-block" onClick={()=>setRetryIndex(0)}>Refazer {missed.length} {missed.length===1?'questão errada':'questões erradas'} agora</button>}
+        {focus.length>0&&<section className="stack"><h3>O que estudar depois</h3>{focus.map(([tid,v])=><div className="row spread wrap" key={tid}><div><strong>{v.name}</strong><p className="small muted">{v.misses} de {v.total} erradas</p></div><a className="btn btn-sm" href={'#/topico/'+tid}>Reestudar</a></div>)}</section>}
+        {missed.length>0&&<details><summary>Conferir explicações dos erros</summary><div className="stack">{missed.map(({q,r})=><div className="panel pad stack" key={q.id}><strong>{q.statement}</strong><p className="small">Sua resposta: {r.chosen} · Gabarito: {r.answer}</p><Options q={q} chosen={r.chosen} reveal={r}/>{r.explanation&&<Markdown text={r.explanation} className="small"/>}</div>)}</div></details>}
         <div className="row wrap">
-          <button className="btn btn-primary" onClick={start}>Fazer mais {plural(Math.min(qs.length, 10), 'questão', 'questões')}</button>
+          <button className="btn btn-primary" onClick={start}>Fazer mais questões</button>
           {onExit && <button className="btn" onClick={onExit}>Voltar</button>}
         </div>
       </div>
@@ -184,11 +269,11 @@ export function PracticeSession({ load, title, onExit, aiEnabled, context = 'tre
     <div>
       {title && <h2 style={{ marginBottom: 12 }}>{title}</h2>}
       <div className="progress-steps" aria-label={`Questão ${i + 1} de ${qs.length}`}>
-        {qs.map((_, k) => <i key={k} className={k < results.length ? (results[k] ? 'ok' : 'bad') : k === i ? 'now' : ''} />)}
+        {qs.map((_, k) => <i key={k} className={k < results.length ? (results[k].correct ? 'ok' : 'bad') : k === i ? 'now' : ''} />)}
       </div>
       <div className="panel pad-lg">
         <p className="tiny muted" style={{ marginBottom: 8 }}>Questão {i + 1} de {qs.length}</p>
-        <QuestionCard q={qs[i]} aiEnabled={aiEnabled} context={context} onAnswered={r => { setResults(x => [...x, r.correct]); setAnswered(true) }} />
+        <QuestionCard key={qs[i].id+'-'+i} q={qs[i]} aiEnabled={aiEnabled} context={context} onAnswered={r => { setResults(x => [...x.slice(0,i), r]); setAnswered(true) }} />
         {answered && (
           <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}>
             <button className="btn btn-primary" autoFocus onClick={() => { setI(i + 1); setAnswered(false) }}>

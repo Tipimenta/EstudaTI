@@ -41,3 +41,33 @@ export function recoveryTargets(rto:number,rpo:number,restore:number,loss:number
  if([rto,rpo,restore,loss].some(n=>!Number.isFinite(n)||n<0))throw new Error('Tempo inválido')
  return {rtoMet:restore<=rto,rpoMet:loss<=rpo}
 }
+
+export function quadratic(a:number,b:number,c:number){
+ if(![a,b,c].every(Number.isFinite)||a===0)throw new Error('Coeficientes inválidos')
+ const delta=b*b-4*a*c,x=-b/(2*a)
+ const roots=delta<0?[]:delta===0?[x]:[(-b-Math.sqrt(delta))/(2*a),(-b+Math.sqrt(delta))/(2*a)].sort((u,v)=>u-v)
+ return {delta,x,y:a*x*x+b*x+c,roots}
+}
+export function progression(first:number,ratio:number,n:number,kind:'PA'|'PG'){
+ if(!Number.isInteger(n)||n<1||n>12)throw new Error('Número de termos inválido')
+ const terms=Array.from({length:n},(_,i)=>kind==='PA'?first+i*ratio:first*ratio**i)
+ return {terms,last:terms[n-1],sum:terms.reduce((a,b)=>a+b,0)}
+}
+export function availability(window:number,downtime:number,target:number){
+ if(![window,downtime,target].every(Number.isFinite)||window<=0||downtime<0||downtime>window||target<0||target>100)throw new Error('Valores inválidos')
+ const budget=window*(100-target)/100,observed=100*(window-downtime)/window
+ return {budget,observed,met:downtime<=budget+1e-9}
+}
+export function counting(n:number,k:number){
+ if(!Number.isInteger(n)||!Number.isInteger(k)||n<1||n>12||k<1||k>n)throw new Error('Valores inválidos')
+ let ordered=1,factorial=1
+ for(let i=0;i<k;i++){ordered*=n-i;factorial*=i+1}
+ return {ordered,unordered:ordered/factorial}
+}
+// Exemplo de rotas instaladas em uma rede IPv4, todas com os mesmos 24 bits iniciais.
+export function routeChoices(host:number){
+ if(!Number.isInteger(host)||host<0||host>255)throw new Error('Octeto inválido')
+ const routes=[{prefix:0,label:'0.0.0.0/0',via:'A',match:true},{prefix:24,label:'192.168.10.0/24',via:'B',match:true},{prefix:25,label:'192.168.10.128/25',via:'C',match:host>=128},{prefix:27,label:'192.168.10.160/27',via:'D',match:host>=160&&host<192}]
+ const selected=routes.filter(r=>r.match).sort((a,b)=>b.prefix-a.prefix)[0]
+ return {routes,selected}
+}

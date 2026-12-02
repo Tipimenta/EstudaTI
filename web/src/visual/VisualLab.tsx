@@ -1,6 +1,6 @@
 import {useState,useEffect,type ReactNode} from 'react'
 import type {VisualResource} from './catalog'
-import {raidCapacity,subnet,percentPrice,truth,linear,excelRef,joins,linuxMode,groupTickets,recoveryTargets} from './model'
+import {raidCapacity,subnet,percentPrice,truth,linear,excelRef,joins,linuxMode,groupTickets,recoveryTargets,quadratic,progression,availability,counting,routeChoices} from './model'
 const fmt=(n:number)=>n.toLocaleString('pt-BR',{maximumFractionDigits:3})
 function Range({label,value,min,max,step=1,onChange}:{label:string;value:number;min:number;max:number;step?:number;onChange:(v:number)=>void}){
  return <label className="visual-range"><span>{label}<strong>{fmt(value)}</strong></span><input type="range" min={min} max={max} step={step} value={value} onChange={e=>onChange(Number(e.target.value))}/></label>
@@ -47,6 +47,21 @@ function ProcessScene({r,i}:{r:VisualResource;i:number}){
  }
  if(id==='climate'){
   return <Stage label={'Clima: '+labels[i]}>{box(8,12,130,43,'Emissões',i===0)}{box(202,12,130,43,'Aquecimento',i===1)}{arrow(138,33,202,33,i===1)}{box(8,150,130,43,'Mitigação',i===2)}{box(202,150,130,43,'Adaptação',i===3)}{arrow(73,150,73,55,i===2)}{arrow(267,55,267,150,i===3)}<text x="170" y="101" textAnchor="middle">Causas e impactos</text></Stage>
+ }
+
+ if(id==='ipv6-address'){
+  const groups=['2001','0db8','0000','0000','0000','0000','0000','0001']
+  return <Stage label={'IPv6: '+labels[i]}>{groups.map((g,n)=><g key={n}><rect x={10+n*40} y="35" width="38" height="32" rx="3" className={i===2&&n>=2&&n<=6?'v-blue':'v-fill'}/><text x={29+n*40} y="55" textAnchor="middle" className={i===2&&n>=2&&n<=6?'v-white':''}>{i===0?g:g.replace(/^0+(?=.)/,'')}</text></g>)}<text x="170" y="91" textAnchor="middle">8 grupos × 16 bits</text>{i===2?<><path d="M90 100V115H290V100" className="v-blue-line" strokeWidth="2"/><text x="170" y="146" textAnchor="middle" fontSize="18">2001:db8::1</text></>:i===3?<>{box(12,120,120,42,'Roteador',true)}{box(208,120,120,42,'Host',false)}{arrow(132,141,208,141,true)}<text x="170" y="115" textAnchor="middle">RA</text><text x="170" y="192" textAnchor="middle">Prefixo e informações de rota</text></>:<text x="170" y="155" textAnchor="middle">{i===0?'128 bits':'Zeros iniciais podem sair'}</text>}</Stage>
+ }
+ if(id==='pit-recovery'){
+  return <Stage label={'Linha do tempo PITR: '+labels[i]}><path d="M25 110H315" className="v-line" strokeWidth="2"/>{box(10,18,95,38,'Base 08:00',i===0)}{box(122,18,95,38,'Logs',i===1)}{box(235,18,95,38,'Exclusão',i===2)}{[55,170,280].map((x,n)=><g key={n}><path d={'M'+x+' 57V110'} className="v-dashed"/><circle cx={x} cy="110" r={i===n?9:5} className={i===n?'v-blue':'v-fill'}/></g>)}{i===3&&<>{arrow(278,140,250,140,true)}<path d="M55 151H250" className="v-green-line" strokeWidth="4"/><circle cx="250" cy="110" r="7" className="v-green"/><text x="170" y="177" textAnchor="middle">Restaurar base + registros</text><text x="170" y="195" textAnchor="middle">até antes da exclusão</text></>}<text x="55" y="130" textAnchor="middle">08:00</text><text x="280" y="130" textAnchor="middle">10:15</text></Stage>
+ }
+ if(id==='binary-search-steps'){
+  const vals=[2,4,6,8,10,12,14]
+  return <Stage label={'Busca de 12 na lista ordenada: '+labels[i]}><text x="170" y="32" textAnchor="middle">Alvo: 12</text>{vals.map((v,n)=><g key={v} opacity={i>=2&&n<=3?.22:1}><rect x={13+n*45} y="75" width="42" height="45" rx="4" className={i===1&&n===3?'v-blue':i>=2&&n===5?'v-green':'v-fill'}/><text x={34+n*45} y="103" textAnchor="middle" className={i===1&&n===3||i>=2&&n===5?'v-white':''}>{v}</text></g>)}{i===1&&<text x="170" y="152" textAnchor="middle">8 &lt; 12: procure à direita</text>}{i>=2&&<><path d="M193 129V141H328V129" className="v-blue-line" strokeWidth="2"/><text x="262" y="168" textAnchor="middle">12 encontrado</text></>}<text x="170" y="205" textAnchor="middle">Exige lista ordenada</text></Stage>
+ }
+ if(id==='queue-ack'){
+  return <Stage label={'Mensageria: '+labels[i]}>{box(8,18,100,40,'Produtor',i===0)}{box(120,18,100,40,'Fila',i===0||i===2)}{box(232,18,100,40,'Consumidor',i===1||i===3)}{arrow(108,38,120,38,i===0)}{arrow(220,38,232,38,i!==2)}{i===0&&box(125,85,90,35,'Evento E1',true)}{i>=1&&box(225,85,100,35,'E1 registrado',true)}{i===2&&<><path d="M280 132H170" className="v-dashed"/><text x="220" y="155" textAnchor="middle">ACK perdido ×</text></>}{i===3&&<>{arrow(170,142,275,142,true)}<text x="220" y="165" textAnchor="middle">E1 reenviado</text><text x="170" y="197" textAnchor="middle">Efeito não repetido</text></>}</Stage>
  }
  return null
 }
@@ -154,5 +169,41 @@ function RecoveryTargets(){
  const [rto,setRto]=useState(90),[rpo,setRpo]=useState(20),[restore,setRestore]=useState(75),[loss,setLoss]=useState(30),r=recoveryTargets(rto,rpo,restore,loss)
  return <div className="stack"><Range label="Meta RTO (min)" min={0} max={180} step={5} value={rto} onChange={setRto}/><Range label="Meta RPO (min)" min={0} max={180} step={5} value={rpo} onChange={setRpo}/><Range label="Tempo até retorno funcional (min)" min={0} max={180} step={5} value={restore} onChange={setRestore}/><Range label="Dados perdidos em tempo (min)" min={0} max={180} step={5} value={loss} onChange={setLoss}/><Stage label={'Perda '+loss+' minutos; recuperação '+restore+' minutos'}><path d="M20 110H320" className="v-line" strokeWidth="2"/><path d={'M'+(170-loss*0.8)+' 110H170'} className="v-blue-line" strokeWidth="7"/><path d={'M170 110H'+(170+restore*0.8)} className="v-green-line" strokeWidth="7"/><circle cx="170" cy="110" r="7" className="v-fill"/><text x="170" y="90" textAnchor="middle">Falha</text><text x="82" y="145" textAnchor="middle">Dados: {loss} min</text><text x="260" y="165" textAnchor="middle">Retorno: {restore} min</text></Stage><Result><p><strong>RTO: {r.rtoMet?'Atendido':'Não atendido'}</strong> · {restore} / {rto} min</p><p><strong>RPO: {r.rpoMet?'Atendido':'Não atendido'}</strong> · {loss} / {rpo} min</p></Result><Note>RTO é objetivo de tempo de recuperação; RPO é objetivo de perda temporal aceitável. Atender um não garante atender o outro.</Note></div>
 }
-const LABS:Record<string,()=>ReactNode>={'linux-mode':LinuxMode,'sql-group':SqlGroup,'recovery-targets':RecoveryTargets,tcp:TCP,raid:Raid,subnet:Subnet,join:Join,fraction:Fraction,percent:Percent,equation:Equation,geometry:Geometry,pythagoras:Pythagoras,truth:Truth,venn:Venn,probability:Probability,excel:Excel,syntax:Syntax,crase:Crase,energy:Energy,graph:Graph,mean:Mean}
+
+function Quadratic(){
+ const [a,setA]=useState(1),[b,setB]=useState(-4),[c,setC]=useState(3),r=quadratic(a,b,c)
+ const px=(x:number)=>170+15*x,py=(y:number)=>110-y*4
+ const points=Array.from({length:161},(_,i)=>{const x=-8+i/10;return px(x)+','+py(a*x*x+b*x+c)}).join(' ')
+ return <div className="stack">
+ <Choice label="Coeficiente a (não nulo)" values={['-2','-1','1','2']} value={String(a)} onChange={v=>setA(Number(v))}/>
+ <Range label="Coeficiente b" min={-6} max={6} value={b} onChange={setB}/><Range label="Coeficiente c" min={-8} max={8} value={c} onChange={setC}/>
+ <Stage label={'Parábola; vértice '+fmt(r.x)+', '+fmt(r.y)}><defs><clipPath id="quad-window"><rect x="50" y="10" width="240" height="200"/></clipPath></defs><path d="M40 110H300 M170 10V210" className="v-line"/><g clipPath="url(#quad-window)"><polyline points={points} fill="none" className="v-blue-line" strokeWidth="2.5"/><circle cx={px(r.x)} cy={py(r.y)} r="5" className="v-green"/>{r.roots.map(x=><circle key={x} cx={px(x)} cy="110" r="4" className="v-blue"/>)}</g><text x="305" y="114">x</text><text x="177" y="16">y</text></Stage>
+ <Result><strong>f(x) = ({a})x² + ({b})x + ({c})</strong><p>Δ = {fmt(r.delta)} · {r.roots.length===0?'Sem raízes reais':r.roots.length===1?'Raiz dupla: '+fmt(r.roots[0]):'Raízes: '+r.roots.map(fmt).join(' e ')}</p><p>{a>0?'Mínimo':'Máximo'} no vértice ({fmt(r.x)}, {fmt(r.y)}).</p></Result>
+ <Note>Δ determina a quantidade de raízes reais; o sinal de a define a concavidade. Gráfico com escala fixa e recorte; valores fora da janela continuam válidos.</Note></div>
+}
+function Progressions(){
+ const [kind,setKind]=useState<'PA'|'PG'>('PA'),[first,setFirst]=useState(2),[ratio,setRatio]=useState(2),[n,setN]=useState(5),r=progression(first,ratio,n,kind),max=Math.max(1,...r.terms)
+ return <div className="stack"><Choice label="Tipo de sequência" values={['PA','PG']} value={kind} onChange={v=>setKind(v as 'PA'|'PG')}/><Range label="Primeiro termo" min={1} max={5} value={first} onChange={setFirst}/><Range label={kind==='PA'?'Diferença r':'Multiplicador q'} min={1} max={4} value={ratio} onChange={setRatio}/><Range label="Quantidade de termos" min={2} max={8} value={n} onChange={setN}/>
+ <div className="visual-bars">{r.terms.map((v,i)=><div key={i}><span>a{i+1}</span><div><i style={{width:100*v/max+'%'}}/></div><strong>{fmt(v)}</strong></div>)}</div>
+ <Result><strong>{kind==='PA'?first+' + ('+n+' − 1) × '+ratio:first+' × '+ratio+'^('+n+' − 1)'} = {fmt(r.last)}</strong><p>Soma: {fmt(r.sum)}</p></Result><Note>Exemplo com parâmetros positivos. Compare diferença constante na PA e multiplicação constante na PG. Cada gráfico é normalizado pelo maior termo exibido.</Note></div>
+}
+function RouteMatch(){
+ const [host,setHost]=useState(170),r=routeChoices(host)
+ return <div className="stack"><Range label="Último octeto do destino 192.168.10.x" min={0} max={255} value={host} onChange={setHost}/><div className="visual-deck">{r.routes.map(route=><div key={route.prefix} className={'visual-node '+(route.prefix===r.selected.prefix?'active':'')}><strong>{route.label}</strong><span>{route.match?'Corresponde':'Não corresponde'} · via {route.via}</span></div>)}</div>
+ <Result><strong>192.168.10.{host} → {r.selected.label}</strong><p>Próximo salto {r.selected.via}. O maior prefixo correspondente prevalece entre as rotas instaladas.</p></Result><Note>Exemplo de decisão de encaminhamento, não de atribuição de endereços válidos a hosts. A rota padrão perde para prefixos mais específicos.</Note></div>
+}
+function ServiceBudget(){
+ const [window,setWindow]=useState(2000),[down,setDown]=useState(15),[target,setTarget]=useState(99.5),r=availability(window,down,target)
+ return <div className="stack"><Range label="Janela (minutos)" min={1000} max={10000} step={1000} value={window} onChange={setWindow}/><Choice label="Meta de disponibilidade" values={['99','99.5','99.9','99.99']} value={String(target)} onChange={v=>setTarget(Number(v))}/><Range label="Indisponibilidade observada (minutos)" min={0} max={100} value={down} onChange={setDown}/>
+ <div className="visual-bars">{[['Limite',r.budget],['Observado',down]].map(([label,v])=><div key={label}><span>{label}</span><div><i style={{width:100*Number(v)/Math.max(1,r.budget,down)+'%'}}/></div><strong>{fmt(Number(v))} min</strong></div>)}</div>
+ <Result><strong>{r.met?'Meta atendida':'Meta não atendida'}</strong><p>Disponibilidade observada: {fmt(r.observed)}% · limite de parada: {fmt(r.budget)} min.</p></Result><Note>Modelo com janela integral, sem exclusões contratuais. Disponibilidade observada não comprova todos os critérios de um SLA.</Note></div>
+}
+function Counting(){
+ const [n,setN]=useState(5),[k,setK]=useState(2),r=counting(n,k)
+ return <div className="stack"><Range label="Pessoas disponíveis" min={2} max={8} value={n} onChange={v=>{setN(v);setK(old=>Math.min(old,v))}}/><Range label="Pessoas escolhidas" min={1} max={n} value={k} onChange={setK}/>
+ <div className="visual-deck">{Array.from({length:n},(_,i)=><div key={i} className={'visual-node '+(i<k?'active':'')}><strong>{String.fromCharCode(65+i)}</strong><span>{i<k?'Exemplo escolhido':'Disponível'}</span></div>)}</div>
+ <Result><p><strong>{fmt(r.ordered)} formas</strong> com {k} cargos distintos (ordem importa).</p><p><strong>{fmt(r.unordered)} grupos</strong> sem cargos (ordem não importa).</p><p>Divida os arranjos por {k}! para remover as ordens repetidas.</p></Result><Note>Elementos distintos, sem repetição; desenho mostra uma escolha possível, não enumera todas.</Note></div>
+}
+
+const LABS:Record<string,()=>ReactNode>={'quadratic':Quadratic,'progressions':Progressions,'route-match':RouteMatch,'service-budget':ServiceBudget,'counting':Counting,'linux-mode':LinuxMode,'sql-group':SqlGroup,'recovery-targets':RecoveryTargets,tcp:TCP,raid:Raid,subnet:Subnet,join:Join,fraction:Fraction,percent:Percent,equation:Equation,geometry:Geometry,pythagoras:Pythagoras,truth:Truth,venn:Venn,probability:Probability,excel:Excel,syntax:Syntax,crase:Crase,energy:Energy,graph:Graph,mean:Mean}
 export default function VisualLab({resource}:{resource:VisualResource}){const Lab=LABS[resource.id];return Lab?<Lab/>:<Deck r={resource}/>}

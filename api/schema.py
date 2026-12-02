@@ -201,6 +201,17 @@ CREATE TABLE IF NOT EXISTS access_practice (
   PRIMARY KEY(user_id,paper_slug,number)
 );
 """
+V8_QUESTION_NOTES = """
+CREATE TABLE IF NOT EXISTS question_notes (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question_id INTEGER NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
+  favorite INTEGER NOT NULL DEFAULT 0 CHECK (favorite IN (0,1)),
+  notes TEXT NOT NULL DEFAULT '',
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY(user_id,question_id)
+);
+CREATE INDEX IF NOT EXISTS ix_question_notes_favorite ON question_notes(user_id,favorite);
+"""
 MIGRATIONS = [
     ("v1", V1), ("v2_associacoes_access", V2_ASSOCIATION),
     ("v3_access_papers", V3_ACCESS_PAPERS),
@@ -208,6 +219,7 @@ MIGRATIONS = [
     ("v5_bookmarks", V5_BOOKMARKS),
     ("v6_game", V6_GAME),
     ("v7_access_practice", V7_ACCESS_PRACTICE),
+    ("v8_question_notes", V8_QUESTION_NOTES),
 ]
 
 

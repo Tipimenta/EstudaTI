@@ -412,3 +412,207 @@ MORE_ROWS = [
 for r in MORE_ROWS:
     page = 3 if r[0]<=2 else 4 if r[0]<=8 else 5 if r[0]<=10 else 6 if r[0]<=19 else 8
     EXPLANATIONS[r[0]] = {"topic":r[1],"lesson":r[2],"options":r[3],"notes":r[4] if len(r)>4 else "","reference":"https://www.apiai.sp.leg.br/arquivo/67fe43411ad4d.pdf#page="+str(page)}
+
+# Complemento conferido no caderno e gabarito definitivo; divergências são explicitadas.
+FINAL_ROWS = [
+  [
+    11,
+    5,
+    "Estabilidade e perda do cargo",
+    "A estabilidade dos servidores concursados nomeados para cargo efetivo exige três anos de exercício e avaliação especial. O art. 41 da Constituição prevê hipóteses de perda do cargo, entre elas decisão judicial definitiva.",
+    [
+      "Quatro anos não é o período constitucional e estabilidade não torna o cargo vitalício.",
+      "Cinco anos não impedem as formas constitucionais de perda do cargo.",
+      "A decisão judicial definitiva integra as hipóteses expressas do art. 41, § 1º.",
+      "Desavença pessoal com a chefia não constitui fundamento legítimo para perda do cargo."
+    ],
+    "Consulte também as outras hipóteses constitucionais, inclusive art. 169.",
+    "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm"
+  ],
+  [
+    12,
+    5,
+    "Princípios constitucionais",
+    "O art. 37 da Constituição reúne os princípios expressos da Administração Pública: legalidade, impessoalidade, moralidade, publicidade e eficiência. Eles se complementam e não se excluem. A lei pode permitir acesso de estrangeiros a cargos públicos.",
+    [
+      "Eficiência não dispensa os demais princípios constitucionais da Administração.",
+      "A moralidade integra expressamente o conjunto de princípios constitucionais.",
+      "A publicidade é princípio expresso, sem afastar restrições legais de acesso.",
+      "A Constituição admite acesso de estrangeiros na forma estabelecida pela lei."
+    ],
+    "A publicidade não elimina o sigilo legal nem a proteção de dados.",
+    "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm"
+  ],
+  [
+    13,
+    5,
+    "Eficiência e interesse público",
+    "O agente público deve atuar por critérios jurídicos e finalidade pública. A busca de bons resultados é compatível com eficiência, ao passo que favorecimentos pessoais, ocultação indevida de atos e desvio de recursos contrariam o regime administrativo.",
+    [
+      "Favorecer uma pessoa por escolha pessoal compromete a impessoalidade do atendimento.",
+      "Conhecimento presumido da população não dispensa a publicidade quando obrigatória.",
+      "A preocupação com resultados do serviço público é compatível com o princípio da eficiência.",
+      "Recursos públicos não podem ser desviados para finalidade eleitoral particular."
+    ],
+    "Resultados positivos devem respeitar também legalidade e demais princípios.",
+    "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm"
+  ],
+  [
+    14,
+    5,
+    "Legalidade administrativa",
+    "A legalidade limita o exercício da autoridade estatal: a atuação depende de competência e fundamento jurídico. A liberdade de particulares segue lógica diferente, pois não cabe impor dever sem base legal. Discricionariedade não é autorização para contrariar a lei.",
+    [
+      "O particular também se submete ao ordenamento; sua liberdade segue regime distinto.",
+      "Uma opção administrativa discricionária deve permanecer dentro dos limites jurídicos.",
+      "Não se pode impor sanção ou obrigação arbitrária sem fundamento legal aplicável.",
+      "O limite jurídico ao poder estatal oferece proteção contra decisões arbitrárias."
+    ],
+    "A análise considera também as normas constitucionais, não apenas lei em sentido estrito.",
+    "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm"
+  ],
+  [
+    15,
+    6,
+    "Competência municipal e orçamento",
+    "A competência municipal abrange interesse local e planejamento financeiro de suas atribuições. A lei orçamentária anual deve estar articulada ao plano plurianual e às diretrizes orçamentárias. A alternativa correta descreve o orçamento municipal, não atribuições próprias de outros entes.",
+    [
+      "A competência legislativa municipal está centrada no interesse local e suplementação cabível.",
+      "A competência tributária federal não se transfere automaticamente ao Município.",
+      "Aquisição de patrimônio pode utilizar outros meios legais além da desapropriação.",
+      "A elaboração do orçamento integra planejamento e execução financeira municipal."
+    ],
+    "Lei Orgânica de Apiaí, arts. 117–120; não confundir com o edital de Birigui.",
+    "https://www.apiai.sp.leg.br/arquivo/6760c4a2e0cb3.pdf"
+  ],
+  [
+    16,
+    6,
+    "Serviços públicos locais",
+    "O art. 9 da Lei Orgânica consultada trata de serviços municipais como transporte dentro do território, limpeza e serviço funerário. A gestão por particular não elimina a atribuição municipal de fiscalização, e a concessão de transporte observa prazo limitado.",
+    [
+      "A disposição municipal citada delimita transporte ao âmbito territorial do Município.",
+      "A limpeza municipal não fica restrita aos resíduos de escolas e unidades de saúde.",
+      "O dispositivo sobre concessão do transporte prevê prazo limitado, não indeterminado.",
+      "O serviço funerário pode ser executado por particulares sujeitos à fiscalização municipal."
+    ],
+    "Referência histórica: Lei Orgânica de Apiaí, art. 9, IV e § 1º.",
+    "https://www.apiai.sp.leg.br/arquivo/6760c4a2e0cb3.pdf"
+  ],
+  [
+    18,
+    6,
+    "Perda involuntária do cargo",
+    "A Constituição admite perda do cargo estável por decisão judicial definitiva e por outras hipóteses expressas, com garantias processuais. Uma avaliação periódica de desempenho pode integrar hipótese constitucional, mas exige procedimento legal e ampla defesa.",
+    [
+      "A mera nota insatisfatória não basta: exige procedimento periódico previsto em lei complementar e ampla defesa.",
+      "Exoneração solicitada pelo próprio servidor não é a perda involuntária pedida na questão.",
+      "Decisão judicial definitiva está expressamente prevista entre as hipóteses de perda.",
+      "Contratar trabalhador temporário não extingue automaticamente o vínculo de servidor estável."
+    ],
+    "Gabarito C. A alternativa A é incompleta diante do art. 41, § 1º, III.",
+    "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm"
+  ],
+  [
+    20,
+    6,
+    "Educação municipal",
+    "Os arts. 168 e 169 da Lei Orgânica de Apiaí, na redação consultada, preveem a oferta municipal obrigatória e gratuita de educação infantil e ensino fundamental. A oferta suplementar de outros níveis não deve ser confundida com essa prioridade expressa.",
+    [
+      "Ensino médio e superior são mencionados em caráter suplementar, não como núcleo obrigatório indicado.",
+      "Cursos profissionais não substituem a educação infantil e o ensino fundamental.",
+      "A faixa indicada não coincide com a previsão local consultada de zero a cinco anos.",
+      "Os dois níveis indicados correspondem à previsão expressa da Lei Orgânica."
+    ],
+    "Texto local de Apiaí, não norma específica de Birigui.",
+    "https://www.apiai.sp.leg.br/arquivo/6760c4a2e0cb3.pdf"
+  ],
+  [
+    26,
+    8,
+    "Turismo regional e conservação",
+    "O Vale do Ribeira reúne áreas de Mata Atlântica, cavernas, rios, trilhas e patrimônio cultural. A diversidade de experiências relacionadas à natureza fundamenta a importância turística regional. Reconheça a atividade predominante, sem confundir atrativos isolados com a caracterização geral.",
+    [
+      "A diversidade de ambientes naturais sustenta a identificação de turismo de natureza.",
+      "A distância em relação à capital, por si só, não explica a vocação regional descrita.",
+      "Sítios arqueológicos podem existir, mas a alternativa reduz a caracterização a um único tipo de atrativo.",
+      "Produção cinematográfica não é a justificativa central da importância turística regional."
+    ],
+    "Contexto regional de São Paulo.",
+    "https://plataforma.turismo.sp.gov.br/praias-cavernas-cachoeiras-floresta-a-natureza-da-show-no-vale-do-ribeira"
+  ],
+  [
+    27,
+    8,
+    "Relações internacionais em 2024",
+    "A invasão em larga escala da Ucrânia pela Rússia iniciou-se em 24 de fevereiro de 2022, dentro de um conflito que já se desenvolvia desde 2014. Na data da prova, em agosto de 2024, os dois países permaneciam em conflito armado. A questão cobra identificação histórica.",
+    [
+      "A dupla mencionada não corresponde ao conflito armado descrito no contexto de 2022–2024.",
+      "Japão e Taiwan não constituem as duas partes beligerantes do conflito perguntado.",
+      "Rússia e Ucrânia correspondem ao conflito que se intensificou com a invasão de fevereiro de 2022.",
+      "Alemanha e Itália não são os países em confronto armado descrito na questão."
+    ],
+    "A expressão temporal da questão é imprecisa: a invasão de 2022 começou em fevereiro. Não use a situação de 2024 como notícia atual.",
+    ""
+  ],
+  [
+    30,
+    8,
+    "Patrimônio cultural de Apiaí",
+    "Uma intervenção artística em escadaria pública transformou um espaço antes abandonado em atração cultural. O portal municipal identifica o local como Escadaria do Cordeirópolis, com obras de grafite ligadas à memória do município. Estude a relação entre patrimônio local e turismo.",
+    [
+      "O centro de estudos não é o equipamento cultural identificado pelo relato do mural.",
+      "A escadaria do Cordeirópolis corresponde à descrição publicada pela Prefeitura.",
+      "O museu citado é uma atração distinta da intervenção em degraus descrita na questão.",
+      "O mirante é um tipo distinto de atração e não corresponde ao mural identificado."
+    ],
+    "Fonte municipal; conteúdo regional de Apiaí, não de Birigui.",
+    "https://apiai.sp.gov.br/portal/escadaria-do-cordeiropolis/"
+  ],
+  [
+    48,
+    11,
+    "Exame público das contas: divergência de gabarito",
+    "Há divergência entre o gabarito definitivo e o art. 18 da Lei Orgânica consultada. A redação encontrada estabelece 60 dias a partir de 15 de abril, consulta sem exigência de autorização e pelo menos três cópias no recinto da Câmara. Assim, pela norma consultada, apenas III é verdadeira.",
+    [
+      "Pela redação consultada do § 2º, a combinação III isolada é juridicamente compatível.",
+      "I contraria o prazo e a data do caput; II contraria a dispensa de autorização do § 1º.",
+      "Esta é a resposta oficial C, mas II contraria expressamente o § 1º da norma consultada.",
+      "Não podem ser todas verdadeiras, pois I e II contrariam a redação normativa consultada."
+    ],
+    "ATENÇÃO: gabarito oficial C preservado para pontuação histórica; resposta pela Lei Orgânica consultada é A. Não memorize exigência de requerimento.",
+    "https://www.apiai.sp.leg.br/arquivo/6760c4a2e0cb3.pdf"
+  ],
+  [
+    49,
+    11,
+    "Políticas municipais",
+    "O art. 190 da Lei Orgânica consultada vincula o desenvolvimento econômico municipal ao bem-estar da população e à valorização do trabalho. As políticas de saúde e meio ambiente também devem observar deveres públicos e direitos de acesso e proteção, não restrições arbitrárias.",
+    [
+      "O direito à saúde envolve dever do poder público e não se restringe à eliminação de riscos.",
+      "A proteção ambiental não é exclusiva do Estado nem limitada a alguns cidadãos.",
+      "A descrição de desenvolvimento voltado ao bem-estar e trabalho corresponde ao art. 190.",
+      "Uma proibição genérica de atividade econômica por idade ou deficiência não corresponde à política indicada."
+    ],
+    "Conteúdo local de Apiaí; confira redação aplicável no edital próprio.",
+    "https://www.apiai.sp.leg.br/arquivo/6760c4a2e0cb3.pdf"
+  ],
+  [
+    50,
+    12,
+    "Funções da Câmara Municipal",
+    "As funções do Legislativo local devem ser distinguidas: deliberação normativa, fiscalização financeira e orçamentária, controle político-administrativo, assessoramento do Executivo e organização interna. A alternativa indicada pela banca descreve o controle político-administrativo.",
+    [
+      "A deliberação por normas caracteriza a função legislativa, não a fiscalização em sentido financeiro.",
+      "O exame contábil e orçamentário com auxílio do Tribunal de Contas caracteriza fiscalização financeira.",
+      "A sugestão de medidas ao Executivo corresponde ao assessoramento, não à administração interna.",
+      "A descrição corresponde à função de controle político-administrativo no texto regimental consultado."
+    ],
+    "Gabarito histórico D; texto regimental consultado de 2021, não confirmação da redação vigente de 2026.",
+    "https://www.apiai.sp.leg.br/public/admin/globalarq/uploads/files/REGIMENTO-INTERNO-ATUALIZADO-NOVEMBRO-DE-2021.pdf"
+  ]
+]
+for number,page,topic,lesson,options,notes,source in FINAL_ROWS:
+    assert number not in EXPLANATIONS
+    EXPLANATIONS[number] = {"topic":topic,"lesson":lesson,"options":options,"notes":notes+(" Fonte complementar: "+source if source else ""),"reference":"https://www.apiai.sp.leg.br/arquivo/67fe43411ad4d.pdf#page="+str(page)}
+assert set(EXPLANATIONS)==set(range(1,51))

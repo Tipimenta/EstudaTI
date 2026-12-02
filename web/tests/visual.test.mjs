@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises'
 import ts from 'typescript'
 async function load(path){const source=await readFile(new URL(path,import.meta.url),'utf8');const out=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}}).outputText;return import('data:text/javascript;base64,'+Buffer.from(out).toString('base64'))}
 const m=await load('../src/visual/model.ts'),c=await load('../src/visual/catalog.ts')
-test('catálogo sem duplicação, conteúdo válido e vínculo exato',()=>{assert.equal(c.resources.length,68);assert.equal(new Set(c.resources.map(r=>r.id)).size,68);for(const r of c.resources){assert.ok(r.topics.length&&r.title);if(r.steps)assert.ok(r.steps.length>=3&&r.steps.every(s=>s.length===2&&s.every(Boolean)))}assert.equal(c.matchingVisuals('PM-SP 2027 · Crase')[0].id,'crase');assert.equal(c.matchingVisuals('Protocolos · TCP: handshake, sequência, ACK e retransmissão')[0].id,'tcp');assert.equal(c.matchingVisuals('Assunto não cadastrado').length,0)})
+test('catálogo sem duplicação, conteúdo válido e vínculo exato',()=>{assert.equal(c.resources.length,81);assert.equal(new Set(c.resources.map(r=>r.id)).size,81);for(const r of c.resources){assert.ok(r.topics.length&&r.title);if(r.steps)assert.ok(r.steps.length>=3&&r.steps.every(s=>s.length===2&&s.every(Boolean)))}assert.equal(c.matchingVisuals('PM-SP 2027 · Crase')[0].id,'crase');assert.equal(c.matchingVisuals('Protocolos · TCP: handshake, sequência, ACK e retransmissão')[0].id,'tcp');assert.equal(c.matchingVisuals('Assunto não cadastrado').length,0)})
 test('RAID capacidade, tolerância e mínimos',()=>{assert.deepEqual(m.raidCapacity(5,4,2),{raw:8,usable:6,tolerance:1});assert.equal(m.raidCapacity(6,4,2).usable,4);assert.equal(m.raidCapacity(1,4,2).tolerance,3);assert.throws(()=>m.raidCapacity(6,3,2))})
 test('IPv4: limites de rede e broadcast',()=>{assert.deepEqual(m.subnet(26,70),{size:64,network:64,broadcast:127,first:65,last:126,usable:62,mask:192});assert.equal(m.subnet(30,255).network,252);assert.equal(m.subnet(24,0).usable,254)})
 test('percentuais sucessivos e equações',()=>{assert.equal(m.percentPrice(100,10,-10).final,99);assert.equal(m.linear(3,5,17),4)})
@@ -39,4 +39,25 @@ test('modo por etapas divide subtítulos e conserva teoria integral e código',a
  assert.equal(sections.map(x=>x.markdown).join('\n'),body)
  assert.equal(splitLesson(body).length,1)
  assert.ok(sections[1].markdown.includes('### dentro do código'))
+})
+
+test('parábolas: duas raízes, raiz dupla, ausência de raízes e vértice',()=>{
+ assert.deepEqual(m.quadratic(1,-4,3),{delta:4,x:2,y:-1,roots:[1,3]})
+ assert.deepEqual(m.quadratic(1,-2,1).roots,[1]);assert.deepEqual(m.quadratic(1,0,1).roots,[])
+ assert.equal(m.quadratic(-1,4,1).y,5);assert.throws(()=>m.quadratic(0,1,2))
+})
+test('PA, PG e contagem sem repetição',()=>{
+ assert.deepEqual(m.progression(2,3,4,'PA'),{terms:[2,5,8,11],last:11,sum:26})
+ assert.deepEqual(m.progression(2,3,4,'PG'),{terms:[2,6,18,54],last:54,sum:80})
+ assert.deepEqual(m.counting(6,3),{ordered:120,unordered:20});assert.throws(()=>m.counting(2,3))
+})
+test('disponibilidade e prefixo mais específico',()=>{
+ assert.deepEqual(m.availability(2000,15,99.5),{budget:10,observed:99.25,met:false})
+ assert.equal(m.availability(2000,10,99.5).met,true)
+ for(const [octet,expected] of [[0,24],[127,24],[128,25],[159,25],[160,27],[191,27],[192,25],[255,25]])assert.equal(m.routeChoices(octet).selected.prefix,expected)
+ assert.throws(()=>m.routeChoices(256))
+})
+test('treze novos recursos e vínculos com aulas',()=>{
+ const expected=[['quadratic','ACCESS 2027: Matemática · Função do 2º grau'],['progressions','ACCESS 2027: Matemática · Progressões aritmética e geométrica'],['route-match','Roteamento · Rota mais específica, rotas estáticas e OSPF'],['service-budget','Serviços · ITIL 4: SLA, SLO, SLI e melhoria contínua'],['counting','ACCESS 2027: Matemática · Análise combinatória'],['ipv6-address','IPv6 e SLAAC'],['gpo-scope','Windows · GPO, unidades organizacionais e aplicação de políticas'],['pit-recovery','Operação · Backup lógico, WAL, PITR e replicação'],['data-access','Proteção de dados · LGPD: bases legais e dados sensíveis'],['procurement-flow','Contratações públicas · ETP, termo de referência e fiscalização'],['queue-ack','Arquitetura · Monólitos, microsserviços e comunicação assíncrona'],['uml-select','Modelagem · UML: classes, sequência, casos de uso e atividades'],['binary-search-steps','Algoritmos · Complexidade Big-O: constante, linear e quadrática']]
+ for(const [id,title] of expected)assert.ok(c.matchingVisuals(title).some(r=>r.id===id),id)
 })

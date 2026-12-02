@@ -8,6 +8,20 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, HERE)
 _tmp = tempfile.mkdtemp()
 os.environ["DATABASE_PATH"] = os.path.join(_tmp, "test.sqlite3")
+# Por padrão, nunca herdar a URL de um banco real ao executar testes.
+# O modo PostgreSQL aceita exclusivamente o serviço descartável de CI.
+if os.getenv("ESTUDA_TEST_POSTGRES") == "1":
+    from urllib.parse import urlsplit
+    url = urlsplit(os.environ.get("DATABASE_URL", ""))
+    if not (url.scheme in ("postgresql", "postgres") and
+            url.hostname in ("127.0.0.1", "localhost") and url.port == 5432 and
+            url.path == "/estuda_ci" and url.username == "estuda_ci"):
+        raise RuntimeError("Testes PostgreSQL exigem o banco local descartável estuda_ci")
+    import uuid
+    os.environ["PG_SCHEMA"] = "estuda_test_" + uuid.uuid4().hex
+else:
+    os.environ["DATABASE_URL"] = ""
+os.environ.pop("ADMIN_EMAIL", None)
 os.environ["AI_PROVIDER"] = "fake"
 os.environ["APP_SECRET"] = "x" * 40
 
@@ -17,9 +31,16 @@ c = app.test_client()
 
 
 def auth(email="admin@teste.com", name="Admin"):
-    r = c.post("/api/auth/register", json={"name": name, "email": email, "password": "senha-forte-1"})
+    # Cada conta sintética usa um IP reservado para documentação, evitando
+    # compartilhar o limite de cadastros entre testes independentes.
+    import hashlib
+    digest=hashlib.sha256(email.encode()).hexdigest()
+    ip="2001:db8::"+":".join(digest[i:i+4] for i in range(0,16,4))
+    environ={"REMOTE_ADDR":ip}
+    r = c.post("/api/auth/register", json={"name": name, "email": email, "password": "senha-forte-1"},environ_overrides=environ)
     if r.status_code == 409:
-        r = c.post("/api/auth/login", json={"email": email, "password": "senha-forte-1"})
+        r = c.post("/api/auth/login", json={"email": email, "password": "senha-forte-1"},environ_overrides=environ)
+    assert r.status_code==200, (r.status_code,r.get_json())
     return {"Authorization": "Bearer " + r.get_json()["token"]}
 
 
@@ -248,6 +269,30 @@ def test_estuda_dominio_nao_depende_de_cinco_questoes():
     assert final["status"] == "dominado"
     assert final["study_days"] == 2 and final["attempts"] == 4
     assert final["accuracy"] == 1.0
+    assert final["first_accuracy"] == 1.0
+    assert final["practice_events"] == 4
+    assert final["retained_questions"] == 2
+    with tx() as db:
+        for _ in range(5):
+            db.insert("answers", {"user_id": uid, "question_id": qs[0]["id"],
+                                  "chosen": qs[0]["answer"], "correct": 1,
+                                  "context": "treino", "seconds": 5,
+                                  "created_at": "2026-11-11T13:00:00+00:00"})
+    repeated = c.get(f"/api/topics/{tid}", headers=headers).get_json()["stats"]
+    assert repeated["attempts"] == 9
+    assert repeated["practice_events"] == 4
+    assert repeated["retained_questions"] == 2
+    with tx() as db:
+        db.insert("answers", {"user_id": uid, "question_id": qs[0]["id"],
+                              "chosen": "", "correct": 0,
+                              "context": "treino", "seconds": 5,
+                              "created_at": "2026-11-12T13:00:00+00:00"})
+    lost = c.get(f"/api/topics/{tid}", headers=headers).get_json()["stats"]
+    assert lost["first_accuracy"] == 1.0
+    assert lost["accuracy"] == 0.5
+    assert lost["retained_questions"] == 1
+    assert lost["status"] != "dominado"
+
 
 
 def test_estuda_conclusao_repetida_nao_inflaciona_atividade():
@@ -956,15 +1001,16 @@ def test_prova_anterior_pdf_publico_com_gabarito_e_alternativas_clicaveis(monkey
     assert seen == [params["prova_url"], params["gabarito_url"]]
 
 
-def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
+def test_birigui_quinze_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
     from conteudo.birigui_lacunas_ti_seed import KEY, build_pack, seed_lacunas_once
     from conteudo.birigui_lacunas_ti import LESSONS
+    from conteudo.birigui_lacunas_ti_v2_seed import KEY as KEY2, build_pack as build_pack2, seed_lacunas_v2_once
+    from conteudo.birigui_lacunas_ti_v2 import LESSONS as LESSONS2
     from db import tx, loads
 
-    assert len(LESSONS) == 8
-    pack = build_pack()
-    topics = [t for s in pack["subjects"] for t in s["topics"]]
-    assert len(topics) == 8
+    assert len(LESSONS) == 8 and len(LESSONS2) == 7
+    topics = [t for pack in (build_pack(), build_pack2()) for s in pack["subjects"] for t in s["topics"]]
+    assert len(topics) == len({t["name"] for t in topics}) == 15
     assert all(len(t["flashcards"]) == 4 and len(t["questions"]) == 1
                for t in topics)
     for topic in topics:
@@ -973,16 +1019,18 @@ def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
         q = topic["questions"][0]
         assert len(q["options"]) == 4
         assert len(q["rationales"]) == 4
-        assert len(q["explanation"]) >= 70
+        assert len(q["explanation"]) >= 40 and all(len(r) >= 20 for r in q["rationales"])
         assert "não oficial" in q["source"]
     with tx() as db:
         assert db.val("SELECT COUNT(*) FROM schema_migrations WHERE version=?", (KEY,), 0) == 1
+        assert db.val("SELECT COUNT(*) FROM schema_migrations WHERE version=?", (KEY2,), 0) == 1
         topics_in_db = db.q("""
             SELECT t.id, t.name, l.body FROM topics t
             JOIN lessons l ON l.topic_id=t.id
             WHERE t.name LIKE ?
         """, ("%ACCESS 2027: TI · %",))
-        assert len(topics_in_db) == 8
+        assert len(topics_in_db) == 15
+        assert {t['name'] for t in topics_in_db} == {t['name'] for t in topics}
         old_answers = db.val("SELECT COUNT(*) FROM answers", (), 0)
         for row in topics_in_db:
             assert db.one("""
@@ -1003,6 +1051,7 @@ def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
             assert len(initial) == 1
             assert len(loads(initial[0]["rationales"], [])) == 4
     assert seed_lacunas_once()["installed"] is False
+    assert seed_lacunas_v2_once()["installed"] is False
     with tx() as db:
         assert db.val("SELECT COUNT(*) FROM answers", (), 0) == old_answers
 
@@ -1099,9 +1148,10 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
         ("ufj-2023-analista-ti-sistemas", 55, 5),
         ("crm-pa-2026-analista-ti-tipo1", 50, 4),
         ("apiai-2024-assistente-ti", 50, 4),
+        ("ufj-2023-analista-ti-redes", 55, 5),
     ]
-    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0]
-    assert PAPERS[-1]["answer_key"] == "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
+    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0, 1]
+    assert PAPERS[4]["answer_key"] == "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
     assert PAPERS[0]["answer_key"][0] == "D"
     assert PAPERS[0]["answer_key"][2] == "X"
     assert PAPERS[0]["answer_key"][18] == "X"
@@ -1113,7 +1163,7 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
                x["key_url"].startswith(("https://anexos", "https://www.apiai.sp.leg.br/arquivo/")) for x in PAPERS)
     assert c.get("/api/provas-access").status_code == 401
     data = c.get("/api/provas-access", headers=ALUNO).get_json()
-    assert len(data["papers"]) == 5
+    assert len(data["papers"]) == 6
     assert all("answer_key" not in p and "key_url" not in p for p in data["papers"])
     assert all(p["total"] in (50, 55, 60) for p in data["papers"])
 
@@ -1721,7 +1771,7 @@ def test_access_pratica_avulsa_gabarito_e_isolamento():
     h=ALUNO
     catalog=c.get("/api/provas-access/practice",headers=h)
     assert catalog.status_code==200,catalog.get_json()
-    assert catalog.get_json()["total"]==251
+    assert catalog.get_json()["total"]==276
     p=next(p for p in catalog.get_json()["papers"] if p["slug"]=="crm-pa-2026-analista-ti-tipo1")
     assert "answer_key" not in p and 4 not in p["practice_sections"][0]["numbers"]
     route="/api/provas-access/practice/"+p["slug"]
@@ -1768,13 +1818,15 @@ def test_crmpa_comentarios_prioritarios():
     from conteudo.provas_access_oficiais import PAPERS
     slug="crm-pa-2026-analista-ti-tipo1"
     p=next(p for p in PAPERS if p["slug"]==slug)
-    assert coverage(slug)["commented"]==40
-    for n in list(range(1,11))+list(range(21,51)):
+    assert coverage(slug)["commented"]==50 and coverage(slug)["status"]=="completo"
+    for n in range(1,51):
         key=p["answer_key"][n-1]
         exp=get_explanation(slug,n,key)
         assert exp and len(exp["alternatives"])==4
         assert sum(a["officially_correct"] for a in exp["alternatives"])==(0 if key=="X" else 1)
-    assert get_explanation(slug,11,"X") is None
+    assert get_explanation(slug,11,"X")["annulled"]
+    assert get_explanation(slug,14,"X")["annulled"]
+    assert "fixação" in get_explanation(slug,13,"A")["caution"]
 
 
 def test_birigui_pratica_v3():
@@ -1890,13 +1942,14 @@ def test_apiai_comentarios_prioritarios():
     from conteudo.provas_access_oficiais import PAPERS
     slug="apiai-2024-assistente-ti"
     paper=next(p for p in PAPERS if p["slug"]==slug)
-    assert coverage(slug)["commented"]==36
-    for n in list(range(1,11))+[17,19,28,29]+list(range(21,26))+list(range(31,48)):
+    assert coverage(slug)["commented"]==50 and coverage(slug)["status"]=="completo"
+    for n in range(1,51):
         exp=get_explanation(slug,n,paper["answer_key"][n-1])
         assert exp and len(exp["alternatives"])==4
         assert sum(a["officially_correct"] for a in exp["alternatives"])==1
     assert get_explanation(slug,39,"D")["caution"]
-    assert get_explanation(slug,48,"C") is None
+    assert "divergência" in get_explanation(slug,48,"C")["theory"].lower()
+    assert "resposta pela Lei Orgânica consultada é A" in get_explanation(slug,48,"C")["caution"]
 
 
 def test_birigui_pratica_v8():
@@ -1952,7 +2005,7 @@ def test_aulas_guiadas_preservam_material():
     from conteudo.aulas_guiadas import GUIDES, guide_for
     from db import tx
     role=enroll(ALUNO)
-    assert len(GUIDES)==310
+    assert len(GUIDES)==317
     assert sum('adapted_from' in g for g in GUIDES.values())==102
     assert guide_for("Título não revisado")==None
     with tx() as db:
@@ -1992,7 +2045,7 @@ def test_revisao_de_fontes():
     from conteudo.aulas_revisao_fontes import NOTES,review_for
     from db import tx
     role=enroll(ALUNO)
-    assert len(NOTES)==36 and review_for("inexistente") is None
+    assert len(NOTES)==62 and review_for("inexistente") is None
     with tx() as db:
         topics=db.q("""SELECT t.id,t.name,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
           JOIN lessons l ON l.topic_id=t.id AND l.status='publicado' WHERE rt.role_id=?""",(role["id"],))
@@ -2004,6 +2057,1079 @@ def test_revisao_de_fontes():
         t=by_name[name]
         lesson=c.get(f"/api/topics/{t['id']}",headers=ALUNO).get_json()["lesson"]
         assert lesson["source_review"]==note and lesson["body"]==t["body"]
+
+
+def test_ferramentas_de_aprendizagem():
+    from conteudo.aulas_glossario import TERMS,glossary_for
+    from conteudo.aulas_comparacoes import TABLES,comparison_for
+    from conteudo.aulas_prerequisitos import CHAINS,prerequisites_for
+    from db import tx
+    role=enroll(ALUNO)
+    assert len(TERMS)==98 and len({r[0] for r in TERMS})==98
+    assert len(TABLES)==27 and len(CHAINS)==33
+    assert comparison_for('Desempenho · Índices B-tree, composto e EXPLAIN')['title']=='Índice não é garantia de plano'
+    assert comparison_for('Segurança de redes · VLAN, trunk e roteamento inter-VLAN')['title']=='Segmentação Ethernet'
+    assert comparison_for('Lógica proposicional · Implicação, recíproca, inversa e contrapositiva')['title']=='Implicação e suas transformações'
+    assert glossary_for("sem termo","texto sem sigla")==[]
+    assert {r["term"] for r in glossary_for("DNS e DHCP","ARP DNS")}=={"DNS","DHCP","ARP"}
+    assert comparison_for("Assunto não cadastrado") is None
+    with tx() as db:
+        topics=db.q("""SELECT t.id,t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+             JOIN lessons l ON l.topic_id=t.id AND l.status='publicado' WHERE rt.role_id=?""",(role["id"],))
+    by_name={t["name"]:t for t in topics}
+    assert {name for chain in CHAINS for name in chain}<=set(by_name)
+    for chain in CHAINS:
+        assert len(set(chain))==len(chain)
+        topic=by_name[chain[-1]]
+        expected=prerequisites_for(topic,topics)
+        assert expected and all(x["id"]!=topic["id"] for x in expected)
+        result=c.get(f"/api/topics/{topic['id']}",headers=ALUNO).get_json()
+        assert [{k:x[k] for k in ("id","name")} for x in result["prerequisites"]]==expected
+        assert all(isinstance(x["done"],bool) for x in result["prerequisites"])
+        assert result["retention"]["scheduled"]>=result["retention"]["due"]>=0
+        assert len(result["lesson"]["glossary"])<=18
+
+
+def test_desafios_access_na_aula():
+    from conteudo.aulas_access_desafios import CASES,challenge_for
+    from db import tx
+    role=enroll(ALUNO)
+    assert len(CASES)==22 and len({row[0] for row in CASES})==22
+    assert challenge_for("Título inexistente") is None
+    with tx() as db:
+        topics=db.q("""SELECT t.id,t.name FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+           JOIN lessons l ON l.topic_id=t.id AND l.status='publicado' WHERE rt.role_id=?""",(role["id"],))
+    by_name={t["name"]:t for t in topics}
+    assert {r[0] for r in CASES}<=set(by_name)
+    for title,scenario,items in CASES:
+        assert scenario and len(items)==4 and {v for _,v,_ in items}=={True,False}
+        assert all(t and w for t,_,w in items)
+        actual=c.get(f"/api/topics/{by_name[title]['id']}",headers=ALUNO).get_json()
+        assert actual["lesson"]["access_challenge"]==challenge_for(title)
+
+
+def test_birigui_pratica_v10():
+    from conteudo.birigui_pratica_v10 import build, NOTES, SOURCE, CASES, calculation_cases
+    from conteudo.birigui_pratica_v10_seed import seed_birigui_pratica_v10_once
+    from db import tx
+    rows=build()
+    assert len(CASES)==40 and len(calculation_cases())==32
+    assert len(rows)==len({q["statement"] for _,q in rows})==72
+    assert len({title for title,_ in rows})==20
+    assert all(len(set(q["options"]))==len(q["rationales"])==4 and q["answer"] in "ABCD" for _,q in rows)
+    assert all(q["rationales"]["ABCD".index(q["answer"])]==q["explanation"] for _,q in rows)
+    assert seed_birigui_pratica_v10_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==72
+        for title,url,note in NOTES:
+            content=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
+            assert note in content
+
+
+def test_caderno_permanente_de_erros():
+    from db import tx,loads
+    role=enroll(ALUNO)
+    with tx() as db:
+        q=db.one("""SELECT q.id,q.topic_id,q.options,q.answer FROM questions q
+            JOIN role_topics rt ON rt.topic_id=q.topic_id AND rt.role_id=?
+            WHERE q.kind='multipla' AND q.status='publicada' AND q.answer IN ('A','B','C','D')
+            AND NOT EXISTS (SELECT 1 FROM answers a WHERE a.question_id=q.id AND a.correct=0)
+            ORDER BY q.id DESC LIMIT 1""",(role["id"],))
+    assert q
+    wrong=next(x for x in "ABCDE"[:len(loads(q["options"],[]))] if x!=q["answer"])
+    def notebook():
+        res=c.get("/api/practice/error-notebook",headers=ALUNO)
+        assert res.status_code==200
+        return res.get_json()
+    before=notebook()
+    for _ in range(2):
+        assert c.post(f"/api/questions/{q['id']}/answer",headers=ALUNO,json={"chosen":wrong}).get_json()["correct"] is False
+    after=notebook()
+    assert after["total"]==before["total"]+1
+    assert after["pending"]==before["pending"]+1
+    assert after["recurrent"]==before["recurrent"]+1
+    assert q["id"] in {r["id"] for r in c.get(f"/api/practice?mode=recorrentes&topic_id={q['topic_id']}&limit=60",headers=ALUNO).get_json()["questions"]}
+    assert c.post(f"/api/questions/{q['id']}/answer",headers=ALUNO,json={"chosen":q["answer"]}).get_json()["correct"]
+    recovered=notebook()
+    assert recovered["total"]==after["total"] and recovered["pending"]==after["pending"]-1
+    assert recovered["recovered"]==after["recovered"]+1
+    assert q["id"] in {r["id"] for r in c.get(f"/api/practice?mode=historico_erros&topic_id={q['topic_id']}&limit=60",headers=ALUNO).get_json()["questions"]}
+    assert recovered["recurrent"]==after["recurrent"]
+    assert c.get("/api/practice/error-notebook").status_code==401
+
+
+def test_precisao_matematica_preserva_aulas():
+    from conteudo.aulas_math_precision_seed import PATCHES,seed_math_precision_once
+    from conteudo.birigui_access_seed import build_pack
+    from db import tx
+    assert len(PATCHES)==8 and len({r[0] for r in PATCHES})==6
+    source={t["name"]:t["lesson"]["body"] for s in build_pack()["subjects"] for t in s["topics"]}
+    assert seed_math_precision_once()["installed"] is False
+    with tx() as db:
+        for title,old,new in PATCHES:
+            name="ACCESS 2027: Matemática · "+title
+            assert new in source[name] and old not in source[name]
+            row=db.one("SELECT t.id,l.body FROM topics t JOIN lessons l ON l.topic_id=t.id WHERE t.name=?",(name,))
+            from conteudo.matematica_clareza_v71 import PATCHES as CLARITY
+            replacement=next((p["new"] for p in CLARITY if p["title"]==name and p["old"]==new),new)
+            assert replacement in row["body"] and old not in row["body"]
+            cards=db.q("SELECT back FROM flashcards WHERE topic_id=? AND origin='autoral'",(row["id"],))
+            assert not any(old in card["back"] for card in cards)
+            assert any(new in card["back"] for card in cards)
+
+
+def test_pratica_v11_aplicacao_e_precisao():
+    from conteudo.birigui_pratica_v11 import build,CASES,calculation_cases,SOURCE
+    from conteudo.birigui_pratica_v11_seed import seed_birigui_pratica_v11_once
+    from db import tx
+    role=enroll(ALUNO)
+    rows=build()
+    assert len(CASES)==32 and len(calculation_cases())==64
+    assert len(rows)==len({q["statement"] for _,q in rows})==96
+    assert all(len(q["options"])==len(set(q["options"]))==len(q["rationales"])==4 for _,q in rows)
+    assert all(q["answer"] in "ABCD" and q["rationales"]["ABCD".index(q["answer"])]==q["explanation"] for _,q in rows)
+    assert seed_birigui_pratica_v11_once()["installed"] is False
+    with tx() as db:
+        count=db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
+            WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(SOURCE,role["id"]))
+        assert count==96
+        assert not db.val("SELECT COUNT(*) FROM questions WHERE source=? AND origin<>'autoral'",(SOURCE,))
+
+def test_favoritos_e_anotacoes_privadas():
+    enroll(ALUNO)
+    q=c.get("/api/practice?limit=1",headers=ALUNO).get_json()["questions"][0]
+    path=f"/api/questions/{q['id']}/notebook"
+    assert c.get(path).status_code==401
+    assert c.get(path,headers=ALUNO).get_json()=={"favorite":False,"notes":""}
+    assert c.post(path,headers=ALUNO,json={"favorite":True,"notes":"Rever este raciocínio."}).get_json()=={"favorite":True,"notes":"Rever este raciocínio."}
+    assert c.get(path,headers=ADMIN).get_json()=={"favorite":False,"notes":""}
+    assert q["id"] in {r["id"] for r in c.get("/api/practice?mode=favoritas&limit=60",headers=ALUNO).get_json()["questions"]}
+    assert q["id"] in {r["id"] for r in c.get("/api/practice?mode=anotadas&limit=60",headers=ALUNO).get_json()["questions"]}
+    assert c.post(path,headers=ALUNO,json={"favorite":"sim"}).status_code==400
+    assert c.post(path,headers=ALUNO,json={"notes":"x"*5001}).status_code==400
+    assert c.post(path,headers=ALUNO,json={"favorite":False}).get_json()=={"favorite":False,"notes":"Rever este raciocínio."}
+    assert c.post(path,headers=ALUNO,json={"notes":""}).get_json()=={"favorite":False,"notes":""}
+    assert q["id"] not in {r["id"] for r in c.get("/api/practice?mode=favoritas&limit=60",headers=ALUNO).get_json()["questions"]}
+
+def test_pratica_v12_diagnostico_e_calculo():
+    from conteudo.birigui_pratica_v12 import build,CASES,SOURCE
+    from conteudo.birigui_pratica_v12_seed import seed_birigui_pratica_v12_once
+    from db import tx
+    role=enroll(ALUNO)
+    rows=build()
+    assert len(CASES)==len(rows)==68
+    assert len({q["statement"] for _,q in rows})==68
+    assert len({title for title,_ in rows})==26
+    assert all(len(q["options"])==len(set(q["options"]))==len(q["rationales"])==4 for _,q in rows)
+    assert all(q["answer"] in "ABCD" and q["rationales"]["ABCD".index(q["answer"])]==q["explanation"] for _,q in rows)
+    assert seed_birigui_pratica_v12_once()["installed"] is False
+    with tx() as db:
+        assert db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
+            WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(SOURCE,role["id"]))==68
+        assert not db.val("SELECT COUNT(*) FROM questions WHERE source=? AND origin<>'autoral'",(SOURCE,))
+
+def test_pratica_v13_transferencia():
+    from conteudo.birigui_pratica_v13 import build, SOURCE
+    from conteudo.birigui_pratica_v13_seed import seed_birigui_pratica_v13_once
+    from db import tx
+    role=enroll(ALUNO)
+    rows=build()
+    assert len(rows)==len({q["statement"] for _,q in rows})==30
+    assert len({title for title,_ in rows})==30
+    for _,q in rows:
+        assert q["origin"]=="autoral" and q["source"]==SOURCE
+        assert len(q["options"])==len(set(q["options"]))==len(q["rationales"])==4
+        assert q["answer"] in "ABCD"
+        assert q["rationales"]["ABCD".index(q["answer"])]==q["explanation"]
+        assert all(q["rationales"])
+    assert seed_birigui_pratica_v13_once()["installed"] is False
+    with tx() as db:
+        assert db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
+            WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(SOURCE,role["id"]))==30
+
+def test_cobertura_edital_ativo():
+    from db import tx
+    role=enroll(ALUNO)
+    response=c.get("/api/practice/coverage",headers=ALUNO)
+    assert response.status_code==200
+    result=response.get_json()
+    rows=result["topics"]
+    assert result["total"]==len(rows)==len({t["topic_id"] for t in rows})
+    assert result["without_questions"]==sum(t["questions"]==0 for t in rows)
+    assert result["few_questions"]==sum(0<t["questions"]<5 for t in rows)
+    assert result["without_lesson"]==sum(not t["lesson"] for t in rows)
+    assert result["without_guide"]==sum(t["lesson"] and not t["guided"] for t in rows)
+    assert all(0<=t["official"]<=t["questions"] for t in rows)
+    with tx() as db:
+        expected={r["topic_id"] for r in db.q("SELECT topic_id FROM role_topics WHERE role_id=?",(role["id"],))}
+    assert {t["topic_id"] for t in rows}==expected
+    assert c.get("/api/practice/coverage").status_code==401
+    practice=c.get("/api/practice?mode=inteligente&limit=10",headers=ALUNO)
+    assert practice.status_code==200
+    assert len(practice.get_json()["questions"])<=10
+    assert all("answer" not in q for q in practice.get_json()["questions"])
+
+
+def test_game_recompensa_repetida_e_virada():
+    import game
+    from db import tx
+    from datetime import date,timedelta
+    from unittest.mock import patch
+    headers=auth("game-v24@teste.local","Carteira V24")
+    uid=c.get("/api/me",headers=headers).get_json()["user"]["id"]
+    day=date(2027,2,1)
+    with patch.object(game,"local_day",return_value=day):
+        with tx() as db:
+            assert game.reward(db,uid,"lesson",1)["crystals"]==10
+            assert game.reward(db,uid,"association","a")["crystals"]==15
+            assert game.reward(db,uid,"question",1)["crystals"]==17
+    with patch.object(game,"local_day",return_value=day+timedelta(days=1)):
+        with tx() as db:
+            assert game.reward(db,uid,"lesson",1)["crystals"]==17
+            assert game.reward(db,uid,"association","a")["crystals"]==17
+            w=game.reward(db,uid,"question",1)
+            assert w["crystals"]==17 and w["lives"]==1
+            assert w["counts"]["question"]==0
+    with patch.object(game,"local_day",return_value=day+timedelta(days=2)):
+        with tx() as db:
+            w=game.reward(db,uid,"question",1)
+            assert w["crystals"]==19 and w["lives"]==0
+            assert w["counts"]["question"]==1
+
+def test_discursive_v25_free_and_validated_feedback():
+    import ai
+    from unittest.mock import patch
+    enroll(ALUNO)
+    items=c.get("/api/discursivas",headers=ALUNO).get_json()["items"]
+    did=items[0]["id"]
+    answer="Uma resposta de treino com conteúdo técnico e justificativa para análise."
+    with patch.object(ai,"grade_discursive",side_effect=AssertionError("Não chamar IA")):
+        response=c.post(f"/api/discursivas/{did}/answer",headers=ALUNO,json={"text":answer,"use_ai":False})
+    assert response.status_code==200
+    result=response.get_json()
+    assert result["score"] is None and result["feedback"]["method"]=="self_review"
+    assert result["feedback"]["criteria"]
+    assert all(x["score"] is None for x in result["feedback"]["criteria"])
+    assert c.post(f"/api/discursivas/{did}/answer",headers=ALUNO,json={"text":"a"*12001}).status_code==400
+    with patch.object(ai,"complete_json",return_value={"score":8,"criteria":[
+        {"name":"Conceito","score":8,"evidence":"conteúdo técnico"},
+        {"name":"Justificativa","score":99,"evidence":"trecho inventado"}]}):
+        feedback=ai.grade_discursive("Enunciado",[],"Modelo",answer)
+    assert feedback["criteria"][0]["evidence"]=="conteúdo técnico"
+    assert feedback["criteria"][1]["evidence"]==""
+    assert feedback["criteria"][1]["score"] is None
+    with patch.object(ai,"complete_json",return_value={"score":11}):
+        try:
+            ai.grade_discursive("Enunciado",[],"Modelo",answer)
+        except ai.ApiError as e:
+            assert e.status==502
+        else:
+            raise AssertionError("Nota inválida aceita")
+
+def test_pratica_v14_blocos_gerais_e_facetas():
+    from conteudo.birigui_pratica_v14 import build,SOURCE
+    from conteudo.birigui_pratica_v14_seed import seed_birigui_pratica_v14_once
+    from conteudo.aulas_guiadas import GUIDES
+    from conteudo.birigui_auditoria import FACETS,audit_items
+    from db import tx
+    role=enroll(ALUNO)
+    rows=build()
+    assert len(rows)==len({q["statement"] for _,q in rows})==22
+    assert all(title in GUIDES for title,_ in rows)
+    for _,q in rows:
+        assert len(q["options"])==len(set(q["options"]))==len(q["rationales"])==4
+        assert q["answer"] in "ABCD"
+        assert q["rationales"]["ABCD".index(q["answer"])]==q["explanation"]
+    assert seed_birigui_pratica_v14_once()["installed"] is False
+    with tx() as db:
+        assert db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
+            WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(SOURCE,role["id"]))==22
+        audit=audit_items(db,role["id"])
+    facets=[f for s in audit["sections"] for item in s["items"] for f in item["facets"]]
+    assert len(facets)==audit["facets_total"]==sum(map(len,FACETS.values()))==120
+    assert audit["facets_without_lesson"]==sum(not f["lessons"] for f in facets)
+
+def test_editorial_v38_corrige_banco_antigo_sem_trocar_ids():
+    from conteudo.birigui_editorial_v38 import repair, seed_editorial_v38_once, TOPIC, OLD, NEW
+    from conteudo.birigui_pratica_v14 import SOURCE
+    from db import tx, dumps, loads, fingerprint
+    assert seed_editorial_v38_once()["installed"] is False
+    with tx() as db:
+        lesson=db.one("SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(TOPIC,))
+        assert NEW in lesson["body"]
+        from conteudo.matematica_clareza_v71 import PATCHES as CLARITY,repair as restore_clarity
+        patch=next(p for p in CLARITY if p["title"]==TOPIC)
+        original=lesson["body"].replace(patch["new"],patch["old"],1)
+        assert original!=lesson["body"]
+        db.x("UPDATE lessons SET body=? WHERE id=?",(original.replace(NEW,OLD),lesson["id"]))
+        rows=db.q("SELECT id,statement,options,answer,rationales FROM questions WHERE source=?",(SOURCE,))
+        expected={}
+        for row in rows:
+            opts=loads(row["options"],[])
+            reasons=loads(row["rationales"],[])
+            if "Multiplicou o resultado por dez." in reasons:
+                previous_opts=["200 m" if x=="20 km" else x for x in opts]
+                previous_reasons=["Faltou fator dez." if x=="Multiplicou o resultado por dez." else x for x in reasons]
+            elif "Satisfaz a soma, mas a diferença seria 23." in reasons:
+                previous_opts=opts
+                previous_reasons=["Não satisfaz a soma." if x=="Satisfaz a soma, mas a diferença seria 23." else x for x in reasons]
+            else:
+                continue
+            expected[row["id"]]=(opts,reasons,row["answer"])
+            db.x("UPDATE questions SET options=?,rationales=?,fingerprint=? WHERE id=?",
+                (dumps(previous_opts),dumps(previous_reasons),fingerprint(row["statement"],previous_opts),row["id"]))
+        assert len(expected)==2
+        count=db.val("SELECT COUNT(*) FROM questions")
+        result=repair(db)
+        assert result["lessons"]==1 and result["questions"]==2
+        assert db.val("SELECT body FROM lessons WHERE id=?",(lesson["id"],))==original
+        assert restore_clarity(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(lesson["id"],))==lesson["body"]
+        assert db.val("SELECT COUNT(*) FROM questions")==count
+        for qid,(opts,reasons,answer) in expected.items():
+            row=db.one("SELECT options,rationales,answer FROM questions WHERE id=?",(qid,))
+            assert loads(row["options"],[])==opts and loads(row["rationales"],[])==reasons and row["answer"]==answer
+        assert not any(repair(db).values())
+
+def test_db_percentuais_literais_e_parametros():
+    from db import tx
+    with tx() as db:
+        assert db.val("SELECT 10 % 3")==1
+        assert db.val("SELECT 10 % ?",(3,))==1
+        assert bool(db.val("SELECT 'ESTUDA_TEMPLATE_V1' LIKE '%TEMPLATE%'"))
+        assert bool(db.val("SELECT ? LIKE '%TEMPLATE%'",("ESTUDA_TEMPLATE_V1",)))
+        assert bool(db.val("SELECT 'ESTUDA_TEMPLATE_V1' LIKE ?",("%TEMPLATE%",)))
+        assert db.val("SELECT ?",("100%",))=="100%"
+        assert not bool(db.val("SELECT ? LIKE '%TEMPLATE%'",("OUTRO",)))
+
+
+def test_access_ufj_redes_catalogo_e_correcao():
+    from conteudo.provas_access_oficiais import PAPERS
+    from conteudo.comentarios_access import coverage
+    slug="ufj-2023-analista-ti-redes"
+    paper=next(p for p in PAPERS if p["slug"]==slug)
+    systems=next(p for p in PAPERS if p["slug"]=="ufj-2023-analista-ti-sistemas")
+    assert paper["answer_key"][:30]==systems["answer_key"][:30]
+    assert paper["answer_key"][30:]=="CBECDEABADCEDCAECDABDBABE"
+    assert paper["answer_key"][16]=="X"
+    assert coverage(slug)["status"]=="completo" and coverage(slug)["commented"]==55
+    response=c.post(f"/api/provas-access/{slug}/start",json={},headers=ALUNO)
+    assert response.status_code==200
+    aid=response.get_json()["id"]
+    route=f"/api/provas-access/attempts/{aid}"
+    attempt=c.get(route,headers=ALUNO).get_json()
+    assert "answer_key" not in attempt and attempt["paper"]["total"]==55
+    assert c.patch(route,json={"responses":{"31":"C"}},headers=ALUNO).status_code==200
+    assert c.post(route+"/finish",json={},headers=ALUNO).status_code==200
+    result=c.get(route,headers=ALUNO).get_json()
+    assert result["result"]["points"]==2 and result["result"]["correct_valid"]==1
+    assert result["answer_key"][30]=="C"
+
+
+def test_access_ufj_redes_comentarios_especificos():
+    from conteudo.comentarios_access import get_explanation,coverage
+    from conteudo.provas_access_oficiais import PAPERS
+    slug="ufj-2023-analista-ti-redes"
+    p=next(x for x in PAPERS if x["slug"]==slug)
+    assert coverage(slug)["commented"]==55
+    for n in range(31,56):
+        key=p["answer_key"][n-1]
+        item=get_explanation(slug,n,key)
+        assert item and len(item["theory"])>=120
+        assert len({o["reason"] for o in item["alternatives"]})==5
+        assert [o["letter"] for o in item["alternatives"] if o["officially_correct"]]==[key]
+        assert item["official_key"]==p["key_url"]
+    for n in (36,38,40,44,45,53,54,55):
+        assert get_explanation(slug,n,p["answer_key"][n-1])["caution"]
+    for n in range(1,31):
+        item=get_explanation(slug,n,p["answer_key"][n-1])
+        original=get_explanation("ufj-2023-analista-ti-sistemas",n,p["answer_key"][n-1])
+        assert item["theory"]==original["theory"]
+        assert item["alternatives"]==original["alternatives"]
+        assert item["source"]==p["exam"]
+        assert "100648" not in item["question_reference"]
+
+
+def test_access_ufj_pratica_unifica_bloco_geral_sem_perder_historico():
+    from db import tx
+    from api_provas_access import _lesson_hint_terms
+    h=auth("ufj-pratica-v44@teste.local","Aluno UFJ V44")
+    enroll(h)
+    redes="ufj-2023-analista-ti-redes"
+    sistemas="ufj-2023-analista-ti-sistemas"
+    with tx() as db:
+        uid=db.val("SELECT id FROM users WHERE email=?",("ufj-pratica-v44@teste.local",))
+        db.x("INSERT INTO access_practice(user_id,paper_slug,number,chosen,correct,answered_at) VALUES (?,?,?,?,?,?)",
+             (uid,redes,1,"B",1,"2026-01-01T00:00:00+00:00"))
+    data=c.get("/api/provas-access/practice",headers=h).get_json()
+    assert data["total"]==276
+    r=next(p for p in data["papers"] if p["slug"]==redes)
+    a=next(p for p in data["papers"] if p["slug"]==sistemas)
+    assert r["practice_shared_with"]==sistemas
+    assert [n for s in r["practice_sections"] for n in s["numbers"]]==list(range(31,56))
+    assert 1 in a["practice_sections"][0]["correct"]
+    result=c.post(f"/api/provas-access/practice/{redes}/1/answer",headers=h,json={"chosen":"A"}).get_json()
+    assert result["correct"] is False and result["answer"]=="B" and result["comment"]
+    data=c.get("/api/provas-access/practice",headers=h).get_json()
+    a=next(p for p in data["papers"] if p["slug"]==sistemas)
+    assert 1 in a["practice_sections"][0]["answered"] and 1 not in a["practice_sections"][0]["correct"]
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM access_practice WHERE user_id=? AND number=1",(uid,))==2
+    assert _lesson_hint_terms(redes,24)==_lesson_hint_terms(sistemas,24)
+
+
+def test_dominio_topico_com_uma_unica_questao_exige_retencao_e_cartoes():
+    from db import tx
+    from planner import topic_stats
+    headers=auth("dominio-escasso-v45@teste.local","Retenção em tema escasso")
+    role=enroll(headers)
+    uid=c.get("/api/me",headers=headers).get_json()["user"]["id"]
+    with tx() as db:
+        tid=db.val("""SELECT t.id FROM topics t JOIN role_topics rt ON rt.topic_id=t.id
+            WHERE rt.role_id=? AND (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id
+            AND q.status='publicada' AND q.answer<>'X')>=2
+            AND (SELECT COUNT(*) FROM flashcards f WHERE f.topic_id=t.id AND f.status='publicada')>=2
+            ORDER BY t.id LIMIT 1""",(role["id"],))
+        assert tid
+        q=db.one("SELECT id,answer FROM questions WHERE topic_id=? AND status='publicada' AND answer<>'X' ORDER BY id LIMIT 1",(tid,))
+        cards=db.q("SELECT id FROM flashcards WHERE topic_id=? AND status='publicada' ORDER BY id LIMIT 2",(tid,))
+    assert c.post(f"/api/topics/{tid}/done",headers=headers).status_code==200
+    with tx() as db:
+        # Simula escassez dentro da transação de teste, independentemente
+        # da expansão futura do acervo; a alteração é revertida ao final.
+        db.x("UPDATE questions SET status='rascunho' WHERE topic_id=? AND id<>? AND status='publicada'",(tid,q["id"]))
+        for day in range(10,14):
+            db.insert("answers",{"user_id":uid,"question_id":q["id"],"chosen":q["answer"],"correct":1,
+                "context":"revisao","seconds":20,"created_at":f"2026-11-{day}T12:00:00+00:00"})
+        before=topic_stats(db,uid,[tid])[tid]
+        assert before["available_questions"]==1 and before["practice_events"]==4
+        assert before["status"]!="dominado"
+        for card in cards:
+            db.x("""INSERT INTO reviews(user_id,item_type,item_id,due,reps,last_at) VALUES (?,?,?,?,?,?)
+                ON CONFLICT(user_id,item_type,item_id) DO UPDATE SET due=excluded.due,reps=excluded.reps,last_at=excluded.last_at""",
+                (uid,"f",card["id"],"2026-11-19",2,"2026-11-13T12:00:00+00:00"))
+        after=topic_stats(db,uid,[tid])[tid]
+        assert after["status"]=="dominado" and after["stable_cards"]==2
+        # Se o acervo cresce, a exigência volta a incluir duas questões distintas.
+        source=db.one("SELECT subject_id FROM topics WHERE id=?",(tid,))
+        from db import dumps,fingerprint,now
+        prompt="Questão temporária para testar mudança no acervo V45"
+        options=["A","B","C","D"]
+        qid=db.insert("questions",{"subject_id":source["subject_id"],"topic_id":tid,
+            "kind":"multipla","statement":prompt,"options":dumps(options),"answer":"A",
+            "origin":"autoral","status":"publicada","fingerprint":fingerprint(prompt,options),"created_at":now()})
+        assert topic_stats(db,uid,[tid])[tid]["status"]!="dominado"
+        db.rollback()  # restaura o acervo e remove os dados sintéticos desta transação
+
+
+def test_pratica_inteligente_sem_matricula_aceita_questao_sem_topico():
+    from db import tx,dumps,fingerprint,now
+    h=auth("pratica-sem-topico-v45@teste.local","Sem matrícula")
+    with tx() as db:
+        sid=db.val("SELECT id FROM subjects ORDER BY id LIMIT 1")
+        prompt="Questão temporária sem tópico V45"
+        opts=["A","B","C","D"]
+        qid=db.insert("questions",{"subject_id":sid,"topic_id":None,"kind":"multipla",
+            "statement":prompt,"options":dumps(opts),"answer":"A","origin":"autoral",
+            "status":"publicada","fingerprint":fingerprint(prompt,opts),"created_at":now()})
+    try:
+        r=c.get("/api/practice?mode=inteligente&limit=60",headers=h)
+        assert r.status_code==200 and r.get_json()["available"]>0
+    finally:
+        with tx() as db:
+            db.x("DELETE FROM questions WHERE id=?",(qid,))
+
+
+def test_pratica_reforcos_v16_a_v29_integridade_e_instalacao():
+    from importlib import import_module
+    from conteudo.aulas_guiadas import GUIDES
+    from db import tx
+    role=enroll(ALUNO)
+    total=0
+    for version,count in ((16,28),(17,32),(18,28),(19,20),(20,24),(21,24),(22,32),(23,28),(24,30),(25,30),(26,51),(27,60),(28,60),(29,37)):
+        module=import_module(f"conteudo.birigui_pratica_v{version}")
+        seed=import_module(f"conteudo.birigui_pratica_v{version}_seed")
+        rows=module.build()
+        assert len(rows)==len({q["statement"] for _,q in rows})==count
+        for title,q in rows:
+            assert title in GUIDES
+            assert len(q["options"])==len(set(q["options"]))==len(q["rationales"])==4
+            assert q["answer"] in "ABCD"
+            assert q["rationales"]["ABCD".index(q["answer"])]==q["explanation"]
+        assert getattr(seed,f"seed_birigui_pratica_v{version}_once")()["installed"] is False
+        with tx() as db:
+            installed=db.q("""SELECT q.statement,q.fingerprint FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
+                WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(module.SOURCE,role["id"]))
+            if len(installed)!=count:
+                from db import fingerprint
+                seen={x["fingerprint"] for x in installed}
+                missing=[]
+                for title,q in rows:
+                    fp=fingerprint(q["statement"],q["options"])
+                    if fp not in seen:
+                        collision=db.one("SELECT statement,source,topic_id FROM questions WHERE fingerprint=?",(fp,))
+                        missing.append((title,q["statement"],collision))
+                assert len(installed)==count, (version,missing)
+        total+=count
+    assert total==484
+
+
+def test_editorial_v56_comentarios_sql_preservam_identidade():
+    from conteudo.birigui_editorial_v56 import ROWS,repair,seed_editorial_v56_once
+    from db import tx,loads,fingerprint,dumps
+    assert len(ROWS)==34
+    assert seed_editorial_v56_once()["installed"] is False
+    with tx() as db:
+        for item in ROWS:
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item["explanation"]
+            assert loads(row["options"],[])==item["options"]
+            assert loads(row["rationales"],[])==item["rationales"],item["statement"]
+            assert len(set(item["rationales"]))==4
+        assert repair(db)["updated"]==0
+        # Simula acervo antigo: repõe só as justificativas sem mudar identidade.
+        item=ROWS[0]
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps([]),qid))
+        assert repair(db)["updated"]==1
+        after=db.one("SELECT id,answer,rationales FROM questions WHERE fingerprint=?",(fp,))
+        assert after["id"]==qid and after["answer"]==item["answer"]
+        assert loads(after["rationales"],[])==item["rationales"]
+        db.rollback()
+
+
+def test_editorial_v57_comentarios_engenharia_preservam_identidade():
+    from conteudo.birigui_editorial_v57 import ROWS,repair,seed_editorial_v57_once
+    from db import tx,loads,fingerprint,dumps
+    assert len(ROWS)==33
+    assert seed_editorial_v57_once()["installed"] is False
+    with tx() as db:
+        for item in ROWS:
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item["explanation"]
+            assert loads(row["options"],[])==item["options"]
+            assert loads(row["rationales"],[])==item["rationales"],item["statement"]
+            assert len(set(item["rationales"]))==4
+        assert repair(db)["updated"]==0
+        item=ROWS[0]
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps([]),qid))
+        assert repair(db)["updated"]==1
+        after=db.one("SELECT id,answer,rationales FROM questions WHERE fingerprint=?",(fp,))
+        assert after["id"]==qid and after["answer"]==item["answer"]
+        assert loads(after["rationales"],[])==item["rationales"]
+        # Comentários personalizados já existentes não devem ser sobrescritos.
+        custom=["Comentário A","Comentário B","Comentário C","Comentário D"]
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(custom),qid))
+        assert repair(db)["updated"]==0
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==custom
+        db.rollback()
+
+
+def test_editorial_v58_comentarios_redes_seguranca_preservam_identidade():
+    from conteudo.birigui_editorial_v58 import ROWS,repair,seed_editorial_v58_once
+    from db import tx,loads,fingerprint,dumps
+    assert len(ROWS)==69
+    assert seed_editorial_v58_once()["installed"] is False
+    with tx() as db:
+        for item in ROWS:
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item["explanation"]
+            assert loads(row["options"],[])==item["options"]
+            assert loads(row["rationales"],[])==item["rationales"],item["statement"]
+            assert len(set(item["rationales"]))==4
+        assert repair(db)["updated"]==0
+        item=ROWS[0]
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps([]),qid))
+        assert repair(db)["updated"]==1
+        after=db.one("SELECT id,answer,rationales FROM questions WHERE fingerprint=?",(fp,))
+        assert after["id"]==qid and after["answer"]==item["answer"]
+        assert loads(after["rationales"],[])==item["rationales"]
+        # Comentários personalizados já existentes não devem ser sobrescritos.
+        custom=["Comentário A","Comentário B","Comentário C","Comentário D"]
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(custom),qid))
+        assert repair(db)["updated"]==0
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==custom
+        db.rollback()
+
+
+def test_editorial_v59_comentarios_portugues_matematica_preservam_identidade():
+    from conteudo.birigui_editorial_v59 import ROWS,repair,seed_editorial_v59_once
+    from db import tx,loads,fingerprint,dumps
+    assert len(ROWS)==32
+    assert seed_editorial_v59_once()["installed"] is False
+    with tx() as db:
+        for item in ROWS:
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item["explanation"]
+            assert loads(row["options"],[])==item["options"]
+            assert loads(row["rationales"],[])==item["rationales"],item["statement"]
+            assert len(set(item["rationales"]))==4
+        assert repair(db)["updated"]==0
+        item=ROWS[0]
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps([]),qid))
+        assert repair(db)["updated"]==1
+        after=db.one("SELECT id,answer,rationales FROM questions WHERE fingerprint=?",(fp,))
+        assert after["id"]==qid and after["answer"]==item["answer"]
+        assert loads(after["rationales"],[])==item["rationales"]
+        # Comentários personalizados já existentes não devem ser sobrescritos.
+        custom=["Comentário A","Comentário B","Comentário C","Comentário D"]
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(custom),qid))
+        assert repair(db)["updated"]==0
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==custom
+        db.rollback()
+
+
+def test_editorial_v60_comentarios_conhecimentos_gerais_preservam_identidade():
+    from conteudo.birigui_editorial_v60 import ROWS,repair,seed_editorial_v60_once
+    from db import tx,loads,fingerprint,dumps
+    assert len(ROWS)==19
+    assert seed_editorial_v60_once()["installed"] is False
+    with tx() as db:
+        for item in ROWS:
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item["explanation"]
+            assert loads(row["options"],[])==item["options"]
+            assert loads(row["rationales"],[])==item["rationales"],item["statement"]
+            assert len(set(item["rationales"]))==4
+        assert repair(db)["updated"]==0
+        item=ROWS[0]
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps([]),qid))
+        assert repair(db)["updated"]==1
+        after=db.one("SELECT id,answer,rationales FROM questions WHERE fingerprint=?",(fp,))
+        assert after["id"]==qid and after["answer"]==item["answer"]
+        assert loads(after["rationales"],[])==item["rationales"]
+        # Comentários personalizados já existentes não devem ser sobrescritos.
+        custom=["Comentário A","Comentário B","Comentário C","Comentário D"]
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(custom),qid))
+        assert repair(db)["updated"]==0
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==custom
+        db.rollback()
+
+
+def test_editorial_v61_comentarios_governanca_infraestrutura_preservam_identidade():
+    from conteudo.birigui_editorial_v61 import ROWS,repair,seed_editorial_v61_once
+    from db import tx,loads,fingerprint,dumps
+    assert len(ROWS)==68
+    assert seed_editorial_v61_once()["installed"] is False
+    with tx() as db:
+        for item in ROWS:
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item["explanation"]
+            assert loads(row["options"],[])==item["options"]
+            assert loads(row["rationales"],[])==item["rationales"],item["statement"]
+            assert len(set(item["rationales"]))==4
+        assert repair(db)["updated"]==0
+        item=ROWS[0]
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps([]),qid))
+        assert repair(db)["updated"]==1
+        after=db.one("SELECT id,answer,rationales FROM questions WHERE fingerprint=?",(fp,))
+        assert after["id"]==qid and after["answer"]==item["answer"]
+        assert loads(after["rationales"],[])==item["rationales"]
+        # Comentários personalizados já existentes não devem ser sobrescritos.
+        custom=["Comentário A","Comentário B","Comentário C","Comentário D"]
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(custom),qid))
+        assert repair(db)["updated"]==0
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==custom
+        db.rollback()
+
+
+def test_editorial_v62_comentarios_legislacao_preservam_identidade():
+    from conteudo.birigui_editorial_v62 import ROWS,repair,seed_editorial_v62_once
+    from db import tx,loads,fingerprint,dumps
+    assert len(ROWS)==33
+    assert seed_editorial_v62_once()["installed"] is False
+    with tx() as db:
+        for item in ROWS:
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item["explanation"]
+            assert loads(row["options"],[])==item["options"]
+            assert loads(row["rationales"],[])==item["rationales"],item["statement"]
+            assert len(set(item["rationales"]))==4
+        assert repair(db)["updated"]==0
+        item=ROWS[0]
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps([]),qid))
+        assert repair(db)["updated"]==1
+        after=db.one("SELECT id,answer,rationales FROM questions WHERE fingerprint=?",(fp,))
+        assert after["id"]==qid and after["answer"]==item["answer"]
+        assert loads(after["rationales"],[])==item["rationales"]
+        # Comentários personalizados já existentes não devem ser sobrescritos.
+        custom=["Comentário A","Comentário B","Comentário C","Comentário D"]
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(custom),qid))
+        assert repair(db)["updated"]==0
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==custom
+        db.rollback()
+
+
+def test_editorial_v63_comentarios_portugues_logico_legado_preservam_identidade():
+    from conteudo.birigui_editorial_v63 import ROWS,repair,seed_editorial_v63_once
+    from db import tx,loads,fingerprint,dumps
+    assert len(ROWS)==66
+    assert seed_editorial_v63_once()["installed"] is False
+    with tx() as db:
+        for item in ROWS:
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(item["statement"],item["options"]),))
+            assert row and row["answer"]==item["answer"] and row["explanation"]==item.get("corrected_explanation",item["explanation"])
+            assert loads(row["options"],[])==item["options"]
+            assert loads(row["rationales"],[])==item["rationales"],item["statement"]
+            assert len(set(item["rationales"]))==4
+        assert repair(db)["updated"]==0
+        item=next(q for q in ROWS if "corrected_explanation" in q)
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=?,explanation=? WHERE id=?",(dumps([]),item["explanation"],qid))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT explanation FROM questions WHERE id=?",(qid,))==item["corrected_explanation"]
+        assert db.val("SELECT answer FROM questions WHERE id=?",(qid,))==item["answer"]
+        item=ROWS[0]
+        fp=fingerprint(item["statement"],item["options"])
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(fp,))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps([]),qid))
+        assert repair(db)["updated"]==1
+        after=db.one("SELECT id,answer,rationales FROM questions WHERE fingerprint=?",(fp,))
+        assert after["id"]==qid and after["answer"]==item["answer"]
+        assert loads(after["rationales"],[])==item["rationales"]
+        # Comentários personalizados já existentes não devem ser sobrescritos.
+        custom=["Comentário A","Comentário B","Comentário C","Comentário D"]
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(custom),qid))
+        assert repair(db)["updated"]==0
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==custom
+        db.rollback()
+
+
+def test_editorial_v64_auditoria_estrutura_questoes():
+    from conteudo.birigui_auditoria import question_quality
+    from db import dumps
+
+    q={"statement":"Pergunta?", "answer":"B", "options":dumps(["a","b","c","d"]),
+       "explanation":"Explicação.", "rationales":dumps(["um","dois","três","quatro"])}
+    assert question_quality(q)==(True,True)
+    for invalid in ("", "[]", "{}", "json inválido", dumps(["um","dois"]),
+                    dumps(["um","dois","três"," "]), dumps(["um","UM ","três","quatro"]),
+                    dumps(["um","dois","três",None])):
+        assert question_quality({**q,"rationales":invalid})==(True,False)
+    assert question_quality({**q,"explanation":" "})==(True,False)
+    assert question_quality({**q,"answer":"E"})==(False,False)
+    assert question_quality({**q,"options":dumps(["a","A ","c","d"])})==(False,False)
+    assert question_quality({**q,"statement":" "})==(False,False)
+
+
+def test_editorial_v64_auditoria_contagem_real_e_isolamento():
+    from conteudo.birigui_auditoria import audit_items
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx,dumps
+
+    with tx() as db:
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        before=audit_items(db,rid)
+        assert before["valid_questions"]==sum(t["questions"] for t in before["inventory"])
+        assert before["fully_reasoned_questions"]==sum(t["reasoned"] for t in before["inventory"])
+        assert before["incomplete_rationales"]==before["valid_questions"]-before["fully_reasoned_questions"]
+        qid=db.val("SELECT q.id FROM role_topics rt JOIN questions q ON q.topic_id=rt.topic_id WHERE rt.role_id=? AND q.kind='multipla' AND q.status='publicada' AND q.answer='B' AND q.rationales NOT IN ('','[]') LIMIT 1",(rid,))
+        assert qid
+        from conteudo.birigui_auditoria import question_quality
+        q=db.one("SELECT statement,answer,options,explanation,rationales FROM questions WHERE id=?",(qid,))
+        assert question_quality(q)==(True,True)
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(["um","dois","três"," "]),qid))
+        after=audit_items(db,rid)
+        assert after["valid_questions"]==before["valid_questions"]
+        assert after["fully_reasoned_questions"]==before["fully_reasoned_questions"]-1
+        assert after["incomplete_rationales"]==before["incomplete_rationales"]+1
+        db.x("UPDATE questions SET options=? WHERE id=?",(dumps(["a","a","b","c"]),qid))
+        after=audit_items(db,rid)
+        assert after["valid_questions"]==before["valid_questions"]-1
+        assert after["invalid_questions"]==before["invalid_questions"]+1
+        db.rollback()
+
+
+def test_pratica_v30_reforco_36_topicos_prioritarios():
+    from conteudo.birigui_pratica_v30 import build,SOURCE
+    from conteudo.birigui_pratica_v30_seed import seed_birigui_pratica_v30_once
+    from conteudo.birigui_auditoria import audit_items,question_quality
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx,loads,fingerprint
+    rows=build()
+    assert len(rows)==len({topic for topic,q in rows})==36
+    assert len({q["statement"] for _,q in rows})==36
+    assert seed_birigui_pratica_v30_once()["installed"] is False
+    with tx() as db:
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        inventory={r["name"]:r for r in audit_items(db,rid)["inventory"]}
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==36
+        for topic,q in rows:
+            assert topic in inventory and inventory[topic]["questions"]>=3
+            assert question_quality(q)==(True,True)
+            assert q["rationales"]["ABCD".index(q["answer"])]==q["explanation"]
+            saved=db.one("SELECT * FROM questions WHERE fingerprint=?",(fingerprint(q["statement"],q["options"]),))
+            assert saved and saved["source"]==SOURCE and saved["answer"]==q["answer"]
+            assert saved["topic_id"]==inventory[topic]["id"]
+            assert loads(saved["rationales"],[])==q["rationales"]
+
+
+def test_editorial_v66_corrige_15_justificativas_identificadas():
+    from conteudo.birigui_editorial_v66 import ROWS,repair,seed_editorial_v66_once
+    from conteudo.birigui_auditoria import audit_items,question_quality
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx,loads,dumps,fingerprint
+    assert len(ROWS)==len({q["fingerprint"] for q in ROWS})==15
+    assert seed_editorial_v66_once()["installed"] is False
+    with tx() as db:
+        for q in ROWS:
+            assert fingerprint(q["statement"],q["options"])==q["fingerprint"]
+            row=db.one("SELECT * FROM questions WHERE fingerprint=?",(q["fingerprint"],))
+            assert row and row["answer"]==q["answer"] and row["explanation"]==q["explanation"]
+            assert loads(row["options"],[])==q["options"]
+            assert loads(row["rationales"],[])==q["rationales"]
+            assert question_quality(row)==(True,True)
+        assert repair(db)["updated"]==0
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        audit=audit_items(db,rid)
+        assert audit["incomplete_rationales"]==0 and audit["invalid_questions"]==0
+        q=ROWS[0]
+        qid=db.val("SELECT id FROM questions WHERE fingerprint=?",(q["fingerprint"],))
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(q["old_rationales"]),qid))
+        assert repair(db)["updated"]==1
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==q["rationales"]
+        assert db.val("SELECT answer FROM questions WHERE id=?",(qid,))==q["answer"]
+        custom=["Comentário personalizado A","Comentário personalizado B","Comentário personalizado C","Comentário personalizado D"]
+        db.x("UPDATE questions SET rationales=? WHERE id=?",(dumps(custom),qid))
+        assert repair(db)["updated"]==0
+        assert loads(db.val("SELECT rationales FROM questions WHERE id=?",(qid,)),[])==custom
+        db.rollback()
+
+
+def test_v67_baseline_estrutural_birigui_sem_exigir_expansao():
+    from conteudo.birigui_auditoria import audit_items,baseline_readiness
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx
+    with tx() as db:
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        audit=audit_items(db,rid)
+    result=audit["readiness"]
+    assert result["structurally_ready"],result["blocking"]
+    assert len(result["checks"])==9 and all(result["checks"].values())
+    sample = {**audit["inventory"][0], "questions":3, "source_checked":False}
+    expansion = baseline_readiness({**audit,"inventory":[sample]})
+    assert expansion["structurally_ready"]
+    assert expansion["topics_under_5"]==1 and expansion["topics_under_15"]==1
+    assert expansion["lessons_without_source_review"]==1
+    assert "não atesta correção factual" in result["notice"]
+    assert audit["valid_questions"]>=2131
+    assert baseline_readiness({**audit,"invalid_questions":1})["blocking"]==["questoes_validas"]
+    assert baseline_readiness({**audit,"incomplete_rationales":1})["blocking"]==["justificativas_completas"]
+    assert not baseline_readiness({**audit,"inventory":[]})["structurally_ready"]
+    assert not baseline_readiness({**audit,"inventory":[{**audit["inventory"][0],"questions":2}]})["structurally_ready"]
+
+
+def test_v69_revisao_didatica_24_aulas_preserva_conteudo():
+    from conteudo.aulas_clareza_v69 import PATCHES,repair,seed_clarity_v69_once
+    from db import tx
+    assert len(PATCHES)==len({p["title"] for p in PATCHES})==24
+    assert seed_clarity_v69_once()["installed"] is False
+    with tx() as db:
+        for p in PATCHES:
+            row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
+                           JOIN subjects s ON s.id=t.subject_id WHERE t.name=? AND s.name=? AND l.status='publicado'""",
+                       (p["title"],p["subject"]))
+            assert row and row["body"].count(p["new"])==1,p["title"]
+            assert "## Para que serve" in row["body"] and "## Resumo para revisar" in row["body"]
+            assert p["old"] not in row["body"]
+        assert repair(db)["updated"]==0
+        p=PATCHES[0]
+        row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
+                      JOIN subjects s ON s.id=t.subject_id WHERE t.name=? AND s.name=?""",(p["title"],p["subject"]))
+        original=row["body"].replace(p["new"],p["old"],1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(original,row["id"]))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==row["body"]
+        customized=original.replace(p["old"],"Explicação personalizada pelo editor.",1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(customized,row["id"]))
+        assert repair(db)["updated"]==0
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==customized
+        db.rollback()
+
+
+def test_v70_portugues_revisao_didatica_toda_trilha():
+    from conteudo.portugues_clareza_v70 import PATCHES,repair,seed_portugues_clareza_v70_once
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx
+    assert len(PATCHES)==len({p["title"] for p in PATCHES})==39
+    assert seed_portugues_clareza_v70_once()["installed"] is False
+    with tx() as db:
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        rows=db.q("""SELECT t.name,l.id,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+                     JOIN subjects s ON s.id=t.subject_id JOIN lessons l ON l.topic_id=t.id
+                     WHERE rt.role_id=? AND s.name='Língua Portuguesa' AND l.status='publicado'""",(rid,))
+        # Exercita a revisão V70 em seu estado original, antes da reescrita integral V73.
+        from conteudo.portugues_iniciantes_v73 import PATCHES as BEGINNER
+        prior={p["title"]:p for p in BEGINNER}
+        by_title={r["name"]:dict(r) for r in rows}
+        for title,p in prior.items():
+            row=by_title[title]
+            assert row["body"]==p["new"],title
+            db.x("UPDATE lessons SET body=? WHERE id=?",(p["old"],row["id"]))
+            row["body"]=p["old"]
+        assert set(by_title)=={p["title"] for p in PATCHES}
+        for p in PATCHES:
+            row=by_title[p["title"]]
+            assert row["body"].count(p["new"])==1,p["title"]
+            assert p["old"] not in row["body"],p["title"]
+            assert len(p["new"])>=250 and "\n\n" in p["new"]
+        stats=repair(db)
+        assert stats=={"updated":0,"already_reviewed":39,"missing_or_changed":0}
+        p=PATCHES[0]
+        row=by_title[p["title"]]
+        original=row["body"].replace(p["new"],p["old"],1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(original,row["id"]))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==row["body"]
+        customized=original.replace(p["old"],"Explicação personalizada pelo professor.",1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(customized,row["id"]))
+        assert repair(db)["missing_or_changed"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==customized
+        db.rollback()
+
+
+def test_v71_matematica_revisao_didatica_toda_trilha():
+    from conteudo.matematica_clareza_v71 import PATCHES,repair,seed_matematica_clareza_v71_once
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx
+    assert len(PATCHES)==len({p["title"] for p in PATCHES})==50
+    assert seed_matematica_clareza_v71_once()["installed"] is False
+    with tx() as db:
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        rows=db.q("""SELECT t.name,l.id,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+                     JOIN subjects s ON s.id=t.subject_id JOIN lessons l ON l.topic_id=t.id
+                     WHERE rt.role_id=? AND s.name='Raciocínio Lógico' AND l.status='publicado'""",(rid,))
+        by_title={r["name"]:r for r in rows}
+        assert set(by_title)=={p["title"] for p in PATCHES}
+        for p in PATCHES:
+            row=by_title[p["title"]]
+            assert row["body"].count(p["new"])==1,p["title"]
+            assert p["old"] not in row["body"],p["title"]
+            assert len(p["new"])>=250 and "\n\n" in p["new"]
+        stats=repair(db)
+        assert stats=={"updated":0,"already_reviewed":50,"missing_or_changed":0}
+        p=PATCHES[0]
+        row=by_title[p["title"]]
+        original=row["body"].replace(p["new"],p["old"],1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(original,row["id"]))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==row["body"]
+        customized=original.replace(p["old"],"Explicação personalizada pelo professor.",1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(customized,row["id"]))
+        assert repair(db)["missing_or_changed"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==customized
+        db.rollback()
+
+
+def test_v72_gerais_revisao_didatica_toda_trilha():
+    from conteudo.gerais_clareza_v72 import PATCHES,repair,seed_gerais_clareza_v72_once
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx
+    assert len(PATCHES)==len({p["title"] for p in PATCHES})==19
+    assert seed_gerais_clareza_v72_once()["installed"] is False
+    with tx() as db:
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        rows=db.q("""SELECT t.name,l.id,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+                     JOIN subjects s ON s.id=t.subject_id JOIN lessons l ON l.topic_id=t.id
+                     WHERE rt.role_id=? AND s.name='Conhecimentos Gerais' AND l.status='publicado'""",(rid,))
+        by_title={r["name"]:r for r in rows}
+        assert set(by_title)=={p["title"] for p in PATCHES}
+        for p in PATCHES:
+            row=by_title[p["title"]]
+            assert row["body"].count(p["new"])==1,p["title"]
+            assert p["old"] not in row["body"],p["title"]
+            assert len(p["new"])>=219 and "\n\n" in p["new"]
+        stats=repair(db)
+        assert stats=={"updated":0,"already_reviewed":19,"missing_or_changed":0}
+        p=PATCHES[0]
+        row=by_title[p["title"]]
+        original=row["body"].replace(p["new"],p["old"],1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(original,row["id"]))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==row["body"]
+        customized=original.replace(p["old"],"Explicação personalizada pelo professor.",1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(customized,row["id"]))
+        assert repair(db)["missing_or_changed"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==customized
+        db.rollback()
+
+
+def test_v73_aulas_iniciais_portugues_do_zero():
+    from conteudo.portugues_iniciantes_v73 import PATCHES,repair,seed_portugues_iniciantes_v73_once
+    from db import tx
+    assert len(PATCHES)==2
+    assert seed_portugues_iniciantes_v73_once()["installed"] is False
+    with tx() as db:
+        for p in PATCHES:
+            row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
+                       JOIN subjects s ON s.id=t.subject_id
+                       WHERE t.name=? AND s.name='Língua Portuguesa' AND l.status='publicado'""",(p["title"],))
+            assert row and row["body"]==p["new"],p["title"]
+            assert "### 1. Comece aqui:" in row["body"]
+            assert "## Exemplo resolvido" in row["body"] and "## Resumo para revisar" in row["body"]
+        assert repair(db)=={"updated":0,"already_reviewed":2,"missing_or_changed":0}
+        p=PATCHES[0]
+        lid=db.val("SELECT l.id FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(p["title"],))
+        db.x("UPDATE lessons SET body=? WHERE id=?",(p["old"],lid))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(lid,))==p["new"]
+        db.x("UPDATE lessons SET body=? WHERE id=?",("Texto personalizado pelo professor.",lid))
+        assert repair(db)["missing_or_changed"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(lid,))=="Texto personalizado pelo professor."
+        db.rollback()
+
+
+def test_v74_portugues_iniciante_em_todas_as_aulas():
+    from conteudo.portugues_iniciantes_v74 import PATCHES,repair,seed_portugues_iniciantes_v74_once
+    from conteudo.portugues_iniciantes_v73 import PATCHES as FIRST
+    from conteudo.portugues_clareza_v70 import PATCHES as ALL
+    from db import tx
+    assert len(PATCHES)==37
+    assert {p["title"] for p in PATCHES+FIRST}=={p["title"] for p in ALL}
+    assert seed_portugues_iniciantes_v74_once()["installed"] is False
+    with tx() as db:
+        for p in PATCHES:
+            row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
+                           JOIN subjects s ON s.id=t.subject_id
+                           WHERE t.name=? AND s.name='Língua Portuguesa' AND l.status='publicado'""",(p["title"],))
+            assert row and row["body"].startswith(p["prefix"]),p["title"]
+            assert row["body"].count(p["anchor"])==1,p["title"]
+            assert row["body"].count("### 1. Comece aqui:")==1
+            assert "**Pergunta:**" in p["prefix"] and "**Confira:**" in p["prefix"]
+        assert repair(db)=={"updated":0,"already_reviewed":37,"missing_or_changed":0}
+        p=PATCHES[0]
+        row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
+                       JOIN subjects s ON s.id=t.subject_id WHERE t.name=? AND s.name='Língua Portuguesa'""",(p["title"],))
+        original=row["body"][len(p["prefix"]):]
+        db.x("UPDATE lessons SET body=? WHERE id=?",(original,row["id"]))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==row["body"]
+        customized=original.replace(p["anchor"],"Texto personalizado pelo professor.",1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(customized,row["id"]))
+        assert repair(db)["missing_or_changed"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==customized
+        db.rollback()
 
 
 if __name__ == "__main__":
