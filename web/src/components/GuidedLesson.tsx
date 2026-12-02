@@ -132,3 +132,23 @@ export function QuickRecall({cards}:{cards:{id:number;front:string;back:string}[
 export function narratedGuide(guide:GuidedLesson|null|undefined){
   return guide?[guide.simple,guide.association,...guide.steps,guide.example,guide.solution,guide.trap,guide.recall,guide.depth].join('\n\n'):''
 }
+
+
+export type LessonSourceReview = {title:string;reference:string;urls:string[];explanation:string;question:string;answer:string;date:string;scope:string}
+
+export function SourceReview({review}:{review:LessonSourceReview}){
+  const [show,setShow]=useState(false)
+  return <section className="guided-block guided-trap stack" style={{marginBottom:16}} aria-label="Precisão e referências">
+    <span className="guided-kicker">Precisão para a prova · {review.date.split('-').reverse().join('/')}</span>
+    <h2>{review.title}</h2>
+    <p>{review.explanation}</p>
+    <strong>Teste rápido</strong><p>{review.question}</p>
+    <button className="btn btn-sm" aria-expanded={show} onClick={()=>setShow(x=>!x)}>{show?'Ocultar resposta':'Conferir resposta'}</button>
+    {show&&<p className="guided-solution">{review.answer}</p>}
+    <details><summary>Fonte primária e escopo da conferência</summary>
+      <p className="small">{review.reference}</p>
+      {review.urls.filter(u=>u.startsWith('https://')).map((u,i)=><p key={u}><a href={u} target="_blank" rel="noopener noreferrer">Consultar referência {i+1} ↗</a></p>)}
+      <p className="tiny muted">{review.scope}. A teoria e as demais questões podem exigir revisão adicional.</p>
+    </details>
+  </section>
+}
