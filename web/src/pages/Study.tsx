@@ -253,6 +253,7 @@ function Tutor({ topic, aiEnabled, onClose }: { topic: TopicData; aiEnabled: boo
   const [q, setQ] = useState('')
   const [mode, setMode] = useState('passo_a_passo')
   const [useAI, setUseAI] = useState(false)
+  const [personalize,setPersonalize]=useState(true)
   const [busy, setBusy] = useState(false)
   const end = useRef<HTMLDivElement>(null)
   const modes: [string, string][] = [
@@ -268,7 +269,7 @@ function Tutor({ topic, aiEnabled, onClose }: { topic: TopicData; aiEnabled: boo
     setMsgs(m => [...m, { me: true, text }]); setQ(''); setBusy(true)
     try {
       const r = await api<{ answer: string }>('/tutor', {
-        body: { topic_id: topic.id, question: text, mode, history, use_ai: useAI },
+        body: { topic_id: topic.id, question: text, mode, history, use_ai: useAI, personalize },
       })
       setMsgs(m => [...m, { me: false, text: r.answer }])
     } catch (e) {
@@ -294,6 +295,7 @@ function Tutor({ topic, aiEnabled, onClose }: { topic: TopicData; aiEnabled: boo
             Professor com IA (usa créditos)
           </button>}
         </div>
+        <label className="row small"><input type="checkbox" checked={personalize} onChange={e=>setPersonalize(e.target.checked)}/> Adaptar explicação ao meu desempenho neste assunto</label>
         <div className="row wrap" role="group" aria-label="Profundidade da explicação">
           {modes.map(([id, label]) => <button key={id} className="btn btn-sm"
             aria-pressed={mode === id} onClick={() => setMode(id)}
