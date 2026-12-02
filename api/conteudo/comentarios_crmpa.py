@@ -1,5 +1,5 @@
 """Comentários autorais do CRM-PA 2026, tipo 1. Fonte: caderno e gabarito definitivo da banca de 06/04/2026. Não transcreve os enunciados.
-Prioridade: português, raciocínio lógico e conhecimentos específicos. Legislação própria do CRM e administração geral ainda não comentadas.
+Cobertura integral, com ressalvas explícitas nas questões anuladas e nos enunciados imprecisos.
 """
 EXPLANATIONS={int(k):v for k,v in {
   "1": {
@@ -406,3 +406,132 @@ EXPLANATIONS={int(k):v for k,v in {
     ]
   }
 }.items()}
+
+
+# Complemento de legislação e administração pública, com referências normativas.
+MORE = {
+  "11": {
+    "topic": "Registro e cancelamento profissional",
+    "lesson": "Questão anulada no gabarito definitivo cadastrado. O registro em outro CRM, o reconhecimento de diploma obtido no exterior e o cancelamento possuem requisitos próprios. O serviço oficial do CRM-PA informa que o pedido de cancelamento de inscrição secundária de médico com processo pendente só é deferido após o julgamento final. Não confunda nacionalidade com local de formação.",
+    "options": [
+      "A combinação depende das condições específicas de registro temporário e revalidação; não generalize as duas negativas.",
+      "A exigência de revalidação decorre da origem do diploma, e não simplesmente da nacionalidade estrangeira.",
+      "O cancelamento durante processo pendente tem restrições; a sequência não resolve as imprecisões dos demais itens.",
+      "A negativa da restrição de cancelamento contraria a orientação publicada pelo próprio CRM-PA."
+    ],
+    "notes": "Anulada; o motivo formal da anulação não foi localizado. Não memorize uma sequência como gabarito válido.",
+    "reference": "https://crmvirtual.cfm.org.br/PA/servico/como-cancelar-minha-inscricao-secundaria"
+  },
+  "12": {
+    "topic": "Processo ético-profissional e cautelar",
+    "lesson": "A Resolução CFM 2.306/2022 prevê instrução, contraditório e ampla defesa. Seu art. 29 admite excepcionalmente a interdição cautelar pelo pleno do CRM, observados os requisitos legais. Essa medida protetiva não é uma pena definitiva antecipada.",
+    "options": [
+      "A defesa tem prazo próprio, mas a afirmação absoluta sobre impossibilidade de prorrogação não está demonstrada.",
+      "A interdição cautelar é uma medida excepcional prevista no rito, sujeita a requisitos e fundamentação.",
+      "A sindicância investiga elementos para decidir os encaminhamentos e não aplica punição imediata por si só.",
+      "Não se deve confundir o quórum da cautelar com o rito e as condições aplicáveis às penalidades definitivas."
+    ],
+    "notes": "Gabarito B. Estude a resolução citada no enunciado, não uma regra geral para outros conselhos.",
+    "reference": "https://portal.cfm.org.br/etica-medica/codigo-de-processo-etico-profissional-atual/capitulo-ii-da-sindicancia"
+  },
+  "13": {
+    "topic": "Competências do CFM e dos CRMs",
+    "lesson": "O art. 15 da Lei 3.268/1957 atribui aos CRMs fiscalização e aplicação de penalidades disciplinares. Entretanto, a Lei 11.000/2004 atribui ao CFM fixar e alterar o valor da anuidade única; os regionais efetuam a cobrança. A banca indicou A, cuja redação mistura competências.",
+    "options": [
+      "É o gabarito oficial; a aplicação de penas cabe aos regionais, mas a referência à fixação de anuidades exige ressalva legal.",
+      "A destinação indicada ao Fundo de Amparo ao Trabalhador não decorre da disciplina de receitas dos conselhos.",
+      "A definição do valor não é uma atribuição do Ministério do Trabalho nos termos da lei citada.",
+      "A arrecadação das anuidades não funciona pelo recolhimento integral centralizado descrito na alternativa."
+    ],
+    "notes": "Gabarito A preservado; distinguir cobrança regional e fixação da anuidade pelo CFM. Lei 3.268/1957, arts. 5 e 15; Lei 11.000/2004.",
+    "reference": "https://www.planalto.gov.br/ccivil_03/_ato2004-2006/2004/lei/l11000.htm"
+  },
+  "14": {
+    "topic": "Responsabilidade e publicidade médica",
+    "lesson": "Questão anulada no gabarito cadastrado. A afirmação I corresponde ao dever de assegurar continuidade do cuidado de pacientes graves, conforme art. 8 do Código de Ética Médica. A responsabilidade não é automática por qualquer erro de terceiro. O art. 117 exige RQE quando se anuncia especialidade, e não em toda publicidade indistintamente.",
+    "options": [
+      "II generaliza a responsabilidade e III omite a condição de anúncio de especialidade.",
+      "I é compatível com o dever de continuidade; II atribui responsabilidade automática indevida.",
+      "I é correta, mas III não ressalva quando o RQE é exigido pela regra citada.",
+      "III não é universalmente correta, e a combinação ignora o dever previsto no item I."
+    ],
+    "notes": "Anulada; pela leitura dos dispositivos citados, somente I é defensável, combinação não oferecida. Motivo oficial não confirmado.",
+    "reference": "https://sistemas.cfm.org.br/normas/visualizar/resolucoes/BR/2018/2217"
+  },
+  "15": {
+    "topic": "Dados de saúde e ato médico",
+    "lesson": "A LGPD admite tratamento de dados sensíveis sem consentimento quando indispensável à proteção da vida ou da integridade física, conforme art. 11. A Lei 12.842/2013, art. 5, II, trata de perícia, auditoria médica e coordenação ou supervisão diretamente vinculada a atividades privativas. Não existe transparência irrestrita de prontuários nem dispensa geral de encarregado por natureza autárquica.",
+    "options": [
+      "V, V, F, F é a sequência oficial: observe a condição de necessidade e a delimitação da atividade médica.",
+      "Nega a hipótese de proteção da vida e presume uma dispensa do encarregado que não decorre da LGPD.",
+      "A auditoria médica integra as atividades privativas e a natureza autárquica não implica dispensa automática.",
+      "A última afirmação ignora a proteção de informações pessoais e a primeira nega hipótese expressa de tratamento."
+    ],
+    "notes": "Gabarito A. Lei do Ato Médico: https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/lei/l12842.htm",
+    "reference": "https://planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm"
+  },
+  "16": {
+    "topic": "Ética e agentes públicos temporários",
+    "lesson": "A natureza temporária de uma função pública não afasta os deveres de conduta inerentes ao exercício da atividade estatal. A responsabilização deve observar a legislação aplicável ao vínculo, a competência da autoridade e as garantias de defesa. Não confunda regime disciplinar específico com ausência de deveres éticos.",
+    "options": [
+      "A ética pública não se restringe a ocupantes de cargos efetivos ou permanentes.",
+      "O exercício da função pública implica deveres éticos e pode ensejar responsabilização administrativa nos termos aplicáveis.",
+      "A ausência de vínculo efetivo não produz imunidade administrativa por si só.",
+      "As esferas de responsabilidade são distintas e podem coexistir conforme os pressupostos legais."
+    ],
+    "notes": "Gabarito B; a sanção concreta depende do regime aplicável.",
+    "reference": "https://www.planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm"
+  },
+  "17": {
+    "topic": "Motivação e princípios administrativos",
+    "lesson": "A motivação permite verificar fatos, finalidade e fundamento jurídico das decisões estatais. A Lei 9.784/1999 inclui motivação e moralidade entre seus princípios e disciplina hipóteses de motivação obrigatória no art. 50. No cenário, a banca relacionou a ausência de motivação e transparência à moralidade.",
+    "options": [
+      "O enunciado não demonstra ausência de benefício coletivo ou favorecimento pessoal de maneira conclusiva.",
+      "É a alternativa oficial; a falta de fundamentação compromete a possibilidade de verificar a legitimidade do ato.",
+      "O problema descrito não é uma demonstração de desempenho funcional inadequado do servidor.",
+      "Não há exigência geral de lei específica autorizando individualmente cada remoção administrativa."
+    ],
+    "notes": "Gabarito B; a falta de motivação também pode constituir vício de legalidade quando a motivação for exigível.",
+    "reference": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm"
+  },
+  "18": {
+    "topic": "Convalidação de atos administrativos",
+    "lesson": "Convalidar é sanar defeito corrigível de um ato administrativo. O art. 55 da Lei 9.784/1999 autoriza a convalidação pela própria Administração quando não houver lesão ao interesse público nem prejuízo a terceiros. Diferencie de anulação por ilegalidade insanável e revogação de ato válido por mérito.",
+    "options": [
+      "Revogação retira ato válido por razões de conveniência e oportunidade, não corrige vício sanável.",
+      "A correção de defeito sanável com preservação dos efeitos caracteriza convalidação nas condições legais.",
+      "A nulidade insanável não foi descrita: a hipótese informa expressamente que o defeito pode ser corrigido.",
+      "A Administração possui competência para convalidar atos nas condições legais, sem exigir decisão judicial."
+    ],
+    "notes": "Gabarito B; convalidação não é aplicável indiscriminadamente a qualquer vício.",
+    "reference": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm"
+  },
+  "19": {
+    "topic": "Controle judicial da discricionariedade",
+    "lesson": "O Judiciário pode verificar a juridicidade dos atos discricionários, inclusive finalidade, competência, fatos, proporcionalidade e eventual abuso. Não deve substituir a escolha legítima de conveniência e oportunidade apenas por preferir solução diferente. A alternativa C expressa a distinção tradicional entre legalidade e mérito.",
+    "options": [
+      "Atos discricionários podem ser fiscalizados judicialmente quanto à sua conformidade com o ordenamento.",
+      "A simples discordância judicial sobre conveniência não autoriza substituir decisão discricionária legítima.",
+      "É a resposta oficial: controle de legalidade sem substituição do mérito administrativo legítimo.",
+      "Uma decisão desfavorável ao particular não é, por si só, motivo suficiente para anular o ato."
+    ],
+    "notes": "Gabarito C; legalidade em sentido amplo inclui controle de abusos e princípios, não apenas formalidades.",
+    "reference": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm"
+  },
+  "20": {
+    "topic": "Descentralização e desconcentração",
+    "lesson": "Descentralização administrativa envolve atribuição de execução a pessoa jurídica distinta. A criação por lei de entidade com personalidade própria é característica da administração indireta. A desconcentração, diferentemente, reparte competências dentro da mesma pessoa jurídica.",
+    "options": [
+      "Centralização mantém a execução no âmbito da própria pessoa jurídica estatal.",
+      "Desconcentração distribui competências internamente, sem criação de nova pessoa jurídica.",
+      "Terceirização não descreve a criação legal de uma entidade estatal dotada de personalidade própria.",
+      "A nova entidade da administração indireta caracteriza descentralização por serviço ou outorga."
+    ],
+    "notes": "Gabarito D; o controle finalístico não elimina a personalidade própria da entidade.",
+    "reference": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm"
+  }
+}
+for number, comment in MORE.items():
+    assert int(number) not in EXPLANATIONS
+    EXPLANATIONS[int(number)] = comment
+assert set(EXPLANATIONS) == set(range(1,51))
