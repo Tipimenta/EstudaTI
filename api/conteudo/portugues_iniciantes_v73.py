@@ -16,6 +16,16 @@ PATCHES=[
   }
 ]
 
+# A migração editorial V1 acrescenta aprofundamentos autorais ao material-base.
+# Conferir o corpo integral esperado, incluindo o complemento conhecido, sem sobrescrever edições.
+from .aprofundamentos import SUPPLEMENTS
+for patch in PATCHES:
+    extra=SUPPLEMENTS.get(("Língua Portuguesa",patch["title"]),"").strip()
+    if extra:
+        suffix="\n\n---\n\n"+extra
+        patch["old"]=patch["old"].rstrip()+suffix
+        patch["new"]=patch["new"].rstrip()+"\n\n## Aprofundamento complementar"+suffix
+
 def repair(db):
     stats={"updated":0,"already_reviewed":0,"missing_or_changed":0}
     for p in PATCHES:
