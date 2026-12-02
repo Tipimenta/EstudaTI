@@ -23,3 +23,21 @@ export function joins(kind:'inner'|'left'){
  const orders=[{cid:1,order:'A10'},{cid:1,order:'A11'},{cid:3,order:'A12'}]
  return customers.flatMap(c=>{const found=orders.filter(o=>o.cid===c.id).map(o=>({name:c.name,order:o.order}));return found.length?found:kind==='left'?[{name:c.name,order:'NULL'}]:[]})
 }
+
+export function linuxMode(mode:number){
+ if(!Number.isInteger(mode)||mode<0||mode>7)throw new Error('Modo inválido')
+ return [4,2,1].map((bit,i)=>mode&bit?'rwx'[i]:'-').join('')
+}
+export function groupTickets(minValue:number,minCount:number){
+ const rows=[{sector:'TI',value:10},{sector:'TI',value:30},{sector:'TI',value:null},{sector:'RH',value:20},{sector:'RH',value:5},{sector:'Compras',value:null}]
+ const filtered=rows.filter(r=>minValue===0||(r.value!==null&&r.value>=minValue))
+ const groups=[...new Set(filtered.map(r=>r.sector))].map(sector=>{
+  const rs=filtered.filter(r=>r.sector===sector),values=rs.flatMap(r=>r.value===null?[]:[r.value])
+  return {sector,count:rs.length,countValue:values.length,sum:values.length?values.reduce((a,b)=>a+b,0):null}
+ }).filter(r=>r.count>=minCount)
+ return {rows,filtered,groups}
+}
+export function recoveryTargets(rto:number,rpo:number,restore:number,loss:number){
+ if([rto,rpo,restore,loss].some(n=>!Number.isFinite(n)||n<0))throw new Error('Tempo inválido')
+ return {rtoMet:restore<=rto,rpoMet:loss<=rpo}
+}
