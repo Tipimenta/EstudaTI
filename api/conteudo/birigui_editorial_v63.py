@@ -625,11 +625,12 @@ ROWS=[
     ],
     "answer": "D",
     "explanation": "Concordância e formulação cautelosa tornam a primeira redação mais precisa; as outras têm erros ou afirmações absolutas.",
+    "corrected_explanation": "A alternativa D usa concordância correta em “Foram identificados erros” e relata a verificação da estabilidade sem prometer ausência de falhas futuras.",
     "rationales": [
       "Houveram está incorreto no sentido de existir; corrigiu tudo definitivamente é afirmação absoluta.",
       "A vírgula separa sujeito e verbo, e garante não concorda com computadores.",
       "Foram identificados seria a concordância adequada; nunca mais falhará não tem suporte.",
-      "Concordância e formulação cautelosa tornam a primeira redação mais precisa; as outras têm erros ou afirmações absolutas."
+      "A alternativa D usa concordância correta em “Foram identificados erros” e relata a verificação da estabilidade sem prometer ausência de falhas futuras."
     ]
   },
   {
@@ -1265,20 +1266,21 @@ def repair(db):
     stats={"updated":0,"already_reviewed":0,"missing_or_changed":0}
     for q in ROWS:
         fp=fingerprint(q["statement"],q["options"])
+        expected=q.get("corrected_explanation",q["explanation"])
         row=db.one("""SELECT q.id,q.statement,q.options,q.answer,q.explanation,q.rationales,q.origin,q.source,
                     t.name AS topic,s.name AS subject FROM questions q
                     JOIN topics t ON t.id=q.topic_id JOIN subjects s ON s.id=q.subject_id
                     WHERE q.fingerprint=?""",(fp,))
         if (not row or row["origin"]!="autoral" or (row["source"] or "")!="" or row["topic"]!=q["topic"]
             or row["subject"]!=q["subject"] or row["statement"]!=q["statement"] or loads(row["options"],[])!=q["options"]
-            or row["answer"]!=q["answer"] or row["explanation"]!=q["explanation"]):
+            or row["answer"]!=q["answer"] or row["explanation"] not in (q["explanation"],expected)):
             stats["missing_or_changed"]+=1
             continue
         if loads(row["rationales"],[]):
             stats["already_reviewed"]+=1
             continue
-        db.x("UPDATE questions SET rationales=? WHERE id=? AND fingerprint=? AND rationales=?",
-             (dumps(q["rationales"]),row["id"],fp,row["rationales"]))
+        db.x("UPDATE questions SET rationales=?,explanation=? WHERE id=? AND fingerprint=? AND rationales=? AND explanation=?",
+             (dumps(q["rationales"]),expected,row["id"],fp,row["rationales"],row["explanation"]))
         stats["updated"]+=1
     return stats
 
