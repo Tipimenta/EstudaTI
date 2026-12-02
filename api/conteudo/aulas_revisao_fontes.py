@@ -518,40 +518,43 @@ NOTES = {
   },
   "Desempenho · Índices B-tree, composto e EXPLAIN": {
     "title": "Índices e restrições no PostgreSQL",
-    "reference": "PostgreSQL 18 — índices únicos e definição de restrições",
+    "reference": "PostgreSQL 18 — índices únicos e definição de restrições; índices multicoluna",
     "urls": [
       "https://www.postgresql.org/docs/18/indexes-unique.html",
-      "https://www.postgresql.org/docs/18/ddl-constraints.html"
+      "https://www.postgresql.org/docs/18/ddl-constraints.html",
+      "https://www.postgresql.org/docs/18/indexes-multicolumn.html"
     ],
-    "explanation": "O PostgreSQL cria automaticamente índice único para garantir uma restrição UNIQUE ou PRIMARY KEY. Não crie outro índice idêntico apenas porque existe essa restrição. Ao otimizar, considere planos, carga de leitura e de escrita e custos de manutenção.",
-    "question": "Uma chave primária já possui índice único. Criar manualmente o mesmo índice oferece ganho garantido?",
-    "answer": "Não. O índice adicional seria redundante e acrescentaria custo de armazenamento e manutenção.",
+    "explanation": "O PostgreSQL cria automaticamente índice único para garantir uma restrição UNIQUE ou PRIMARY KEY. Não crie outro índice idêntico apenas porque existe essa restrição. Ao otimizar, considere planos, carga de leitura e de escrita e custos de manutenção. Em índices B-tree compostos, condições nas colunas iniciais costumam restringir a varredura mais eficientemente. No PostgreSQL 18, skip scan pode tornar vantajoso o uso mesmo sem condição na primeira coluna, conforme distribuição e estimativas. Evite a afirmação absoluta de que um índice composto jamais será usado sem o primeiro campo.",
+    "question": "Um índice B-tree (setor, data) nunca pode ajudar uma consulta filtrada apenas por data?",
+    "answer": "A afirmação é absoluta demais. A eficiência depende das condições, dos dados e do plano; no PostgreSQL 18, skip scan pode ser usado quando vantajoso.",
     "date": "2026-12-02",
     "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
   },
   "Índices e planos de execução": {
     "title": "Índices e restrições no PostgreSQL",
-    "reference": "PostgreSQL 18 — índices únicos e definição de restrições",
+    "reference": "PostgreSQL 18 — índices únicos e definição de restrições; índices multicoluna",
     "urls": [
       "https://www.postgresql.org/docs/18/indexes-unique.html",
-      "https://www.postgresql.org/docs/18/ddl-constraints.html"
+      "https://www.postgresql.org/docs/18/ddl-constraints.html",
+      "https://www.postgresql.org/docs/18/indexes-multicolumn.html"
     ],
-    "explanation": "O PostgreSQL cria automaticamente índice único para garantir uma restrição UNIQUE ou PRIMARY KEY. Não crie outro índice idêntico apenas porque existe essa restrição. Ao otimizar, considere planos, carga de leitura e de escrita e custos de manutenção.",
-    "question": "Uma chave primária já possui índice único. Criar manualmente o mesmo índice oferece ganho garantido?",
-    "answer": "Não. O índice adicional seria redundante e acrescentaria custo de armazenamento e manutenção.",
+    "explanation": "O PostgreSQL cria automaticamente índice único para garantir uma restrição UNIQUE ou PRIMARY KEY. Não crie outro índice idêntico apenas porque existe essa restrição. Ao otimizar, considere planos, carga de leitura e de escrita e custos de manutenção. Em índices B-tree compostos, condições nas colunas iniciais costumam restringir a varredura mais eficientemente. No PostgreSQL 18, skip scan pode tornar vantajoso o uso mesmo sem condição na primeira coluna, conforme distribuição e estimativas. Evite a afirmação absoluta de que um índice composto jamais será usado sem o primeiro campo.",
+    "question": "Um índice B-tree (setor, data) nunca pode ajudar uma consulta filtrada apenas por data?",
+    "answer": "A afirmação é absoluta demais. A eficiência depende das condições, dos dados e do plano; no PostgreSQL 18, skip scan pode ser usado quando vantajoso.",
     "date": "2026-12-02",
     "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
   },
   "Índices, B-tree e custo de consulta": {
     "title": "Índices e restrições no PostgreSQL",
-    "reference": "PostgreSQL 18 — índices únicos e definição de restrições",
+    "reference": "PostgreSQL 18 — índices únicos e definição de restrições; índices multicoluna",
     "urls": [
       "https://www.postgresql.org/docs/18/indexes-unique.html",
-      "https://www.postgresql.org/docs/18/ddl-constraints.html"
+      "https://www.postgresql.org/docs/18/ddl-constraints.html",
+      "https://www.postgresql.org/docs/18/indexes-multicolumn.html"
     ],
-    "explanation": "O PostgreSQL cria automaticamente índice único para garantir uma restrição UNIQUE ou PRIMARY KEY. Não crie outro índice idêntico apenas porque existe essa restrição. Ao otimizar, considere planos, carga de leitura e de escrita e custos de manutenção.",
-    "question": "Uma chave primária já possui índice único. Criar manualmente o mesmo índice oferece ganho garantido?",
-    "answer": "Não. O índice adicional seria redundante e acrescentaria custo de armazenamento e manutenção.",
+    "explanation": "O PostgreSQL cria automaticamente índice único para garantir uma restrição UNIQUE ou PRIMARY KEY. Não crie outro índice idêntico apenas porque existe essa restrição. Ao otimizar, considere planos, carga de leitura e de escrita e custos de manutenção. Em índices B-tree compostos, condições nas colunas iniciais costumam restringir a varredura mais eficientemente. No PostgreSQL 18, skip scan pode tornar vantajoso o uso mesmo sem condição na primeira coluna, conforme distribuição e estimativas. Evite a afirmação absoluta de que um índice composto jamais será usado sem o primeiro campo.",
+    "question": "Um índice B-tree (setor, data) nunca pode ajudar uma consulta filtrada apenas por data?",
+    "answer": "A afirmação é absoluta demais. A eficiência depende das condições, dos dados e do plano; no PostgreSQL 18, skip scan pode ser usado quando vantajoso.",
     "date": "2026-12-02",
     "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
   },
@@ -591,6 +594,180 @@ NOTES = {
     "explanation": "Quando o incidente pode causar risco ou dano relevante aos titulares, o controlador deve comunicá-lo à ANPD e aos titulares. A regra geral é três dias úteis, contados do conhecimento pelo controlador de que o incidente afetou dados pessoais, ressalvados prazos específicos em legislação aplicável. Nem todo incidente de TI se enquadra automaticamente nessa obrigação.",
     "question": "O controlador deve aguardar a investigação completa para só então iniciar a contagem do prazo?",
     "answer": "Não. O marco é o conhecimento do incidente que afetou dados pessoais, observadas as condições do regulamento; a obrigação não aguarda o encerramento de toda investigação.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Windows · GPO, unidades organizacionais e aplicação de políticas": {
+    "title": "Escopo e resultado de políticas de grupo",
+    "reference": "Microsoft Learn — processamento e escopo de GPO",
+    "urls": [
+      "https://learn.microsoft.com/pt-br/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing",
+      "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope",
+      "https://learn.microsoft.com/pt-br/windows-server/administration/windows-commands/gpresult"
+    ],
+    "explanation": "A ordem padrão de processamento é política local, site, domínio e unidades organizacionais. A precedência efetiva depende também de herança, vínculos, imposição e filtros. Verificar somente o vínculo de uma GPO não comprova que ela foi aplicada; gpresult permite inspecionar as configurações resultantes.",
+    "question": "Uma GPO está vinculada à OU, mas não aparece no resultado da política. O vínculo sozinho prova sua aplicação?",
+    "answer": "Não. Investigue escopo, filtros, permissões, herança e resultado efetivo.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Active Directory: OU, grupos e GPO": {
+    "title": "Escopo e resultado de políticas de grupo",
+    "reference": "Microsoft Learn — processamento e escopo de GPO",
+    "urls": [
+      "https://learn.microsoft.com/pt-br/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing",
+      "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope",
+      "https://learn.microsoft.com/pt-br/windows-server/administration/windows-commands/gpresult"
+    ],
+    "explanation": "A ordem padrão de processamento é política local, site, domínio e unidades organizacionais. A precedência efetiva depende também de herança, vínculos, imposição e filtros. Verificar somente o vínculo de uma GPO não comprova que ela foi aplicada; gpresult permite inspecionar as configurações resultantes.",
+    "question": "Uma GPO está vinculada à OU, mas não aparece no resultado da política. O vínculo sozinho prova sua aplicação?",
+    "answer": "Não. Investigue escopo, filtros, permissões, herança e resultado efetivo.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Oficina: Troubleshooting de domínio Windows, DNS e GPO": {
+    "title": "Escopo e resultado de políticas de grupo",
+    "reference": "Microsoft Learn — processamento e escopo de GPO",
+    "urls": [
+      "https://learn.microsoft.com/pt-br/windows-server/identity/ad-ds/manage/group-policy/group-policy-processing",
+      "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/group-policy/group-policy-scope",
+      "https://learn.microsoft.com/pt-br/windows-server/administration/windows-commands/gpresult"
+    ],
+    "explanation": "A ordem padrão de processamento é política local, site, domínio e unidades organizacionais. A precedência efetiva depende também de herança, vínculos, imposição e filtros. Verificar somente o vínculo de uma GPO não comprova que ela foi aplicada; gpresult permite inspecionar as configurações resultantes.",
+    "question": "Uma GPO está vinculada à OU, mas não aparece no resultado da política. O vínculo sozinho prova sua aplicação?",
+    "answer": "Não. Investigue escopo, filtros, permissões, herança e resultado efetivo.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Windows · AD DS, DNS SRV e Kerberos": {
+    "title": "Descoberta de controladores de domínio",
+    "reference": "Microsoft Learn — DC Locator",
+    "urls": [
+      "https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/dc-locator"
+    ],
+    "explanation": "O processo de localização de controladores usa informações de DNS, incluindo registros SRV associados aos serviços do domínio. Resolver um site na internet não verifica se a estação consegue descobrir controladores do domínio. Separe localização do controlador, conectividade, autenticação e autorização no diagnóstico.",
+    "question": "Uma estação abre sites públicos, mas falha ao localizar um controlador. O DNS interno foi validado?",
+    "answer": "Não. É necessário verificar a resolução e descoberta dos serviços específicos do domínio.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Serviços · systemd, journalctl e diagnósticos Linux": {
+    "title": "Configurar ativação não é iniciar serviço",
+    "reference": "systemd — manual systemctl",
+    "urls": [
+      "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html"
+    ],
+    "explanation": "systemctl start solicita ativação da unidade; enable configura vínculos para ativação conforme a definição, sem necessariamente iniciar agora. A opção --now combina ações quando suportada. daemon-reload relê arquivos de unidades e a configuração do gerenciador; reload solicita recarga da configuração do próprio serviço, quando implementada. Examine também os registros e o funcionamento da aplicação.",
+    "question": "Após editar o arquivo de unidade, qual comando atualiza a definição conhecida pelo gerenciador?",
+    "answer": "systemctl daemon-reload. Reiniciar a unidade, se necessário, é uma ação separada.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Linux: systemd e logs": {
+    "title": "Configurar ativação não é iniciar serviço",
+    "reference": "systemd — manual systemctl",
+    "urls": [
+      "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html"
+    ],
+    "explanation": "systemctl start solicita ativação da unidade; enable configura vínculos para ativação conforme a definição, sem necessariamente iniciar agora. A opção --now combina ações quando suportada. daemon-reload relê arquivos de unidades e a configuração do gerenciador; reload solicita recarga da configuração do próprio serviço, quando implementada. Examine também os registros e o funcionamento da aplicação.",
+    "question": "Após editar o arquivo de unidade, qual comando atualiza a definição conhecida pelo gerenciador?",
+    "answer": "systemctl daemon-reload. Reiniciar a unidade, se necessário, é uma ação separada.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Oficina: Análise de logs Linux, permissões e serviços": {
+    "title": "Configurar ativação não é iniciar serviço",
+    "reference": "systemd — manual systemctl",
+    "urls": [
+      "https://www.freedesktop.org/software/systemd/man/latest/systemctl.html"
+    ],
+    "explanation": "systemctl start solicita ativação da unidade; enable configura vínculos para ativação conforme a definição, sem necessariamente iniciar agora. A opção --now combina ações quando suportada. daemon-reload relê arquivos de unidades e a configuração do gerenciador; reload solicita recarga da configuração do próprio serviço, quando implementada. Examine também os registros e o funcionamento da aplicação.",
+    "question": "Após editar o arquivo de unidade, qual comando atualiza a definição conhecida pelo gerenciador?",
+    "answer": "systemctl daemon-reload. Reiniciar a unidade, se necessário, é uma ação separada.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Serviços · DNS, DHCP e sequência de diagnóstico": {
+    "title": "Renovação e expiração de concessão DHCPv4",
+    "reference": "IETF — RFC 2131, seção 4.4.5",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc2131.html"
+    ],
+    "explanation": "Após obter uma concessão, o cliente tenta renová-la em T1. Se não obtiver confirmação até T2, entra na fase de rebinding, podendo tentar outros servidores. T1 e T2 são configuráveis; os valores padrão são respectivamente 50% e 87,5% da duração da concessão. Renovação não exige repetir toda a negociação inicial. Ao expirar sem renovação, o cliente não deve continuar usando o endereço concedido.",
+    "question": "T1 ocorre em uma concessão ainda válida. O endereço é imediatamente abandonado?",
+    "answer": "Não. O cliente tenta renovar; expiração é uma etapa posterior, caso não consiga estender a concessão.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "DHCP e DORA": {
+    "title": "Renovação e expiração de concessão DHCPv4",
+    "reference": "IETF — RFC 2131, seção 4.4.5",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc2131.html"
+    ],
+    "explanation": "Após obter uma concessão, o cliente tenta renová-la em T1. Se não obtiver confirmação até T2, entra na fase de rebinding, podendo tentar outros servidores. T1 e T2 são configuráveis; os valores padrão são respectivamente 50% e 87,5% da duração da concessão. Renovação não exige repetir toda a negociação inicial. Ao expirar sem renovação, o cliente não deve continuar usando o endereço concedido.",
+    "question": "T1 ocorre em uma concessão ainda válida. O endereço é imediatamente abandonado?",
+    "answer": "Não. O cliente tenta renovar; expiração é uma etapa posterior, caso não consiga estender a concessão.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "DNS, DHCP, TCP/UDP e diagnóstico (aprofundamento)": {
+    "title": "Renovação e expiração de concessão DHCPv4",
+    "reference": "IETF — RFC 2131, seção 4.4.5",
+    "urls": [
+      "https://www.rfc-editor.org/rfc/rfc2131.html"
+    ],
+    "explanation": "Após obter uma concessão, o cliente tenta renová-la em T1. Se não obtiver confirmação até T2, entra na fase de rebinding, podendo tentar outros servidores. T1 e T2 são configuráveis; os valores padrão são respectivamente 50% e 87,5% da duração da concessão. Renovação não exige repetir toda a negociação inicial. Ao expirar sem renovação, o cliente não deve continuar usando o endereço concedido.",
+    "question": "T1 ocorre em uma concessão ainda válida. O endereço é imediatamente abandonado?",
+    "answer": "Não. O cliente tenta renovar; expiração é uma etapa posterior, caso não consiga estender a concessão.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Roteamento · Rota mais específica, rotas estáticas e OSPF": {
+    "title": "Decisão de encaminhamento por prefixo",
+    "reference": "IETF — RFC 4632",
+    "urls": [
+      "https://www.rfc-editor.org/info/rfc4632/"
+    ],
+    "explanation": "Entre entradas de encaminhamento compatíveis com o destino, a escolha usa o prefixo mais longo. Uma rota /27 correspondente precede uma /24 e a rota padrão /0. Métricas e protocolos influenciam a seleção das rotas instaladas, mas não transformam uma rota menos específica em mais específica. O exemplo pressupõe encaminhamento IP convencional, sem políticas especiais.",
+    "question": "Para destino que corresponde a /24 e /27 instalados, qual prefixo é escolhido?",
+    "answer": "/27, por ser a correspondência mais específica.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Roteamento estático e dinâmico": {
+    "title": "Decisão de encaminhamento por prefixo",
+    "reference": "IETF — RFC 4632",
+    "urls": [
+      "https://www.rfc-editor.org/info/rfc4632/"
+    ],
+    "explanation": "Entre entradas de encaminhamento compatíveis com o destino, a escolha usa o prefixo mais longo. Uma rota /27 correspondente precede uma /24 e a rota padrão /0. Métricas e protocolos influenciam a seleção das rotas instaladas, mas não transformam uma rota menos específica em mais específica. O exemplo pressupõe encaminhamento IP convencional, sem políticas especiais.",
+    "question": "Para destino que corresponde a /24 e /27 instalados, qual prefixo é escolhido?",
+    "answer": "/27, por ser a correspondência mais específica.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Operação · Backup lógico, WAL, PITR e replicação": {
+    "title": "Cadeia necessária para recuperação temporal",
+    "reference": "PostgreSQL 18 — arquivamento contínuo e PITR",
+    "urls": [
+      "https://www.postgresql.org/docs/18/continuous-archiving.html"
+    ],
+    "explanation": "O PITR físico exige uma cópia base utilizável e os registros WAL necessários desde o início dessa cópia até o alvo recuperável. Uma lacuna na sequência pode impedir chegar ao ponto desejado. Exportações lógicas têm outra finalidade e não substituem diretamente a base física do PITR. Defina retenção, verifique arquivos e teste a recuperação em ambiente isolado.",
+    "question": "O último WAL existe, mas faltam segmentos anteriores necessários. É suficiente para garantir PITR?",
+    "answer": "Não. A sequência necessária e uma base válida são indispensáveis.",
+    "date": "2026-12-02",
+    "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
+  },
+  "Backup e recuperação em bancos": {
+    "title": "Cadeia necessária para recuperação temporal",
+    "reference": "PostgreSQL 18 — arquivamento contínuo e PITR",
+    "urls": [
+      "https://www.postgresql.org/docs/18/continuous-archiving.html"
+    ],
+    "explanation": "O PITR físico exige uma cópia base utilizável e os registros WAL necessários desde o início dessa cópia até o alvo recuperável. Uma lacuna na sequência pode impedir chegar ao ponto desejado. Exportações lógicas têm outra finalidade e não substituem diretamente a base física do PITR. Defina retenção, verifique arquivos e teste a recuperação em ambiente isolado.",
+    "question": "O último WAL existe, mas faltam segmentos anteriores necessários. É suficiente para garantir PITR?",
+    "answer": "Não. A sequência necessária e uma base válida são indispensáveis.",
     "date": "2026-12-02",
     "scope": "ponto específico conferido em fonte primária; não revisão integral da aula"
   }
