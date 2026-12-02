@@ -1203,21 +1203,25 @@ def discursiva(did: int):
 @bp.post("/discursivas/<int:did>/answer")
 @login_required
 def discursiva_answer(did: int):
-    text = str(body().get("text", "")).strip()
+    payload=body()
+    if not isinstance(payload,dict) or not isinstance(payload.get("text"),str):
+        raise ApiError(400,"Envie a resposta em texto.")
+    text=payload["text"].strip()
+    if len(text)>12000:
+        raise ApiError(400,"A resposta deve ter até 12.000 caracteres.")
     if len(text) < 40:
         raise ApiError(400, "Escreva sua resposta (pelo menos algumas linhas) antes de enviar.")
     with tx() as db:
         d = db.one("SELECT * FROM discursives WHERE id=?", (did,))
     if not d:
         raise ApiError(404, "Questão discursiva não encontrada.")
-    feedback, score = None, None
-    if ai.status()["enabled"]:
+    rubric=loads(d["rubric"], [])
+    feedback=ai.self_review_discursive(rubric,text)
+    score=None
+    if ai.status()["enabled"] and payload.get("use_ai",True) is not False:
         use_ai_quota(g.user)
-        feedback = ai.grade_discursive(d["prompt"], loads(d["rubric"], []), d["model_answer"], text)
-        try:
-            score = float(feedback.get("score"))
-        except (TypeError, ValueError):
-            score = None
+        feedback=ai.grade_discursive(d["prompt"],rubric,d["model_answer"],text)
+        score=feedback["score"]
     with tx() as db:
         aid = db.insert("discursive_answers", {"user_id": g.user["id"], "discursive_id": did, "text": text,
                                                "feedback": dumps(feedback) if feedback else None, "score": score,
