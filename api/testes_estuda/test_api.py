@@ -1370,9 +1370,12 @@ def test_review_count_leve_e_isolada():
     uid = c.get("/api/me", headers=h).get_json()["user"]["id"]
     assert c.get("/api/review/count").status_code == 401
     assert c.get("/api/review/count", headers=h).get_json() == {"questions": 0, "cards": 0, "total": 0}
+    enroll(h)
+    enroll(other)
     with tx() as db:
-        fid = db.val("SELECT id FROM flashcards LIMIT 1")
-        qid = db.val("SELECT id FROM questions LIMIT 1")
+        rid=db.val("SELECT role_id FROM enrollments WHERE user_id=? AND active=1",(uid,))
+        fid = db.val("SELECT f.id FROM flashcards f JOIN role_topics rt ON rt.topic_id=f.topic_id WHERE rt.role_id=? AND f.status='publicada' LIMIT 1",(rid,))
+        qid = db.val("SELECT q.id FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id WHERE rt.role_id=? AND q.status='publicada' LIMIT 1",(rid,))
         db.x("INSERT INTO reviews(user_id,item_type,item_id,due) VALUES (?,?,?,?)", (uid, "f", fid, today()))
         db.x("INSERT INTO reviews(user_id,item_type,item_id,due) VALUES (?,?,?,?)", (uid, "q", qid, today()))
     assert c.get("/api/review/count", headers=h).get_json() == {"questions": 1, "cards": 1, "total": 2}
@@ -1603,6 +1606,26 @@ def test_estrategia_ate_prova_e_revisao_sem_inflar():
         assert db.val("SELECT reps FROM reviews WHERE user_id=? AND item_type='f' AND item_id=?",(uid,fid))==0
         srs.schedule(db,uid,"f",fid,3)
         assert db.val("SELECT reps FROM reviews WHERE user_id=? AND item_type='f' AND item_id=?",(uid,fid))==0
+
+
+def test_desafios_semanais_sem_recompensa_duplicada():
+    from db import tx
+    from datetime import date
+    from unittest.mock import patch
+    import game
+    uid=c.get("/api/me",headers=ADMIN).get_json()["user"]["id"]
+    with patch.object(game,"local_day",return_value=date(2028,1,3)):
+        with tx() as db:
+            for n in range(30):
+                game.reward(db,uid,"question","weekly-test-"+str(n))
+            before=game.snapshot(db,uid)["crystals"]
+            assert next(x for x in game.weekly(db,uid)["goals"] if x["id"]=="questions")["done"]==30
+        assert c.post("/api/study/game/weekly/claim",json={"id":"questions"},headers=ADMIN).status_code==200
+        assert c.post("/api/study/game/weekly/claim",json={"id":"questions"},headers=ADMIN).status_code==200
+        with tx() as db:
+            assert game.snapshot(db,uid)["crystals"]==before+20
+        assert c.post("/api/study/game/weekly/claim",json={"id":"cards"},headers=ADMIN).status_code==409
+    assert c.get("/api/study/game/weekly").status_code==401
 
 
 if __name__ == "__main__":

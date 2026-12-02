@@ -82,3 +82,29 @@ def recover(db,uid):
         raise ApiError(409,f"Você precisa de {LIFE_COST} cristais para recuperar uma vida.")
     db.x("UPDATE study_wallet SET crystals=crystals-?,lives=lives+1 WHERE user_id=?",(LIFE_COST,uid))
     return snapshot(db,uid)
+
+def weekly(db,uid):
+    day=local_day()
+    start=(day-timedelta(days=day.weekday())).isoformat()
+    end=(day+timedelta(days=7-day.weekday())).isoformat()
+    counts={r["kind"]:int(r["n"]) for r in db.q("""SELECT kind,COUNT(DISTINCT item_key) AS n FROM study_rewards
+      WHERE user_id=? AND day>=? AND day<? AND kind IN ('question','card','association')
+      GROUP BY kind""",(uid,start,end))}
+    daily=db.val("SELECT COUNT(*) FROM study_rewards WHERE user_id=? AND kind='daily' AND day>=? AND day<?",(uid,start,end),0)
+    claimed={r["item_key"] for r in db.q("SELECT item_key FROM study_rewards WHERE user_id=? AND kind='weekly' AND day=?",(uid,start))}
+    goals=[("days","Constância: concluir 5 diárias",daily,5,25),
+           ("questions","Precisão: acertar 30 questões distintas",counts.get("question",0),30,20),
+           ("cards","Memória: recordar 50 cartões distintos",counts.get("card",0),50,20),
+           ("associations","Conexões: acertar 8 associações distintas",counts.get("association",0),8,15)]
+    return {"start":start,"end":end,"goals":[{"id":key,"label":label,"done":min(n,target),"target":target,"reward":reward,"claimed":key in claimed} for key,label,n,target,reward in goals]}
+
+def claim_weekly(db,uid,key):
+    w=lock_wallet(db,uid)
+    state=weekly(db,uid)
+    goal=next((x for x in state["goals"] if x["id"]==key),None)
+    if not goal or goal["done"]<goal["target"]:
+        raise ApiError(409,"Desafio semanal ainda não concluído.")
+    if not goal["claimed"]:
+        db.x("INSERT INTO study_rewards(user_id,kind,item_key,day,amount) VALUES (?,?,?,?,?)",(uid,"weekly",key,state["start"],goal["reward"]))
+        db.x("UPDATE study_wallet SET crystals=crystals+? WHERE user_id=?",(goal["reward"],uid))
+    return weekly(db,uid)

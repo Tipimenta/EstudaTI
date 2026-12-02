@@ -5,10 +5,20 @@ import {Empty,ErrorBox,Markdown,Meter,PageLoading,Spinner,useToast} from '../com
 import {FlashcardSession,QuestionCard,type Card,type Question} from '../components/Practice'
 import {LessonAudio} from '../components/LessonAudio'
 type Wallet={crystals:number;lives:number;max_lives:number;life_cost:number;streak:number;best_streak:number;daily_done:boolean;day:string;daily_bonus:number;goals:{id:string;label:string;done:number;target:number}[]}
+type Weekly={start:string;end:string;goals:{id:string;label:string;done:number;target:number;reward:number;claimed:boolean}[]}
+function WeeklyPanel(){
+ const {data,error,loading,reload}=useApi<Weekly>("/study/game/weekly");const [busy,setBusy]=useState(false);const toast=useToast()
+ useEffect(()=>onStudyChange(()=>{void reload()}),[reload])
+ async function claim(id:string){setBusy(true);try{await api("/study/game/weekly/claim",{body:{id}});void reload();toast("Cristais do desafio conquistados!")}catch(e){toast((e as Error).message,true)}finally{setBusy(false)}}
+ if(loading&&!data)return <p className="small muted">Carregando desafios…</p>
+ if(error)return <ErrorBox message={error} onRetry={reload}/>
+ return <div className="stack">{data?.goals.map(g=><div key={g.id} className="stack" style={{gap:4}}><div className="row spread small"><strong>{g.label}</strong><span>{g.done}/{g.target}</span></div><Meter value={g.done/g.target}/>{g.claimed?<span className="small muted">Conquista resgatada ✓</span>:<button className="btn btn-sm" disabled={busy||g.done<g.target} onClick={()=>claim(g.id)}>Resgatar ◆ {g.reward}</button>}</div>)}<p className="small muted">Semana de segunda a domingo, horário de Brasília. Resgate antes da próxima semana; sem perda de vidas por desafios semanais.</p></div>
+}
 export function WalletPanel(){
  const [data,setData]=useState<Wallet|null>(null)
  const [error,setError]=useState('')
  const [busy,setBusy]=useState(false)
+ const [weeklyOpen,setWeeklyOpen]=useState(false)
  const rev=useRef(0)
  const toast=useToast()
  async function refresh(){const n=++rev.current;try{const w=await api<Wallet>('/study/game');if(n===rev.current){setData(w);setError('')}}catch(e){if(n===rev.current)setError((e as Error).message)}}
@@ -23,6 +33,7 @@ export function WalletPanel(){
  <p className="small muted">{data.daily_done?'Bônus de '+data.daily_bonus+' cristais conquistado.':'Escolha um dos quatro objetivos até 23h59, horário de Brasília.'}</p>
  {!data.daily_done&&data.goals.map(g=><div className="stack" key={g.id} style={{gap:4}}><div className="row spread small"><span>{g.label}</span><strong>{g.done}/{g.target}</strong></div><Meter value={g.done/g.target}/><a className="small" href={g.id==='practice'?'#/questoes':g.id==='cards'?'#/flashcards':g.id==='lesson'?'#/trilha':'#/associacoes'}>Estudar</a></div>)}
  <div className="row wrap"><a className="btn btn-primary btn-sm" href="#/missao">Missão guiada</a>{data.lives<data.max_lives&&<button className="btn btn-sm" disabled={busy||data.crystals<data.life_cost} onClick={recover}>Recuperar vida · ◆ {data.life_cost}</button>}</div>
+ <details onToggle={e=>setWeeklyOpen(e.currentTarget.open)}><summary>Desafios da semana</summary>{weeklyOpen&&<WeeklyPanel/>}</details>
  <details><summary className="small">Regras e recompensas</summary><p className="small muted">Aula nova +10; questão correta +2; flashcard bom ou fácil +1; associação correta +5; diária +10. Cada item premia no máximo uma vez ao dia; aula só na primeira conclusão. Duas vidas no início, sem reposição automática. Cada diária não concluída custa uma vida à meia-noite. A primeira falta protege a sequência, mas não conta como dia estudado. Ao perder a última vida, a sequência zera; cristais e aprendizado ficam. Erros não tiram vidas. Recupere uma vida por {data.life_cost} cristais. Você pode continuar estudando mesmo sem vidas. Recorde: {data.best_streak} dias.</p></details>
  </section>
 }

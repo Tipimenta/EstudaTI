@@ -1,3 +1,4 @@
+import { matchingVisuals } from '../visual/catalog'
 import { LessonVisual } from '../components/LessonVisual'
 import { saveOfflineLesson, type OfflineLesson } from '../offline'
 import { LessonAudio } from '../components/LessonAudio'
@@ -112,6 +113,15 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
           <strong>Próximo passo:</strong> {data.stats.next_step}
         </p>
       )}
+      {!focus&&<details className="panel pad stack" style={{margin:"14px 0"}} open={undefined}><summary><strong>Seu caminho de aprendizagem</strong></summary><p className="small muted">Etapas abertas, sem bloquear a aula. O domínio é confirmado por evidências em dias diferentes.</p><div className="stack" style={{marginTop:10,gap:8}}>
+      {[
+        {title:"1. Compreender",desc:"Leia ou ouça a aula.",done:data.done,available:!!data.lesson,action:()=>setTab("aula")},
+        {title:"2. Visualizar e experimentar",desc:"Explore os recursos visuais, se disponíveis.",done:false,available:matchingVisuals(data.name).length>0,action:()=>{setTab("aula");setTimeout(()=>document.querySelector(".lesson-visual")?.scrollIntoView({behavior:"smooth",block:"center"}),100)}},
+        {title:"3. Memorizar",desc:data.stats.stable_cards+" cartões consolidados em revisões.",done:data.n_cards>0&&data.stats.stable_cards>=Math.min(3,data.n_cards),available:data.n_cards>0,action:()=>setTab("flashcards")},
+        {title:"4. Aplicar",desc:data.stats.answered+" questões distintas respondidas.",done:data.stats.answered>=Math.min(3,data.n_questions)&&data.n_questions>0&&(data.stats.accuracy||0)>=.75,available:data.n_questions>0,action:()=>setTab("questoes")},
+        {title:"5. Consolidar",desc:data.stats.status==="dominado"?"Domínio registrado. Continue revisando.":"Comprove retenção em outro dia.",done:data.stats.status==="dominado",available:true,action:()=>go("/revisao")}
+      ].map(p=><div key={p.title} className="row spread" style={{padding:"6px 0",borderBottom:"1px solid var(--line)"}}><div><strong>{p.done?"✓ ": ""}{p.title}</strong><p className="small muted">{p.desc}{!p.available?" Ainda não disponível nesta aula.":""}</p></div>{p.available&&<button className="btn btn-sm" onClick={p.action}>{p.done?"Rever":"Abrir"}</button>}</div>)}
+      {data.lesson&&data.n_cards>0&&data.n_questions>0&&<a className="btn btn-primary" href={"#/missao?topico="+id}>Percorrer missão guiada</a>}</div></details>}
       <div className="topic-tabs" role="tablist">
         {tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}
       </div>

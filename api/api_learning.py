@@ -192,3 +192,18 @@ def game_recover():
     import game
     with tx() as db:
         return game.recover(db,g.user["id"])
+
+@bp.get("/game/weekly")
+@login_required
+def game_weekly():
+    import game
+    with tx() as db:
+        return game.weekly(db,g.user["id"])
+
+@bp.post("/game/weekly/claim")
+@login_required
+def game_weekly_claim():
+    import game
+    key=str((request.get_json(silent=True) or {}).get("id",""))
+    with tx() as db:
+        return game.claim_weekly(db,g.user["id"],key)

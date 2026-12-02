@@ -95,7 +95,11 @@ export function ExamRun({ id }: { id: number }) {
 function ExamLive({ at, onFinish }: { at: Attempt; onFinish: () => void }) {
   const [resp, setResp] = useState<Record<string, string>>(at.responses || {})
   const [i, setI] = useState(() => Math.max(0, at.questions.findIndex(q => !at.responses?.[q.id])))
+  const deadline = useRef(Date.now()+at.remaining_seconds*1000)
   const [left, setLeft] = useState(at.remaining_seconds)
+  const markKey="estuda.exam.flags."+at.id
+  const [marked,setMarked]=useState<number[]>(()=>{try{const x=JSON.parse(localStorage.getItem(markKey)||"[]");return Array.isArray(x)?x.filter((id:number)=>at.questions.some(q=>q.id===id)):[]}catch{return []}})
+  function toggleMarked(id:number){setMarked(prev=>{const next=prev.includes(id)?prev.filter(x=>x!==id):[...prev,id];try{localStorage.setItem(markKey,JSON.stringify(next))}catch{}return next})}
   const [confirm, setConfirm] = useState(false)
   const [busy, setBusy] = useState(false)
   const toast = useToast()
@@ -108,13 +112,16 @@ function ExamLive({ at, onFinish }: { at: Attempt; onFinish: () => void }) {
     try {
       await api(`/attempts/${at.id}/finish`, { body: { responses: resp } })
       toast(auto ? 'Tempo esgotado. Simulado entregue.' : 'Simulado entregue.')
+      try{localStorage.removeItem(markKey)}catch{}
       onFinish()
     } catch (e) { toast((e as Error).message, true); setBusy(false) }
   }, [at.id, resp, onFinish, toast])
 
   useEffect(() => {
-    const t = window.setInterval(() => setLeft(s => s - 1), 1000)
-    return () => window.clearInterval(t)
+    const tick=()=>setLeft(Math.max(0,Math.ceil((deadline.current-Date.now())/1000)))
+    const t = window.setInterval(tick, 1000)
+    document.addEventListener("visibilitychange",tick)
+    return () => {window.clearInterval(t);document.removeEventListener("visibilitychange",tick)}
   }, [])
   useEffect(() => { if (left <= 0 && !busy) finish(true) }, [left]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -153,6 +160,7 @@ function ExamLive({ at, onFinish }: { at: Attempt; onFinish: () => void }) {
           <QuestionMeta q={q} />
           <p className="q-statement">{q.statement}</p>
           <Options q={q} chosen={resp[q.id] || ''} onChoose={choose} />
+          <button className="btn btn-sm" aria-pressed={marked.includes(q.id)} style={{marginTop:12}} onClick={()=>toggleMarked(q.id)}>{marked.includes(q.id)?"★ Marcada para rever":"☆ Marcar para rever"}</button>
           <div className="row spread" style={{ marginTop: 18 }}>
             <button className="btn" disabled={i === 0} onClick={() => setI(i - 1)}><Icon name="back" /> Anterior</button>
             {i < at.questions.length - 1 ? <button className="btn btn-primary" onClick={() => setI(i + 1)}>Próxima <Icon name="chevron" /></button>
@@ -160,11 +168,11 @@ function ExamLive({ at, onFinish }: { at: Attempt; onFinish: () => void }) {
           </div>
         </div>
         <aside className="panel pad stack">
-          <h3>Cartão-resposta</h3>
+          <div className="row spread wrap"><h3>Cartão-resposta</h3><button className="btn btn-sm" disabled={!marked.length} onClick={()=>{const next=at.questions.findIndex((x,k)=>k>i&&marked.includes(x.id));setI(next>=0?next:at.questions.findIndex(x=>marked.includes(x.id)))}}>Rever marcadas ({marked.length})</button></div>
           <div className="answer-sheet">
             {at.questions.map((x, k) => (
               <button key={x.id} className={`${resp[x.id] ? 'filled' : ''} ${k === i ? 'current' : ''}`} onClick={() => setI(k)} aria-label={`Questão ${k + 1}${resp[x.id] ? `, marcada ${resp[x.id]}` : ''}`}>
-                {resp[x.id] || k + 1}
+                {resp[x.id] || k + 1}{marked.includes(x.id)?"★":""}
               </button>
             ))}
           </div>
