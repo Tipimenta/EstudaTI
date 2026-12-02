@@ -216,7 +216,8 @@ export function ImportEdict() {
 // Hoje
 // ---------------------------------------------------------------------------
 type Task = { type: string; title: string; detail: string; minutes: number; topic_id?: number; count?: number; accuracy?: number | null }
-type Plan = { tasks: Task[]; reviews: { total: number; questions: number; cards: number }; progress: number; counts: Record<string, number>; total_topics: number; streak: number; days_left: number | null; today: { minutes: number; items: number }; minutes_per_day: number; needs_onboarding?: boolean }
+type Strategy={phase:string;label:string;days_left:number|null;unread:number;missing_lessons:number;reading_minutes:number;reading_capacity_minutes:number|null;daily_reading_minutes:number;reserve_days:number|null;at_risk:boolean;topics_per_day:number|null}
+type Plan = { strategy?:Strategy; tasks: Task[]; reviews: { total: number; questions: number; cards: number }; progress: number; counts: Record<string, number>; total_topics: number; streak: number; days_left: number | null; today: { minutes: number; items: number }; minutes_per_day: number; needs_onboarding?: boolean }
 
 const TASK: Record<string, { kind: string; cta: string; href: (t: Task) => string }> = {
   revisao: { kind: 'Revisão', cta: 'Revisar agora', href: () => '/revisao' },
@@ -245,6 +246,7 @@ export function Today({ me }: { me: Me }) {
         </div>
       </div>
       <div style={{marginBottom:18}}><WalletPanel key={me.user.id}/></div>
+      {data.strategy&&<section className="panel pad stack" style={{marginBottom:18}}><div className="row spread wrap"><div><span className="eyebrow">Estratégia até a prova</span><h2>{data.strategy.label}</h2></div><strong>{data.strategy.unread} aulas por concluir</strong></div><div className="row wrap">{[["fundamentos","Fundamentação"],["consolidacao","Consolidação"],["intensificacao","Intensificação"],["reta_final","Reta final"]].map(([id,label])=><span key={id} className={"chip "+(data.strategy!.phase===id?"ink":"")}>{label}</span>)}</div><p className="small muted">Até {fmtMinutes(data.strategy.daily_reading_minutes)} de leitura no plano diário; restante para prática e revisão. {data.strategy.topics_per_day!==null&&data.strategy.reserve_days!==null?`Ritmo estimado: ${data.strategy.topics_per_day.toLocaleString("pt-BR")} aulas/dia, reservando ${data.strategy.reserve_days} dias para revisão intensiva.`:"Defina a data da prova para estimar a cobertura."}</p>{data.strategy.at_risk&&<p className="notice">Com a meta atual, o tempo estimado de leitura das aulas pendentes supera a capacidade planejada. Ajuste o tempo disponível ou priorize os tópicos mais relevantes. Não é garantia de aprovação.</p>}{data.strategy.missing_lessons>0&&<p className="small muted">{data.strategy.missing_lessons} tópicos sem aula publicada — cobertura ainda incompleta.</p>}</section>}
       <div className="grid-2">
         <div className="stack-lg">
           {next ? (

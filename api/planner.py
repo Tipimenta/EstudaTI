@@ -177,13 +177,18 @@ def readiness(trail: dict) -> list[dict]:
                     "next_topic":candidate["id"] if candidate else None,"next_action":action,"next_tab":tab})
     return out
 
-def due_reviews(db: DB, user_id: int) -> dict:
-    t = today()
-    counts = {r["item_type"]: r["n"] for r in db.q(
-        "SELECT item_type, COUNT(*) AS n FROM reviews WHERE user_id=? AND due<=? GROUP BY item_type",
-        (user_id, t))}
-    q, f = counts.get("q", 0), counts.get("f", 0)
-    return {"questions": q, "cards": f, "total": q + f}
+def due_reviews(db: DB, user_id: int, role_id=None) -> dict:
+    if role_id is None:
+        e=db.one("SELECT role_id FROM enrollments WHERE user_id=? AND active=1",(user_id,))
+        role_id=e["role_id"] if e else None
+    if role_id is None:
+        return {"questions":0,"cards":0,"total":0}
+    counts = {}
+    for kind,table in (("q","questions"),("f","flashcards")):
+        counts[kind]=db.val(f"""SELECT COUNT(*) FROM reviews rv JOIN {table} it ON it.id=rv.item_id
+            JOIN role_topics rt ON rt.topic_id=it.topic_id
+            WHERE rv.user_id=? AND rv.item_type=? AND rv.due<=? AND rt.role_id=? AND it.status='publicada'""",(user_id,kind,today(),role_id),0)
+    return {"questions":counts["q"],"cards":counts["f"],"total":counts["q"]+counts["f"]}
 
 
 def streak(db: DB, user_id: int) -> int:
@@ -207,6 +212,36 @@ def log_activity(db: DB, user_id: int, items: int = 1, minutes: int = 1):
     )
 
 
+def exam_strategy(tr: dict, enrollment: dict, as_of=None) -> dict:
+    """Projeção por carga horária, sem confundir estimativa com garantia."""
+    day = as_of or date.today()
+    try:
+        left = (date.fromisoformat(enrollment.get("exam_date") or "") - day).days
+    except (ValueError, TypeError):
+        left = None
+    daily = max(1,int(enrollment.get("minutes_per_day") or 90))
+    unread = [t for s in tr["subjects"] for t in s["topics"] if t["has_lesson"] and not t["read"]]
+    missing = sum(not t["has_lesson"] for s in tr["subjects"] for t in s["topics"])
+    minutes = sum(int(t["minutes"] or 20) for t in unread)
+    if left is None or left < 0:
+        phase, label, share = "fundamentos","Fundamentação",.65
+        reserve = None
+    elif left <= 7:
+        phase,label,share,reserve = "reta_final","Reta final",.20,0
+    elif left <= 21:
+        phase,label,share,reserve = "intensificacao","Intensificação",.35,min(7,left)
+    elif left <= 45:
+        phase,label,share,reserve = "consolidacao","Consolidação",.55,min(14,left)
+    else:
+        phase,label,share,reserve = "fundamentos","Fundamentação",.70,min(21,left)
+    study_days = max(0,left-reserve) if reserve is not None else None
+    capacity = int(study_days*daily*share) if study_days is not None else None
+    return {"phase":phase,"label":label,"days_left":left,"unread":len(unread),"missing_lessons":missing,
+            "reading_minutes":minutes,"reading_capacity_minutes":capacity,
+            "daily_reading_minutes":round(daily*share),"reserve_days":reserve,
+            "at_risk":capacity is not None and minutes>capacity,
+            "topics_per_day":round(len(unread)/max(1,study_days),1) if study_days is not None else None}
+
 def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
     role_id = enrollment["role_id"]
     tr = trail(db, user_id, role_id)
@@ -214,10 +249,12 @@ def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
     target = int(enrollment.get("minutes_per_day") or 90)
     remaining = max(0, target - int(done_today["minutes"] or 0))
     budget = remaining
+    strategy = exam_strategy(tr,enrollment)
+    reading_budget = min(budget,strategy["daily_reading_minutes"])
     tasks: list[dict] = []
-    reviews = due_reviews(db, user_id)
+    reviews = due_reviews(db, user_id, role_id)
     if reviews["total"] and budget > 0:
-        mins = min(budget, max(5, round(reviews["total"] * 0.6)))
+        mins = min(budget, max(5, round(reviews["total"] * 0.6)), max(1,round(remaining*.4)))
         tasks.append({"type": "revisao", "title": "Revisar o que está vencendo",
                       "detail": _plural(reviews["questions"], "questão", "questões") + " e " +
                                 _plural(reviews["cards"], "flashcard", "flashcards"),
@@ -233,9 +270,10 @@ def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
                       "accuracy": t.get("accuracy")})
         budget -= mins
 
-    last_sim = db.one("SELECT started_at FROM attempts WHERE user_id=? AND finished_at IS NOT NULL ORDER BY id DESC LIMIT 1", (user_id,))
-    answered = db.val("SELECT COUNT(DISTINCT question_id) FROM answers WHERE user_id=?", (user_id,), 0)
-    if budget >= 60 and answered >= 40 and (not last_sim or last_sim["started_at"][:10] <= (date.today() - timedelta(days=7)).isoformat()):
+    last_sim = db.one("SELECT started_at FROM attempts WHERE user_id=? AND role_id=? AND finished_at IS NOT NULL ORDER BY id DESC LIMIT 1", (user_id,role_id))
+    answered = db.val("SELECT COUNT(DISTINCT a.question_id) FROM answers a JOIN questions q ON q.id=a.question_id JOIN role_topics rt ON rt.topic_id=q.topic_id WHERE a.user_id=? AND rt.role_id=?", (user_id,role_id), 0)
+    cadence = 3 if strategy["phase"] == "intensificacao" else 7
+    if budget >= 60 and answered >= 40 and (not last_sim or last_sim["started_at"][:10] <= (date.today() - timedelta(days=cadence)).isoformat()):
         tasks.append({"type": "simulado", "title": "Fazer um simulado da semana",
                       "detail": "Mede seu nível com o peso real de cada matéria", "minutes": 60})
         budget -= 60
@@ -247,10 +285,10 @@ def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
         guard += 1
         candidates = []
         for s in tr["subjects"]:
-            pending = [t for t in s["topics"] if t["status"] in ("estudando", "novo") and t["id"] not in picked]
+            pending = [t for t in s["topics"] if t["status"] in ("estudando", "novo") and t["id"] not in picked and (t["has_lesson"] or t["n_questions"]) and ((t["has_lesson"] and not t["read"] and reading_budget>0) or t["n_questions"])]
             if not pending:
                 continue
-            pending.sort(key=lambda t: (0 if t["status"] == "estudando" else 1, t["position"], t["id"]))
+            pending.sort(key=lambda t: (0 if (t["read"] or not t["has_lesson"]) and strategy["phase"] in ("intensificacao","reta_final") else 1, 0 if t["status"] == "estudando" else 1, t["position"], t["id"]))
             candidates.append(((s["progress"] + 0.05) / max(s["weight"], 0.1), s, pending[0]))
         if not candidates:
             break
@@ -259,8 +297,9 @@ def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
         picked.add(t["id"])
         # para não repetir a mesma matéria em sequência, reduz a prioridade dela neste plano
         s["progress"] += 0.15
-        if not t["read"] and t["has_lesson"]:
-            mins = min(budget, int(t.get("minutes") or 20))
+        if not t["read"] and t["has_lesson"] and reading_budget > 0:
+            mins = min(budget, reading_budget, int(t.get("minutes") or 20))
+            reading_budget -= mins
             tasks.append({"type": "aula", "title": t["name"], "detail": s["name"], "topic_id": t["id"],
                           "subject": s["name"], "minutes": mins})
             budget -= mins
@@ -284,7 +323,7 @@ def plan_today(db: DB, user_id: int, enrollment: dict) -> dict:
             days_left = None
     return {"tasks": tasks, "reviews": reviews, "progress": tr["progress"], "counts": tr["counts"],
             "total_topics": tr["total_topics"], "streak": streak(db, user_id), "days_left": days_left,
-            "today": done_today, "minutes_per_day": target, "remaining_minutes": remaining}
+            "today": done_today, "minutes_per_day": target, "remaining_minutes": remaining,"strategy":strategy}
 
 
 def _plural(n: int, one: str, many: str) -> str:

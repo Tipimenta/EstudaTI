@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from db import DB, now
+from db import DB, now, today
 
 
 def _due_in(days: float) -> str:
@@ -21,8 +21,13 @@ def schedule(db: DB, user_id: int, item_type: str, item_id: int, grade: int) -> 
     reps = row["reps"] if row else 0
     lapses = row["lapses"] if row else 0
 
+    # Treino antecipado positivo não acelera a retenção. Erro sempre pode
+    # antecipar a revisão, mas não contabiliza lapsos repetidos no mesmo dia.
+    same_day = bool(row and row["last_at"] and row["last_at"][:10] == today())
+    if row and row["last_at"] and grade > 0 and (same_day or row["due"] > today()):
+        return {"due":row["due"], "interval_days":interval}
     if grade == 0:
-        lapses += 1
+        lapses += 0 if same_day and reps == 0 else 1
         reps = 0
         interval = 1
         ease = max(1.3, ease - 0.2)

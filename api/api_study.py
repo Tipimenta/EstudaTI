@@ -595,7 +595,12 @@ def review_count():
 def review_queue():
     uid = g.user["id"]
     with tx() as db:
-        due = db.q("SELECT item_type, item_id FROM reviews WHERE user_id=? AND due<=? ORDER BY due, item_id LIMIT 60", (uid, today()))
+        role_id = active_enrollment(db,uid)["role_id"]
+        due = db.q("""SELECT rv.item_type,rv.item_id,rv.due FROM reviews rv
+            WHERE rv.user_id=? AND rv.due<=? AND (
+                (rv.item_type='q' AND EXISTS (SELECT 1 FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id WHERE q.id=rv.item_id AND q.status='publicada' AND rt.role_id=?))
+                OR (rv.item_type='f' AND EXISTS (SELECT 1 FROM flashcards f JOIN role_topics rt ON rt.topic_id=f.topic_id WHERE f.id=rv.item_id AND f.status='publicada' AND rt.role_id=?)))
+            ORDER BY rv.due,rv.item_id LIMIT 60""",(uid,today(),role_id,role_id))
         qids = [d["item_id"] for d in due if d["item_type"] == "q"]
         fids = [d["item_id"] for d in due if d["item_type"] == "f"]
         qs = db.q(f"{Q_SELECT} WHERE q.id IN ({','.join('?' for _ in qids)})", qids) if qids else []

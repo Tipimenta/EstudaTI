@@ -1582,6 +1582,29 @@ def test_associacoes_v3_300_e_variantes():
     assert all("solution" not in a and "pairs" not in a for a in catalog["activities"])
 
 
+def test_estrategia_ate_prova_e_revisao_sem_inflar():
+    from datetime import date,timedelta
+    from unittest.mock import patch
+    from db import tx
+    import planner,srs
+    tr={"subjects":[{"topics":[{"has_lesson":1,"read":False,"minutes":30},{"has_lesson":0,"read":False,"minutes":None}]}]}
+    day=date(2027,1,1)
+    for n,phase in [(60,"fundamentos"),(35,"consolidacao"),(15,"intensificacao"),(5,"reta_final")]:
+        r=planner.exam_strategy(tr,{"exam_date":(day+timedelta(days=n)).isoformat(),"minutes_per_day":60},day)
+        assert r["phase"]==phase and r["reading_minutes"]==30 and r["missing_lessons"]==1
+    uid=c.get("/api/me",headers=ALUNO).get_json()["user"]["id"]
+    with tx() as db:
+        fid=db.val("SELECT id FROM flashcards LIMIT 1")
+        db.x("DELETE FROM reviews WHERE user_id=? AND item_type='f' AND item_id=?",(uid,fid))
+        first=srs.schedule(db,uid,"f",fid,2)
+        assert srs.schedule(db,uid,"f",fid,3)==first
+        assert db.val("SELECT reps FROM reviews WHERE user_id=? AND item_type='f' AND item_id=?",(uid,fid))==1
+        srs.schedule(db,uid,"f",fid,0)
+        assert db.val("SELECT reps FROM reviews WHERE user_id=? AND item_type='f' AND item_id=?",(uid,fid))==0
+        srs.schedule(db,uid,"f",fid,3)
+        assert db.val("SELECT reps FROM reviews WHERE user_id=? AND item_type='f' AND item_id=?",(uid,fid))==0
+
+
 if __name__ == "__main__":
     import inspect
 
