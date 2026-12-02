@@ -1952,7 +1952,8 @@ def test_aulas_guiadas_preservam_material():
     from conteudo.aulas_guiadas import GUIDES, guide_for
     from db import tx
     role=enroll(ALUNO)
-    assert len(GUIDES)==186
+    assert len(GUIDES)==310
+    assert sum('adapted_from' in g for g in GUIDES.values())==102
     assert guide_for("Título não revisado")==None
     with tx() as db:
         topics=db.q("""SELECT t.id,t.name,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
@@ -1969,9 +1970,20 @@ def test_aulas_guiadas_preservam_material():
         assert lesson["guided"]==guide and lesson["body"]==t["body"]
         assert len(lesson["recall_cards"])<=4
         assert all(x["front"] and x["back"] for x in lesson["recall_cards"])
-    untouched=next(t for t in topics if t["name"] not in GUIDES)
-    legacy=c.get(f"/api/topics/{untouched['id']}",headers=ALUNO).get_json()["lesson"]
-    assert legacy["guided"] is None and "recall_cards" in legacy
+    untouched=next((t for t in topics if t["name"] not in GUIDES),None)
+    if untouched:
+        legacy=c.get(f"/api/topics/{untouched['id']}",headers=ALUNO).get_json()["lesson"]
+        assert legacy["guided"] is None and "recall_cards" in legacy
+    import json
+    from pathlib import Path
+    base=json.loads((Path(__file__).resolve().parents[1]/"conteudo"/"packs"/"ti_birigui.json").read_text(encoding="utf-8"))
+    base_titles={t["name"] for s in base["subjects"] for t in s["topics"] if t.get("lesson")}
+    assert len(base_titles)==169
+    assert base_titles<=set(GUIDES),base_titles-set(GUIDES)
+    for title,guide in GUIDES.items():
+        if "adapted_from" in guide:
+            assert guide["adapted_from"] in GUIDES
+            assert guide["example"]!=GUIDES[guide["adapted_from"]]["example"]
     from conteudo.birigui_access_seed import build_pack
     assert all(t["name"] in GUIDES for s in build_pack()["subjects"] for t in s["topics"])
 
