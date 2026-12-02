@@ -104,15 +104,30 @@ def topic_stats(db: DB, user_id: int, topic_ids: list[int]) -> dict[int, dict]:
     ):
         stats[r["topic_id"]]["stable_cards"] = int(r["stable"] or 0)
 
+    available = {r["topic_id"]: int(r["n"]) for r in db.q(
+        f"""SELECT topic_id, COUNT(*) AS n FROM questions
+            WHERE status='publicada' AND answer<>'X' AND topic_id IN ({marks})
+            GROUP BY topic_id""", tuple(topic_ids)
+    )}
+
     for tid, state in stats.items():
         n, c = state["answered"], state["correct"]
+        state["available_questions"] = available.get(tid, 0)
+        # Exceção estrita para lacuna real do acervo: não penalizar o aluno
+        # que dispõe de uma única questão, nem premiar a repetição fácil
+        # quando há outras questões publicadas no mesmo tópico.
+        scarce = state["available_questions"] == 1
         acc = c / n if n else None
         state["accuracy"] = round(acc, 3) if acc is not None else None
         state["study_days"] = len(days[tid])
         state["first_accuracy"] = round(state["first_correct"]/n,3) if n else None
         state["practice_events"] = len(events[tid])
         enough_practice = state["practice_events"] >= 4 and state["study_days"] >= 2
-        mixed_evidence = n >= 2 and (state["retained_questions"] >= 1 or state["stable_cards"] >= 2)
+        mixed_evidence = (
+            n >= 2 and (state["retained_questions"] >= 1 or state["stable_cards"] >= 2)
+        ) or (
+            scarce and n == 1 and state["retained_questions"] == 1 and state["stable_cards"] >= 2
+        )
 
         if state["read"] and acc is not None and acc >= 0.75 and enough_practice and mixed_evidence:
             state["status"] = "dominado"
@@ -132,6 +147,8 @@ def topic_stats(db: DB, user_id: int, topic_ids: list[int]) -> dict[int, dict]:
                 state["next_step"] = "Revise em outro dia: acerto imediato ainda não comprova retenção."
             elif state["practice_events"] < 4:
                 state["next_step"] = "Pratique questões diferentes ou retorne em outro dia; repetir no mesmo dia não aumenta essa evidência."
+            elif scarce:
+                state["next_step"] = "Há apenas uma questão disponível: confirme retenção em dias diferentes e consolide dois flashcards."
             else:
                 state["next_step"] = "Comprove retenção: acerte novamente uma questão em outro dia ou consolide dois flashcards, mantendo pelo menos duas questões distintas."
         else:
