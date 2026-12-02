@@ -70,6 +70,336 @@ TABLES = [
  ["SaaS","Aplicação pronta","Cliente usa e configura conforme contrato"]]),
 ]
 
+# V20: contrastes conceituais para revisão e recuperação ativa.
+TABLES += [
+  [
+    [
+      "normalização",
+      "dependências funcionais"
+    ],
+    "Normalização: identifique a dependência",
+    [
+      [
+        "1FN",
+        "Valores atômicos no modelo adotado",
+        "Evitar grupos repetidos"
+      ],
+      [
+        "2FN",
+        "Sem dependência parcial de atributo não primo em chave candidata",
+        "Chave composta: produto depende apenas de código do produto"
+      ],
+      [
+        "3FN",
+        "Para DF não trivial X → A, X é superchave ou A é atributo primo",
+        "Investigar dependências transitivas"
+      ]
+    ]
+  ],
+  [
+    [
+      "índices",
+      "B-tree",
+      "EXPLAIN"
+    ],
+    "Índice não é garantia de plano",
+    [
+      [
+        "B-tree",
+        "Igualdade, intervalos e ordenação compatível",
+        "Escolha depende do custo"
+      ],
+      [
+        "Índice composto",
+        "Ordem das colunas influencia acesso",
+        "Filtro pela coluna inicial costuma ajudar"
+      ],
+      [
+        "EXPLAIN",
+        "Mostra plano estimado",
+        "EXPLAIN ANALYZE executa a consulta"
+      ]
+    ]
+  ],
+  [
+    [
+      "kernel",
+      "chamadas de sistema"
+    ],
+    "Aplicação versus sistema operacional",
+    [
+      [
+        "Espaço de usuário",
+        "Execução com privilégios limitados",
+        "Aplicativo solicita leitura"
+      ],
+      [
+        "Kernel",
+        "Gerencia memória, CPU e dispositivos",
+        "Valida operações privilegiadas"
+      ],
+      [
+        "Chamada de sistema",
+        "Interface controlada para serviço do kernel",
+        "open/read em sistemas POSIX"
+      ]
+    ]
+  ],
+  [
+    [
+      "GPO",
+      "unidades organizacionais"
+    ],
+    "Escopo e resultado de políticas",
+    [
+      [
+        "OU",
+        "Organiza objetos do AD",
+        "Pode receber vínculo de GPO"
+      ],
+      [
+        "GPO",
+        "Conjunto de configurações",
+        "Escopo, filtros e precedência importam"
+      ],
+      [
+        "gpresult",
+        "Relatório de políticas resultantes",
+        "Conferir o que foi aplicado"
+      ]
+    ]
+  ],
+  [
+    [
+      "VLAN",
+      "trunk"
+    ],
+    "Segmentação Ethernet",
+    [
+      [
+        "VLAN",
+        "Domínio lógico de enlace",
+        "Separar tráfego de setores"
+      ],
+      [
+        "Porta access",
+        "Normalmente associa tráfego a uma VLAN",
+        "Estação final"
+      ],
+      [
+        "Trunk",
+        "Transporta múltiplas VLANs conforme configuração",
+        "Ligação entre switches"
+      ],
+      [
+        "Roteamento inter-VLAN",
+        "Encaminha IP entre redes",
+        "Aplicar regras de acesso"
+      ]
+    ]
+  ],
+  [
+    [
+      "UML",
+      "modelagem"
+    ],
+    "Escolha do diagrama UML",
+    [
+      [
+        "Classes",
+        "Estrutura estática",
+        "Atributos e relacionamentos"
+      ],
+      [
+        "Sequência",
+        "Interações ordenadas",
+        "Mensagens entre objetos"
+      ],
+      [
+        "Atividades",
+        "Fluxo de ações",
+        "Decisões e paralelismo"
+      ],
+      [
+        "Casos de uso",
+        "Objetivos dos atores",
+        "Interações com o sistema"
+      ]
+    ]
+  ],
+  [
+    [
+      "testes de unidade",
+      "testes de integração",
+      "E2E"
+    ],
+    "Níveis de teste",
+    [
+      [
+        "Unidade",
+        "Componente isolado",
+        "Função de cálculo"
+      ],
+      [
+        "Integração",
+        "Interação entre componentes",
+        "API e banco"
+      ],
+      [
+        "E2E",
+        "Fluxo completo",
+        "Login até concluir questão"
+      ],
+      [
+        "Aceitação",
+        "Critérios do usuário ou negócio",
+        "Validar comportamento esperado"
+      ]
+    ]
+  ],
+  [
+    [
+      "HTTP",
+      "REST",
+      "idempotência"
+    ],
+    "Semântica HTTP",
+    [
+      [
+        "GET",
+        "Seguro e idempotente por semântica",
+        "Consultar recurso"
+      ],
+      [
+        "PUT",
+        "Idempotente por semântica",
+        "Criar ou substituir estado no URI"
+      ],
+      [
+        "POST",
+        "Não necessariamente idempotente",
+        "Processar solicitação"
+      ],
+      [
+        "DELETE",
+        "Idempotente por semântica",
+        "Remover associação do recurso"
+      ]
+    ]
+  ],
+  [
+    [
+      "Big-O",
+      "complexidade"
+    ],
+    "Crescimento do custo",
+    [
+      [
+        "O(1)",
+        "Limite constante",
+        "Acesso direto a índice de vetor"
+      ],
+      [
+        "O(log n)",
+        "Crescimento logarítmico",
+        "Busca binária em vetor ordenado"
+      ],
+      [
+        "O(n)",
+        "Crescimento linear",
+        "Percorrer vetor"
+      ],
+      [
+        "O(n²)",
+        "Limite quadrático",
+        "Comparar todos os pares"
+      ]
+    ]
+  ],
+  [
+    [
+      "implicação",
+      "contrapositiva",
+      "equivalências"
+    ],
+    "Implicação e suas transformações",
+    [
+      [
+        "P → Q",
+        "Falsa somente quando P é V e Q é F",
+        "Condicional"
+      ],
+      [
+        "¬Q → ¬P",
+        "Equivalente à original",
+        "Contrapositiva"
+      ],
+      [
+        "Q → P",
+        "Não necessariamente equivalente",
+        "Recíproca"
+      ],
+      [
+        "P ∧ ¬Q",
+        "Negação da original",
+        "Contraexemplo"
+      ]
+    ]
+  ],
+  [
+    [
+      "função do 1º grau",
+      "função do 2º grau"
+    ],
+    "Funções e gráficos",
+    [
+      [
+        "Afim",
+        "f(x)=ax+b",
+        "Reta"
+      ],
+      [
+        "Quadrática",
+        "f(x)=ax²+bx+c, a≠0",
+        "Parábola"
+      ],
+      [
+        "Raiz",
+        "Valor de x em que f(x)=0",
+        "Interseção com eixo x"
+      ],
+      [
+        "Vértice",
+        "x=−b/(2a) na quadrática",
+        "Máximo ou mínimo"
+      ]
+    ]
+  ],
+  [
+    [
+      "probabilidade"
+    ],
+    "Relações entre eventos",
+    [
+      [
+        "Independentes",
+        "P(A∩B)=P(A)P(B)",
+        "Um não altera a chance do outro quando condicionamento definido"
+      ],
+      [
+        "Mutuamente exclusivos",
+        "A∩B=∅",
+        "Não ocorrem juntos"
+      ],
+      [
+        "Condicional",
+        "P(A|B)=P(A∩B)/P(B), P(B)>0",
+        "Restringir universo"
+      ]
+    ]
+  ]
+]
+
 def comparison_for(title):
     # Prioriza o primeiro quadro mais específico por quantidade de termos no título.
     title=title.casefold()
