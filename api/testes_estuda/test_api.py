@@ -2977,7 +2977,15 @@ def test_v70_portugues_revisao_didatica_toda_trilha():
         rows=db.q("""SELECT t.name,l.id,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
                      JOIN subjects s ON s.id=t.subject_id JOIN lessons l ON l.topic_id=t.id
                      WHERE rt.role_id=? AND s.name='Língua Portuguesa' AND l.status='publicado'""",(rid,))
-        by_title={r["name"]:r for r in rows}
+        # Exercita a revisão V70 em seu estado original, antes da reescrita integral V73.
+        from conteudo.portugues_iniciantes_v73 import PATCHES as BEGINNER
+        prior={p["title"]:p for p in BEGINNER}
+        by_title={r["name"]:dict(r) for r in rows}
+        for title,p in prior.items():
+            row=by_title[title]
+            assert row["body"]==p["new"],title
+            db.x("UPDATE lessons SET body=? WHERE id=?",(p["old"],row["id"]))
+            row["body"]=p["old"]
         assert set(by_title)=={p["title"] for p in PATCHES}
         for p in PATCHES:
             row=by_title[p["title"]]
@@ -3064,6 +3072,31 @@ def test_v72_gerais_revisao_didatica_toda_trilha():
         db.x("UPDATE lessons SET body=? WHERE id=?",(customized,row["id"]))
         assert repair(db)["missing_or_changed"]==1
         assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==customized
+        db.rollback()
+
+
+def test_v73_aulas_iniciais_portugues_do_zero():
+    from conteudo.portugues_iniciantes_v73 import PATCHES,repair,seed_portugues_iniciantes_v73_once
+    from db import tx
+    assert len(PATCHES)==2
+    assert seed_portugues_iniciantes_v73_once()["installed"] is False
+    with tx() as db:
+        for p in PATCHES:
+            row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
+                       JOIN subjects s ON s.id=t.subject_id
+                       WHERE t.name=? AND s.name='Língua Portuguesa' AND l.status='publicado'""",(p["title"],))
+            assert row and row["body"]==p["new"],p["title"]
+            assert "### 1. Comece aqui:" in row["body"]
+            assert "## Exemplo resolvido" in row["body"] and "## Resumo para revisar" in row["body"]
+        assert repair(db)=={"updated":0,"already_reviewed":2,"missing_or_changed":0}
+        p=PATCHES[0]
+        lid=db.val("SELECT l.id FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(p["title"],))
+        db.x("UPDATE lessons SET body=? WHERE id=?",(p["old"],lid))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(lid,))==p["new"]
+        db.x("UPDATE lessons SET body=? WHERE id=?",("Texto personalizado pelo professor.",lid))
+        assert repair(db)["missing_or_changed"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(lid,))=="Texto personalizado pelo professor."
         db.rollback()
 
 
