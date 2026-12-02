@@ -28,6 +28,62 @@ CHAINS=[
  ["Contratações públicas · Lei 14.133: fases e planejamento","Contratações públicas · ETP, termo de referência e fiscalização"],
 ]
 
+# V20: novas rotas de aprendizagem; sugestões, não dependências obrigatórias.
+CHAINS += [
+  [
+    "Fundamentos SO · Kernel, espaço de usuário e chamadas de sistema",
+    "Windows · AD DS, DNS SRV e Kerberos",
+    "Windows · GPO, unidades organizacionais e aplicação de políticas"
+  ],
+  [
+    "Fundamentos Ethernet · Quadro Ethernet: MAC, EtherType, dados e FCS",
+    "IP · ARP, gateway padrão e comunicação entre sub-redes",
+    "Segurança de redes · VLAN, trunk e roteamento inter-VLAN"
+  ],
+  [
+    "Modelagem · Modelo entidade-relacionamento e cardinalidade",
+    "SQL · DDL, DML, DCL e transações",
+    "SQL · JOIN: INNER, LEFT e cardinalidade de relatórios",
+    "Desempenho · Índices B-tree, composto e EXPLAIN"
+  ],
+  [
+    "SQL · JOIN: INNER, LEFT e cardinalidade de relatórios",
+    "SQL · GROUP BY, HAVING e agregações",
+    "Desempenho · Índices B-tree, composto e EXPLAIN"
+  ],
+  [
+    "ACCESS 2027: Matemática · Equações do 1º grau",
+    "ACCESS 2027: Matemática · Matrizes, determinantes e sistemas lineares"
+  ],
+  [
+    "ACCESS 2027: Matemática · Equações do 2º grau",
+    "ACCESS 2027: Matemática · Polinômios"
+  ],
+  [
+    "ACCESS 2027: Matemática · Razões especiais",
+    "ACCESS 2027: Matemática · Geometria plana e espacial",
+    "ACCESS 2027: Matemática · Trigonometria"
+  ],
+  [
+    "ACCESS 2027: Português · Regência verbal e nominal",
+    "ACCESS 2027: Português · Concordância verbal",
+    "ACCESS 2027: Português · Concordância nominal"
+  ],
+  [
+    "Arquitetura · Coesão, acoplamento e SOLID",
+    "Arquitetura · Monólitos, microsserviços e comunicação assíncrona"
+  ],
+  [
+    "Fundamentos · Confidencialidade, integridade, disponibilidade e autenticidade",
+    "Continuidade · BIA, RTO, RPO e teste de recuperação"
+  ],
+  [
+    "Protocolos · TCP: handshake, sequência, ACK e retransmissão",
+    "APIs · HTTP, REST, idempotência e erros",
+    "Aplicações · BOLA/IDOR, controle de acesso e API"
+  ]
+]
+
 def prerequisites_for(topic, candidates):
     by_title={r["name"]:r for r in candidates}
     out={}
