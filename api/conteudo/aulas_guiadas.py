@@ -273,5 +273,9 @@ GUIDES.update(FOURTH)
 assert not set(GUIDES) & set(FIFTH)
 GUIDES.update(FIFTH)
 
+from .aulas_guiadas_v6 import MORE_GUIDES as SIXTH
+assert not set(GUIDES) & set(SIXTH)
+GUIDES.update(SIXTH)
+
 def guide_for(title):
     return GUIDES.get(title)
