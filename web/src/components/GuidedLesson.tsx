@@ -4,13 +4,14 @@ import { splitLesson } from './lessonSections'
 
 export type GuidedLesson = {
   simple:string; association:string; steps:string[]; example:string; solution:string
-  trap:string; recall:string; answer:string; depth:string
+  trap:string; recall:string; answer:string; depth:string; adapted_from?:string
 }
 
 export function GuidedIntro({ guide }: {guide: GuidedLesson}) {
   const [show,setShow]=useState(false)
   const [example,setExample]=useState(false)
   return <div className="guided-lesson stack">
+    {guide.adapted_from&&<p className="tiny muted">Revisão de conceitos em comum com {guide.adapted_from}. O exemplo resolvido foi adaptado para esta aula; consulte a teoria completa para os detalhes próprios.</p>}
     <section className="guided-block">
       <span className="guided-kicker">1 · Comece por aqui</span>
       <h2>Entenda de forma simples</h2>
