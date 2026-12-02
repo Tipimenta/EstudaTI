@@ -638,7 +638,7 @@ def practice():
         rows.sort(key=lambda r:(bool(last[r["id"]][0]),-errors[r["id"]],last[r["id"]][1]))
     elif mode == "inteligente":
         # Prioriza evidências pessoais, não dificuldade presumida da banca.
-        topic_ids=sorted({r["topic_id"] for r in rows})
+        topic_ids=sorted({r["topic_id"] for r in rows if r["topic_id"] is not None})
         with tx() as db:
             evidence=planner.topic_stats(db,uid,topic_ids)
             due={r["item_id"] for r in db.q(
@@ -646,7 +646,7 @@ def practice():
                 (uid,today()))}
         def prio(r):
             qid=r["id"]
-            state=evidence[r["topic_id"]]
+            state=evidence.get(r["topic_id"],{"status":"novo","accuracy":None})
             ok,at=last.get(qid,(None,""))
             weak=state["status"]=="reforco"
             # Revisões vencidas, erros, questões novas em temas frágeis,
