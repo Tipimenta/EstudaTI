@@ -443,6 +443,20 @@ def practice():
         for r in db.q("SELECT question_id, correct, created_at FROM answers WHERE user_id=? ORDER BY id", (uid,)):
             last[r["question_id"]] = (r["correct"], r["created_at"])
     random.shuffle(rows)
+    if mode == "progressivo":
+        # Dificuldade observada, não estimada pela extensão do enunciado.
+        # Exige pelo menos 10 alunos distintos; sem amostra, permanece indefinida.
+        with tx() as db:
+            observations = db.q("""SELECT a.question_id,COUNT(*) AS n,SUM(a.correct) AS c FROM answers a
+                JOIN (SELECT user_id,question_id,MAX(id) AS last_id FROM answers WHERE user_id<>? GROUP BY user_id,question_id) latest
+                ON latest.last_id=a.id GROUP BY a.question_id HAVING COUNT(*)>=10""",(uid,))
+        difficulty = {r["question_id"]: ("basica" if r["c"]/r["n"]>=.75 else "intermediaria" if r["c"]/r["n"]>=.45 else "avancada") for r in observations}
+        stage = a.get("stage","basica")
+        if stage not in ("basica","intermediaria","avancada"):
+            raise ApiError(400,"Etapa inválida.")
+        rows = [r for r in rows if difficulty.get(r["id"],stage)==stage]
+        rows.sort(key=lambda r:(r["id"] in last,r["id"] not in difficulty))
+        return {"questions":[{**q_public(r),"difficulty":difficulty.get(r["id"],"sem_amostra")} for r in rows[:limit]],"available":len(rows)}
     if mode == "novas":
         rows = [r for r in rows if r["id"] not in last]
     elif mode == "erradas":

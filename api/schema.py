@@ -169,10 +169,21 @@ CREATE TABLE IF NOT EXISTS edital_requests (
 CREATE INDEX IF NOT EXISTS ix_edital_requests_user ON edital_requests(user_id,id);
 """
 
+V5_BOOKMARKS = """
+CREATE TABLE IF NOT EXISTS study_bookmarks (
+  id {pk}, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  topic_id INTEGER NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
+  excerpt TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL,
+  UNIQUE(user_id,topic_id,excerpt)
+);
+CREATE INDEX IF NOT EXISTS ix_bookmarks_user ON study_bookmarks(user_id,topic_id);
+"""
+
 MIGRATIONS = [
     ("v1", V1), ("v2_associacoes_access", V2_ASSOCIATION),
     ("v3_access_papers", V3_ACCESS_PAPERS),
     ("v4_edital_requests", V4_EDITAL_REQUESTS),
+    ("v5_bookmarks", V5_BOOKMARKS),
 ]
 
 

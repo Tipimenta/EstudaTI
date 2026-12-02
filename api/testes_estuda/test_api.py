@@ -1492,6 +1492,38 @@ def test_associacoes_v2_catalogo_e_correcao():
     assert c.post("/api/associacoes/answer",json={"id":item["id"],"answers":solution},headers=ALUNO).get_json()["correct"]
 
 
+def test_learning_tools_and_isolation():
+    from db import tx
+    enroll(ALUNO)
+    h=ALUNO
+    uid=c.get("/api/me",headers=h).get_json()["user"]["id"]
+    mission=c.get("/api/study/mission",headers=h).get_json()
+    assert mission["cards"] and mission["questions"] and mission["lesson"]["body"]
+    tid=mission["lesson"]["id"]
+    assert all(q["topic_id"]==tid and "answer" not in q for q in mission["questions"])
+    assert c.get(f"/api/study/offline/{tid}",headers=h).status_code==200
+    assert "notes" not in c.get(f"/api/study/offline/{tid}",headers=h).get_json()
+    assert c.get(f"/api/study/map/{tid}",headers=h).get_json()["root"]["id"]==tid
+    assert c.get("/api/study/search?q=crase",headers=h).get_json()["total"]>0
+    assert c.post("/api/study/bookmarks",json={"topic_id":tid,"excerpt":"trecho de teste"},headers=h).status_code==200
+    assert c.post("/api/study/bookmarks",json={"topic_id":tid,"excerpt":"trecho de teste"},headers=h).status_code==200
+    items=c.get("/api/study/bookmarks",headers=h).get_json()["items"]
+    item=next(x for x in items if x["topic_id"]==tid and x["excerpt"]=="trecho de teste")
+    c.delete(f"/api/study/bookmarks/{item['id']}",headers=ADMIN)
+    assert any(x["id"]==item["id"] for x in c.get("/api/study/bookmarks",headers=h).get_json()["items"])
+    c.delete(f"/api/study/bookmarks/{item['id']}",headers=h)
+    assert not any(x["id"]==item["id"] for x in c.get("/api/study/bookmarks",headers=h).get_json()["items"])
+    d=c.post("/api/study/diagnostic",json={},headers=h)
+    assert d.status_code==200,d.get_json()
+    at=c.get(f"/api/attempts/{d.get_json()['id']}",headers=h).get_json()
+    from collections import Counter
+    assert max(Counter(q["subject"] for q in at["questions"]).values())<=3
+    assert all("answer" not in q for q in at["questions"])
+    assert c.get(f"/api/attempts/{d.get_json()['id']}",headers=ADMIN).status_code==404
+    p=c.get("/api/practice?mode=progressivo&stage=basica&limit=5",headers=h).get_json()
+    assert p["questions"] and all(q["difficulty"] in ("basica","sem_amostra") for q in p["questions"])
+
+
 if __name__ == "__main__":
     import inspect
 
