@@ -3,7 +3,7 @@ LESSONS = [
   [
     "Equações do 1º grau",
     "Uma equação linear reúne termos com incógnita de grau 1. Para resolver, use operações equivalentes nos dois membros, preservando a igualdade e verificando o resultado no enunciado.",
-    "Em 3(x−2)+4=2x+7, distribua: 3x−6+4=2x+7; subtraia 2x e some 2: x=9. Substitua: 3×7+4=25 e 18+7=25.",
+    "Em 3(x−2)+4=2x+7, distribua: 3x−6+4=2x+7; subtraia 2x e some 2: x=9. Substitua x=9: 3×(9−2)+4=25 e 2×9+7=25.",
     "Dividir por zero é indefinido. Multiplicar os dois membros por zero produz 0=0 e perde a equivalência com a equação inicial. Ao resolver problemas de idade ou quantidade, confira o domínio da solução.",
     "Qual é a solução de 4x−7=2x+9?",
     [
