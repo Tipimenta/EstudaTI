@@ -1841,6 +1841,27 @@ def test_birigui_pratica_v5():
             body=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
             assert note in body
 
+def test_adaptive_selection_and_endpoint():
+    from adaptive_exam import select_adaptive
+    import random
+    rows=[{"id":i,"subject_id":1 if i<=6 else 2,"topic_id":i//2} for i in range(1,13)]
+    ids=select_adaptive(rows,{1:1,2:1},8,{1:0,2:0,3:1,7:0},random.Random(1))
+    assert len(ids)==len(set(ids))==8
+    assert sum(i<=6 for i in ids)==4
+    assert 1 in ids or 2 in ids
+    assert 7 in ids
+    assert len(select_adaptive(rows,{1:9,2:1},12,{},random.Random(2)))==12
+    assert select_adaptive([],{},10,{})==[]
+    enroll(ALUNO)
+    response=c.post("/api/simulados/start",json={"n":20,"adaptive":True},headers=ALUNO)
+    assert response.status_code==200
+    attempt=c.get(f"/api/attempts/{response.get_json()['id']}",headers=ALUNO).get_json()
+    assert "adaptativo" in attempt["title"]
+    assert len(attempt["questions"])==20
+    assert len({q["id"] for q in attempt["questions"]})==20
+    assert all("answer" not in q for q in attempt["questions"])
+
+
 if __name__ == "__main__":
     import inspect
 
