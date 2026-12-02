@@ -115,7 +115,7 @@ PATCHES=[
   {
     "title": "ACCESS 2027: Matemática · Função do 1º grau",
     "old": "A função afim f(x)=ax+b tem gráfico de reta, coeficiente angular a e intercepto b. Quando a≠0, é de primeiro grau e tem zero em x=−b/a. Se a=0, é constante: tem todos os reais como zeros se b=0, e nenhum se b≠0.",
-    "new": "Função afim relaciona entrada x e saída f(x)=ax+b. O coeficiente a informa a variação da saída a cada unidade de x; b é a saída para x=0.\n\n| x | f(x)=3x−6 |\n|---|---|\n| 0 | −6 |\n| 1 | −3 |\n| 2 | 0 |\n| 3 | 3 |\n\nO gráfico é uma reta, e o zero ocorre quando f(x)=0: 3x−6=0, x=2. Se a>0, cresce; se a<0, decresce. Quando a=0, é constante (não de primeiro grau): todos os reais são zeros se b=0; nenhum se b≠0."
+    "new": "Função afim relaciona entrada x e saída f(x)=ax+b. O coeficiente a informa a variação da saída a cada unidade de x; b é a saída para x=0.\n\n| x | f(x)=3x−6 |\n|---|---|\n| 0 | −6 |\n| 1 | −3 |\n| 2 | 0 |\n| 3 | 3 |\n\nO gráfico é uma reta, e o zero ocorre quando f(x)=0: x=−b/a se a≠0. Neste exemplo, 3x−6=0, x=2. Se a>0, cresce; se a<0, decresce. Quando a=0, é constante (não de primeiro grau): todos os reais são zeros se b=0; nenhum se b≠0."
   },
   {
     "title": "ACCESS 2027: Matemática · Função do 2º grau",
@@ -135,7 +135,7 @@ PATCHES=[
   {
     "title": "ACCESS 2027: Matemática · Probabilidade",
     "old": "Em espaço amostral finito com resultados equiprováveis, P(A)=favoráveis/possíveis. Para quaisquer eventos, P(A∪B)=P(A)+P(B)−P(A∩B). Se forem mutuamente exclusivos, a interseção tem probabilidade zero. Se forem independentes, P(A∩B)=P(A)P(B).",
-    "new": "Probabilidade mede chance entre 0 e 1. Em resultados equiprováveis, conte favoráveis e possíveis. Para dois dados justos independentes, há 36 pares ordenados; a soma 7 ocorre em (1,6), (2,5), (3,4), (4,3), (5,2), (6,1), logo 6/36=1/6.\n\n| Operação | Regra |\n|---|---|\n| Complemento | P(não A)=1−P(A) |\n| União | P(A∪B)=P(A)+P(B)−P(A∩B) |\n| Interseção independente | P(A∩B)=P(A)P(B) |\n| Interseção condicional | P(A∩B)=P(B)P(A dado B), com P(B)>0 |\n\nPara duas moedas justas independentes, pelo menos uma cara = 1−1/4=3/4. Exclusão mútua e independência são diferentes."
+    "new": "Probabilidade mede chance entre 0 e 1. Em resultados equiprováveis, conte favoráveis e possíveis. Para dois dados justos independentes, há 36 pares ordenados; a soma 7 ocorre em (1,6), (2,5), (3,4), (4,3), (5,2), (6,1), logo 6/36=1/6.\n\n| Operação | Regra |\n|---|---|\n| Complemento | P(não A)=1−P(A) |\n| União | P(A∪B)=P(A)+P(B)−P(A∩B) |\n| Interseção independente | P(A∩B)=P(A)P(B) |\n| Interseção condicional | P(A∩B)=P(B)P(A dado B), com P(B)>0 |\n\nPara duas moedas justas independentes, pelo menos uma cara = 1−1/4=3/4. Exclusão mútua significa P(A∩B)=0; independência exige P(A∩B)=P(A)P(B). São propriedades diferentes."
   },
   {
     "title": "ACCESS 2027: Matemática · Princípio da Regressão ou Reversão",
