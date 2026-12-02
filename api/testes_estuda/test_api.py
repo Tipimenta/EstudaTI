@@ -1715,6 +1715,22 @@ def test_birigui_atualidades_inventory():
             assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",("Atualidades 2026 — autoral | "+row["url"],))==len(row["qs"])
 
 
+def test_birigui_pratica_v2():
+    from conteudo.birigui_pratica_v2 import build,GROUPS,SOURCE
+    from conteudo.birigui_pratica_v2_seed import seed_birigui_pratica_v2_once
+    from db import tx
+    rows=build()
+    assert len(rows)==126
+    assert seed_birigui_pratica_v2_once()["installed"] is False
+    assert all(len(set(q["options"]))==len(q["rationales"])==4 and q["answer"] in "ABCD" for _,q in rows)
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==len(rows)
+        for row in GROUPS:
+            if row["note"]:
+                body=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(row["title"],))
+                assert row["note"] in body
+
+
 if __name__ == "__main__":
     import inspect
 
