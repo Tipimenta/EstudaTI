@@ -1,6 +1,6 @@
 import { WalletPanel } from './Learning'
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { api, fmtDate, fmtMinutes, go, pct, plural, setToken, STATUS_LABEL, useApi } from '../lib'
+import { useEffect, useState, type FormEvent } from 'react'
+import { api, fmtDate, fmtMinutes, go, pct, plural, setToken, useApi } from '../lib'
 import { Empty, ErrorBox, Icon, Meter, PageLoading, Spinner, useToast } from '../components/ui'
 import type { Me } from '../App'
 
