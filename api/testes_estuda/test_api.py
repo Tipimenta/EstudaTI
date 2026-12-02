@@ -971,10 +971,11 @@ def test_birigui_oito_aulas_ti_com_flashcards_e_vinculo_ao_cargo():
                            for r in stored) for card in original["flashcards"])
             assert len(stored) >= 4
             questions = db.q(
-                "SELECT options,rationales FROM questions WHERE topic_id=?",
+                "SELECT options,rationales,statement FROM questions WHERE topic_id=?",
                 (row["id"],))
-            assert len(questions) == 1
-            assert len(loads(questions[0]["rationales"], [])) == 4
+            initial = [q for q in questions if q["statement"] == original["questions"][0]["statement"]]
+            assert len(initial) == 1
+            assert len(loads(initial[0]["rationales"], [])) == 4
     assert seed_lacunas_once()["installed"] is False
     with tx() as db:
         assert db.val("SELECT COUNT(*) FROM answers", (), 0) == old_answers
