@@ -1952,7 +1952,7 @@ def test_aulas_guiadas_preservam_material():
     from conteudo.aulas_guiadas import GUIDES, guide_for
     from db import tx
     role=enroll(ALUNO)
-    assert len(GUIDES)==16
+    assert len(GUIDES)==79
     assert guide_for("Título não revisado")==None
     with tx() as db:
         topics=db.q("""SELECT t.id,t.name,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
@@ -1966,8 +1966,13 @@ def test_aulas_guiadas_preservam_material():
         assert r.status_code==200
         lesson=r.get_json()["lesson"]
         assert lesson["guided"]==guide and lesson["body"]==t["body"]
+        assert len(lesson["recall_cards"])<=4
+        assert all(x["front"] and x["back"] for x in lesson["recall_cards"])
     untouched=next(t for t in topics if t["name"] not in GUIDES)
-    assert c.get(f"/api/topics/{untouched['id']}",headers=ALUNO).get_json()["lesson"]["guided"] is None
+    legacy=c.get(f"/api/topics/{untouched['id']}",headers=ALUNO).get_json()["lesson"]
+    assert legacy["guided"] is None and "recall_cards" in legacy
+    from conteudo.birigui_access_seed import build_pack
+    assert all(t["name"] in GUIDES for s in build_pack()["subjects"] for t in s["topics"])
 
 
 if __name__ == "__main__":
