@@ -86,6 +86,10 @@ def create_app() -> Flask:
         practice_v4=seed_birigui_pratica_v4_once()
         if practice_v4["installed"]:
             print(f"Birigui prática v4: {practice_v4}",flush=True)
+        from conteudo.birigui_pratica_v5_seed import seed_birigui_pratica_v5_once
+        practice_v5=seed_birigui_pratica_v5_once()
+        if practice_v5["installed"]:
+            print(f"Birigui prática v5: {practice_v5}",flush=True)
         from conteudo.birigui_pratica_v6_seed import seed_birigui_pratica_v6_once
         practice_v6=seed_birigui_pratica_v6_once()
         if practice_v6["installed"]:
