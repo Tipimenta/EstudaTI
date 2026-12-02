@@ -92,6 +92,32 @@ def test_flashcard_grading():
     assert r["interval_days"] >= 1
 
 
+def test_flashcard_preview_matches_grade():
+    from datetime import date, timedelta
+    from srs import _plan
+    day = "2026-12-02"
+    assert [_plan(None, g, day)["interval_days"] for g in range(4)] == [1, 1, 2, 4]
+    row = {"ease": 2.5, "interval_days": 2, "reps": 1, "lapses": 0,
+           "last_at": "2026-11-30T10:00:00+00:00", "due": day}
+    assert [_plan(row, g, day)["interval_days"] for g in range(4)] == [1, 3, 6, 9]
+    row["due"] = "2026-12-04"
+    assert _plan(row, 3, day)["unchanged"]
+    assert _plan(row, 0, day)["due"] == "2026-12-03"
+    plan = c.get("/api/trail", headers=ALUNO).get_json()
+    tid = plan["subjects"][0]["topics"][0]["id"]
+    fid = c.get(f"/api/topics/{tid}/flashcards", headers=ALUNO).get_json()["cards"][0]["id"]
+    first = c.get(f"/api/flashcards/{fid}/preview", headers=ALUNO)
+    assert first.status_code == 200
+    preview = first.get_json()
+    assert len(preview["choices"]) == 4
+    assert c.get(f"/api/flashcards/{fid}/preview", headers=ALUNO).get_json() == preview
+    choice = preview["choices"][2]
+    result = c.post(f"/api/flashcards/{fid}/grade", json={"grade": 2}, headers=ALUNO).get_json()
+    assert result["due"] == choice["due"]
+    assert result["interval_days"] == choice["interval_days"]
+    assert c.get("/api/flashcards/999999999/preview", headers=ALUNO).status_code == 404
+
+
 def test_personalized_simulado():
     enroll(ALUNO)
     aid = c.post("/api/simulados/start", json={"n": 20}, headers=ALUNO).get_json()["id"]

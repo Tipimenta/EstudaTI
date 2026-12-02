@@ -705,6 +705,15 @@ def topic_cards(tid: int):
     return {"cards": cards}
 
 
+@bp.get("/flashcards/<int:fid>/preview")
+@login_required
+def preview_card(fid: int):
+    with tx() as db:
+        if not db.one("SELECT id FROM flashcards WHERE id=? AND status='publicada'", (fid,)):
+            raise ApiError(404, "Flashcard publicado não encontrado.")
+        return srs.preview(db, g.user["id"], "f", fid)
+
+
 @bp.post("/flashcards/<int:fid>/grade")
 @login_required
 def grade_card(fid: int):
