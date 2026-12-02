@@ -1915,6 +1915,39 @@ def test_birigui_pratica_v8():
             assert note in content
 
 
+def test_birigui_pratica_v9():
+    from conteudo.birigui_pratica_v9 import build, NOTES, SOURCE
+    from conteudo.birigui_pratica_v9_seed import seed_birigui_pratica_v9_once
+    from collections import Counter
+    from db import tx
+    rows=build()
+    assert len(rows)==48 and len({q["statement"] for _,q in rows})==48
+    counts=Counter(title for title,_ in rows)
+    assert len(counts)==16 and set(counts.values())=={3}
+    assert all(len(set(q["options"]))==len(q["rationales"])==4 and q["answer"] in "ABCD" for _,q in rows)
+    assert all(q["rationales"]["ABCD".index(q["answer"])]==q["explanation"] for _,q in rows)
+    assert seed_birigui_pratica_v9_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==48
+        for title,url,note in NOTES:
+            content=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
+            assert note in content
+
+
+def test_birigui_simulado_variedade_e_repeticao():
+    import random
+    from conteudo.birigui_access_sim import diverse_pick
+    rows=[{"id":i,"topic_id":(i-1)//4} for i in range(1,17)]
+    original=list(rows)
+    selected=diverse_pick(rows,4,set(),set(range(1,5)),random.Random(10))
+    assert len(selected)==len(set(selected))==4
+    assert not set(selected).intersection(range(1,5))
+    assert len({(i-1)//4 for i in selected})>=3
+    assert rows==original
+    assert len(diverse_pick(rows,30,set(),set(),random.Random(1)))==16
+    assert diverse_pick([],10,set(),set())==[]
+
+
 if __name__ == "__main__":
     import inspect
 
