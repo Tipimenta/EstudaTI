@@ -2470,6 +2470,64 @@ def test_access_ufj_pratica_unifica_bloco_geral_sem_perder_historico():
     assert _lesson_hint_terms(redes,24)==_lesson_hint_terms(sistemas,24)
 
 
+def test_dominio_topico_com_uma_unica_questao_exige_retencao_e_cartoes():
+    from db import tx
+    from planner import topic_stats
+    headers=auth("dominio-escasso-v45@teste.local","Retenção em tema escasso")
+    role=enroll(headers)
+    uid=c.get("/api/me",headers=headers).get_json()["user"]["id"]
+    with tx() as db:
+        tid=db.val("""SELECT t.id FROM topics t JOIN role_topics rt ON rt.topic_id=t.id
+            WHERE rt.role_id=? AND (SELECT COUNT(*) FROM questions q WHERE q.topic_id=t.id
+            AND q.status='publicada' AND q.answer<>'X')=1
+            AND (SELECT COUNT(*) FROM flashcards f WHERE f.topic_id=t.id AND f.status='publicada')>=2
+            ORDER BY t.id LIMIT 1""",(role["id"],))
+        assert tid
+        q=db.one("SELECT id,answer FROM questions WHERE topic_id=? AND status='publicada' AND answer<>'X'",(tid,))
+        cards=db.q("SELECT id FROM flashcards WHERE topic_id=? AND status='publicada' ORDER BY id LIMIT 2",(tid,))
+    assert c.post(f"/api/topics/{tid}/done",headers=headers).status_code==200
+    with tx() as db:
+        for day in range(10,14):
+            db.insert("answers",{"user_id":uid,"question_id":q["id"],"chosen":q["answer"],"correct":1,
+                "context":"revisao","seconds":20,"created_at":f"2026-11-{day}T12:00:00+00:00"})
+        before=topic_stats(db,uid,[tid])[tid]
+        assert before["available_questions"]==1 and before["practice_events"]==4
+        assert before["status"]!="dominado"
+        for card in cards:
+            db.x("INSERT INTO reviews(user_id,item_type,item_id,due,reps,last_at) VALUES (?,?,?,?,?,?)",
+                (uid,"f",card["id"],"2026-11-19",2,"2026-11-13T12:00:00+00:00"))
+        after=topic_stats(db,uid,[tid])[tid]
+        assert after["status"]=="dominado" and after["stable_cards"]==2
+        # Se o acervo cresce, a exigência volta a incluir duas questões distintas.
+        source=db.one("SELECT subject_id FROM topics WHERE id=?",(tid,))
+        from db import dumps,fingerprint,now
+        prompt="Questão temporária para testar mudança no acervo V45"
+        options=["A","B","C","D"]
+        qid=db.insert("questions",{"subject_id":source["subject_id"],"topic_id":tid,
+            "kind":"multipla","statement":prompt,"options":dumps(options),"answer":"A",
+            "origin":"autoral","status":"publicada","fingerprint":fingerprint(prompt,options),"created_at":now()})
+        assert topic_stats(db,uid,[tid])[tid]["status"]!="dominado"
+        db.x("DELETE FROM questions WHERE id=?",(qid,))
+
+
+def test_pratica_inteligente_sem_matricula_aceita_questao_sem_topico():
+    from db import tx,dumps,fingerprint,now
+    h=auth("pratica-sem-topico-v45@teste.local","Sem matrícula")
+    with tx() as db:
+        sid=db.val("SELECT id FROM subjects ORDER BY id LIMIT 1")
+        prompt="Questão temporária sem tópico V45"
+        opts=["A","B","C","D"]
+        qid=db.insert("questions",{"subject_id":sid,"topic_id":None,"kind":"multipla",
+            "statement":prompt,"options":dumps(opts),"answer":"A","origin":"autoral",
+            "status":"publicada","fingerprint":fingerprint(prompt,opts),"created_at":now()})
+    try:
+        r=c.get("/api/practice?mode=inteligente&limit=60",headers=h)
+        assert r.status_code==200 and r.get_json()["available"]>0
+    finally:
+        with tx() as db:
+            db.x("DELETE FROM questions WHERE id=?",(qid,))
+
+
 if __name__ == "__main__":
     import inspect
 
