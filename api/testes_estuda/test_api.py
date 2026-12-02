@@ -1644,6 +1644,19 @@ def test_visual_reward_once_and_scoped():
     assert c.post("/api/study/visual/answer",json={"id":"crase","chosen":2}).status_code==401
 
 
+def test_pmsp_deep_preserves_topics_and_adds_content():
+    from conteudo.pmsp_2027_deep import ROWS,seed_pmsp_deep_once
+    from db import tx
+    assert len(ROWS)==33
+    assert seed_pmsp_deep_once()["installed"] is False
+    with tx() as db:
+        for row in ROWS:
+            topic=db.one("SELECT t.id,l.body FROM topics t JOIN lessons l ON l.topic_id=t.id WHERE t.name=?",("PM-SP 2027 · "+row["title"],))
+            assert row["theory"] in topic["body"]
+            assert db.val("SELECT COUNT(*) FROM questions WHERE topic_id=? AND source=?",(topic["id"],"PM-SP 2027 — aprofundamento autoral, NÃO oficial"))==1
+            assert db.val("SELECT COUNT(*) FROM flashcards WHERE topic_id=?",(topic["id"],))>=4
+
+
 if __name__ == "__main__":
     import inspect
 

@@ -62,6 +62,10 @@ def create_app() -> Flask:
         pmsp = seed_pmsp_once()
         if pmsp["installed"]:
             print(f"PM-SP: {pmsp}", flush=True)
+        from conteudo.pmsp_2027_deep import seed_pmsp_deep_once
+        deep=seed_pmsp_deep_once()
+        if deep["installed"]:
+            print(f"PM-SP aprofundamento: {deep}",flush=True)
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 
     from api_admin import bp as admin_bp
