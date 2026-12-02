@@ -110,6 +110,9 @@ def answer_association():
               last_score=excluded.last_score,
               last_at=excluded.last_at
         """, (g.user["id"], a["id"], score, score, now()))
+        if passed:
+            import game
+            game.reward(db,g.user["id"],"association",a["id"])
         progress = db.one(
             "SELECT tries,best_score,last_score,last_at FROM association_results "
             "WHERE user_id=? AND activity_id=?",

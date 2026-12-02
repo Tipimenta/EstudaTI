@@ -139,6 +139,8 @@ def mission():
         random.shuffle(qs)
         seen={r["question_id"] for r in db.q("SELECT DISTINCT question_id FROM answers WHERE user_id=?",(uid,))}
         qs.sort(key=lambda q:q["id"] in seen)
+        if not qs or not cards:
+            raise ApiError(409,"Este tópico precisa de questões válidas e cartões para a missão.")
     return {"lesson":lesson,"cards":cards,"questions":[q_public(q) for q in qs[:3]],"read":t["read"],"status":t["status"]}
 
 @bp.post("/diagnostic")

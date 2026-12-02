@@ -480,7 +480,7 @@ def answer(qid: int):
     b = body()
     chosen = str(b.get("chosen", "")).strip().upper()[:1]
     seconds = max(0, min(3600, int(b.get("seconds") or 0)))
-    context = b.get("context") if b.get("context") in ("treino", "revisao", "desafio") else "treino"
+    context = b.get("context") if b.get("context") in ("treino", "revisao") else "treino"
     with tx() as db:
         q = db.one(f"{Q_SELECT} WHERE q.id=? AND q.status='publicada'", (qid,))
         if not q:
@@ -497,10 +497,6 @@ def answer(qid: int):
         if q["answer"] == "X":  # anulada: qualquer resposta conta como certa
             correct = 1
         import game
-        if context == "desafio":
-            game.challenge_before(db,g.user["id"])
-            if not correct:
-                game.challenge_error(db,g.user["id"])
         db.insert("answers", {"user_id": g.user["id"], "question_id": qid, "chosen": chosen or "-",
                               "correct": correct, "seconds": seconds, "context": context, "created_at": now()})
         review = srs.schedule(db, g.user["id"], "q", qid, 2 if correct else 0)
