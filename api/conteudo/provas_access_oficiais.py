@@ -161,3 +161,44 @@ PAPERS.append({
   ],
   "answer_key": "ADBXADDCABXBAXABBBCDAXBDAAACBABDACDCBCDDDBAADDXBDB"
 })
+
+# Caderno e gabarito definitivo de 02/09/2024, página 2, conferidos em 02/12/2026.
+PAPERS.append({
+  "slug": "apiai-2024-assistente-ti",
+  "title": "Apiaí/SP 2024 — Assistente de TI",
+  "year": 2024,
+  "kind": "Câmara Municipal de Apiaí — prova objetiva",
+  "options": 4,
+  "duration_min": 240,
+  "exam": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/120/anexos/quCTFT4Pt5IkSJljOI076JMUGjYFlHcmadnd24JZ.pdf",
+  "key_url": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/120/anexos/x2ZJdIVzUVrF3CQqjMaFMSf4OIGVC290EXPoyD84.pdf",
+  "official": "https://access.selecao.net.br/informacoes/120/",
+  "sections": [
+    [
+      "Língua Portuguesa",
+      1,
+      10
+    ],
+    [
+      "Noções de Administração Pública (inclui legislação local de Apiaí)",
+      11,
+      20
+    ],
+    [
+      "Raciocínio Lógico",
+      21,
+      25
+    ],
+    [
+      "Conhecimentos Gerais (contexto de 2024)",
+      26,
+      30
+    ],
+    [
+      "Conhecimentos Específicos",
+      31,
+      50
+    ]
+  ],
+  "answer_key": "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
+})
