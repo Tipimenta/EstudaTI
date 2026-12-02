@@ -17,9 +17,16 @@ c = app.test_client()
 
 
 def auth(email="admin@teste.com", name="Admin"):
-    r = c.post("/api/auth/register", json={"name": name, "email": email, "password": "senha-forte-1"})
+    # Cada conta sintética usa um IP reservado para documentação, evitando
+    # compartilhar o limite de cadastros entre testes independentes.
+    import hashlib
+    digest=hashlib.sha256(email.encode()).hexdigest()
+    ip="2001:db8::"+":".join(digest[i:i+4] for i in range(0,16,4))
+    environ={"REMOTE_ADDR":ip}
+    r = c.post("/api/auth/register", json={"name": name, "email": email, "password": "senha-forte-1"},environ_overrides=environ)
     if r.status_code == 409:
-        r = c.post("/api/auth/login", json={"email": email, "password": "senha-forte-1"})
+        r = c.post("/api/auth/login", json={"email": email, "password": "senha-forte-1"},environ_overrides=environ)
+    assert r.status_code==200, (r.status_code,r.get_json())
     return {"Authorization": "Bearer " + r.get_json()["token"]}
 
 
