@@ -352,6 +352,8 @@ def _lesson_hint_terms(paper_slug: str, number: int):
     """Nunca reutiliza números de questões de cadernos diferentes."""
     if paper_slug == "ufac-2025-analista-ti-tipo1" and number in _UFAC_HINTS:
         return _UFAC_HINTS[number]
+    if paper_slug == "ufj-2023-analista-ti-redes" and 1 <= number <= 30:
+        paper_slug = "ufj-2023-analista-ti-sistemas"
     return _PAPER_HINTS.get(paper_slug, {}).get(number, ())
 
 
@@ -414,22 +416,34 @@ def _require_birigui_practice(db,uid):
     if not e or not is_birigui_role(db,e["role_id"]):
         raise ApiError(403,"Escolha o concurso de Birigui para esta prática direcionada.")
 
+# Os cadernos UFJ Redes e Sistemas compartilham as questões 1–30,
+# conferidas página por página (inclusive figuras e ordem das alternativas).
+# Provas completas continuam independentes; só a prática avulsa é unificada.
+_UFJ_SHARED_PAPER = "ufj-2023-analista-ti-sistemas"
+_UFJ_NETWORK_PAPER = "ufj-2023-analista-ti-redes"
+assert CATALOG[_UFJ_SHARED_PAPER]["answer_key"][:30] == CATALOG[_UFJ_NETWORK_PAPER]["answer_key"][:30]
+
+def _practice_identity(slug, number):
+    return (_UFJ_SHARED_PAPER if slug == _UFJ_NETWORK_PAPER and 1 <= number <= 30 else slug, number)
+
 @bp.get("/provas-access/practice")
 @login_required
 def access_practice_catalog():
     uid=g.user["id"]
     with tx() as db:
         _require_birigui_practice(db,uid)
-        answered={(r["paper_slug"],r["number"]):r["correct"] for r in db.q("SELECT paper_slug,number,correct FROM access_practice WHERE user_id=?",(uid,))}
+        answered={_practice_identity(r["paper_slug"],r["number"]):r["correct"] for r in db.q("SELECT paper_slug,number,correct FROM access_practice WHERE user_id=? ORDER BY answered_at,paper_slug",(uid,))}
     out=[]
     for p in PAPERS:
         sections=[]
         for name,first,last in p["sections"]:
-            numbers=[n for n in range(first,last+1) if p["answer_key"][n-1]!="X"]
+            numbers=[n for n in range(first,last+1) if p["answer_key"][n-1]!="X" and _practice_identity(p["slug"],n)==(p["slug"],n)]
+            if not numbers:
+                continue
             # Não tratar anuladas como itens de prática, nem revelar gabarito.
             sections.append({"name":name,"numbers":numbers,"answered":[n for n in numbers if (p["slug"],n) in answered],
                   "correct":[n for n in numbers if answered.get((p["slug"],n))==1]})
-        out.append({**_metadata(p),"practice_sections":sections})
+        out.append({**_metadata(p),"practice_sections":sections, **({"practice_shared_with":_UFJ_SHARED_PAPER} if p["slug"]==_UFJ_NETWORK_PAPER else {})})
     return {"papers":out,"total":sum(len(s["numbers"]) for p in out for s in p["practice_sections"])}
 
 @bp.post("/provas-access/practice/<slug>/<int:number>/answer")
@@ -450,7 +464,7 @@ def access_practice_answer(slug,number):
         db.x("""INSERT INTO access_practice(user_id,paper_slug,number,chosen,correct,answered_at)
           VALUES (?,?,?,?,?,?) ON CONFLICT(user_id,paper_slug,number) DO UPDATE SET
           chosen=excluded.chosen,correct=excluded.correct,tries=access_practice.tries+1,answered_at=excluded.answered_at""",
-          (uid,slug,number,chosen,correct,now()))
+          (uid,*_practice_identity(slug,number),chosen,correct,now()))
     item=get_explanation(slug,number,answer)
     return {"correct":bool(correct),"answer":answer,"comment":item,"key_url":p["key_url"],
         "notice":"Gabarito definitivo daquele concurso. Comentários autorais, quando disponíveis; legislação e versões podem ter mudado."}
