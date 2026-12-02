@@ -22,3 +22,25 @@ def seed_birigui_pratica_v22_once():
         stats=load_pack(db,{"subjects":[{"name":s,"topics":list(ts.values())} for s,ts in grouped.items()]})
         db.x("INSERT INTO schema_migrations(version,applied_at) VALUES (?,?)",(KEY,now()))
         return {"installed":True,**stats}
+
+def seed_birigui_pratica_v22_repair_once():
+    """Complementa instalações antigas nas quais a questão duplicada foi ignorada."""
+    repair_key=KEY+"_repair"
+    from db import fingerprint
+    with tx() as db:
+        if db.one("SELECT version FROM schema_migrations WHERE version=?",(repair_key,)):
+            return {"installed":False}
+        title,q=next((title,q) for title,q in build() if q["statement"].startswith("Se A={2,4,6,8,10}"))
+        row=db.one("""SELECT t.id,s.name AS subject FROM topics t
+            JOIN subjects s ON s.id=t.subject_id JOIN role_topics rt ON rt.topic_id=t.id
+            JOIN roles r ON r.id=rt.role_id JOIN exams e ON e.id=r.exam_id
+            WHERE t.name=? AND r.name=? AND e.org=?""",(title,ROLE,"Prefeitura de Birigui/SP"))
+        if not row:
+            raise ValueError("Tópico de correção V22 ausente")
+        fp=fingerprint(q["statement"],q["options"])
+        existing=db.one("SELECT topic_id,source FROM questions WHERE fingerprint=?",(fp,))
+        if existing and (existing["topic_id"]!=row["id"] or existing["source"]!=SOURCE):
+            raise ValueError("Nova colisão na correção V22")
+        stats=load_pack(db,{"subjects":[{"name":row["subject"],"topics":[{"name":title,"questions":[q]}]}]})
+        db.x("INSERT INTO schema_migrations(version,applied_at) VALUES (?,?)",(repair_key,now()))
+        return {"installed":True,**stats}
