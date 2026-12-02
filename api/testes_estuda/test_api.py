@@ -2332,6 +2332,42 @@ def test_pratica_v14_blocos_gerais_e_facetas():
     assert len(facets)==audit["facets_total"]==sum(map(len,FACETS.values()))==120
     assert audit["facets_without_lesson"]==sum(not f["lessons"] for f in facets)
 
+def test_editorial_v38_corrige_banco_antigo_sem_trocar_ids():
+    from conteudo.birigui_editorial_v38 import repair, seed_editorial_v38_once, TOPIC, OLD, NEW
+    from conteudo.birigui_pratica_v14 import SOURCE
+    from db import tx, dumps, loads, fingerprint
+    assert seed_editorial_v38_once()["installed"] is False
+    with tx() as db:
+        lesson=db.one("SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(TOPIC,))
+        assert NEW in lesson["body"]
+        db.x("UPDATE lessons SET body=? WHERE id=?",(lesson["body"].replace(NEW,OLD),lesson["id"]))
+        rows=db.q("SELECT id,statement,options,answer,rationales FROM questions WHERE source=?",(SOURCE,))
+        expected={}
+        for row in rows:
+            opts=loads(row["options"],[])
+            reasons=loads(row["rationales"],[])
+            if "Multiplicou o resultado por dez." in reasons:
+                previous_opts=["200 m" if x=="20 km" else x for x in opts]
+                previous_reasons=["Faltou fator dez." if x=="Multiplicou o resultado por dez." else x for x in reasons]
+            elif "Satisfaz a soma, mas a diferença seria 23." in reasons:
+                previous_opts=opts
+                previous_reasons=["Não satisfaz a soma." if x=="Satisfaz a soma, mas a diferença seria 23." else x for x in reasons]
+            else:
+                continue
+            expected[row["id"]]=(opts,reasons,row["answer"])
+            db.x("UPDATE questions SET options=?,rationales=?,fingerprint=? WHERE id=?",
+                (dumps(previous_opts),dumps(previous_reasons),fingerprint(row["statement"],previous_opts),row["id"]))
+        assert len(expected)==2
+        count=db.val("SELECT COUNT(*) FROM questions")
+        result=repair(db)
+        assert result["lessons"]==1 and result["questions"]==2
+        assert db.val("SELECT body FROM lessons WHERE id=?",(lesson["id"],))==lesson["body"]
+        assert db.val("SELECT COUNT(*) FROM questions")==count
+        for qid,(opts,reasons,answer) in expected.items():
+            row=db.one("SELECT options,rationales,answer FROM questions WHERE id=?",(qid,))
+            assert loads(row["options"],[])==opts and loads(row["rationales"],[])==reasons and row["answer"]==answer
+        assert not any(repair(db).values())
+
 if __name__ == "__main__":
     import inspect
 
