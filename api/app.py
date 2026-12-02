@@ -246,6 +246,10 @@ def create_app() -> Flask:
         clarity_v69=seed_clarity_v69_once()
         if clarity_v69["installed"]:
             print(f"Birigui clareza v69: {clarity_v69}",flush=True)
+        from conteudo.portugues_clareza_v70 import seed_portugues_clareza_v70_once
+        portugues_v70=seed_portugues_clareza_v70_once()
+        if portugues_v70["installed"]:
+            print(f"Birigui Português v70: {portugues_v70}",flush=True)
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 
     from api_admin import bp as admin_bp
