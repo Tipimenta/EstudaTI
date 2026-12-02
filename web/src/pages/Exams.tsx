@@ -383,7 +383,7 @@ export function Discursivas() {
   )
 }
 
-type Feedback = { score: number; content: string; language: string; criteria: { name: string; score: number; comment: string }[]; rewrite_tips: string[] }
+type Feedback = { method?: 'ai' | 'self_review'; score: number | null; content: string; language: string; criteria: { name: string; score: number | null; comment: string; evidence?: string }[]; rewrite_tips: string[] }
 
 export function DiscursivaPage({ id }: { id: number }) {
   const { data, error, loading, reload } = useApi<{ id: number; title: string; subject: string; prompt: string; model_answer: string; rubric: unknown[]; max_lines: number; ai: boolean; history: { id: number; text: string; feedback: Feedback | null; score: number | null; created_at: string }[] }>(`/discursivas/${id}`)
@@ -395,9 +395,9 @@ export function DiscursivaPage({ id }: { id: number }) {
   if (error) return <div className="page"><ErrorBox message={error} onRetry={reload} /></div>
   if (!data) return null
   const lines = Math.ceil(text.length / 75)
-  async function send() {
+  async function send(useAi: boolean) {
     setBusy(true)
-    try { const r = await api<{ feedback: Feedback | null; model_answer: string }>(`/discursivas/${id}/answer`, { body: { text } }); setRes(r); reload() }
+    try { const r = await api<{ feedback: Feedback | null; model_answer: string }>(`/discursivas/${id}/answer`, { body: { text, use_ai: useAi } }); setRes(r); reload() }
     catch (e) { toast((e as Error).message, true) } finally { setBusy(false) }
   }
   return (
@@ -407,20 +407,20 @@ export function DiscursivaPage({ id }: { id: number }) {
       <div className="panel pad-lg"><Markdown text={data.prompt} /></div>
       {!res ? (
         <div className="stack">
-          <textarea className="textarea" style={{ minHeight: 360, fontSize: '1.05rem' }} value={text} onChange={e => setText(e.target.value)} placeholder="Escreva sua resposta aqui, em texto corrido." aria-label="Sua resposta" />
+          <textarea className="textarea" style={{ minHeight: 360, fontSize: '1.05rem' }} value={text} onChange={e => setText(e.target.value)} placeholder="Escreva sua resposta aqui, em texto corrido." aria-label="Sua resposta" maxLength={12000} />
           <div className="row spread wrap"><span className={`tiny ${lines > data.max_lines ? '' : 'muted'}`} style={lines > data.max_lines ? { color: 'var(--bad)' } : undefined}>Cerca de {lines} de {data.max_lines} linhas</span>
-            <button className="btn btn-primary" disabled={busy || text.trim().length < 40} onClick={send}>{busy ? <Spinner label="Corrigindo…" /> : data.ai ? 'Enviar para correção' : 'Enviar e ver padrão de resposta'}</button></div>
+            <div className="row wrap"><button className="btn btn-primary" disabled={busy || text.trim().length < 40} onClick={()=>send(false)}>{busy ? <Spinner label="Processando…" /> : 'Autoavaliar gratuitamente'}</button>{data.ai&&<button className="btn" disabled={busy || text.trim().length < 40} onClick={()=>send(true)}>Corrigir com IA configurada</button>}</div></div>
         </div>
       ) : (
         <div className="stack-lg">
           {res.feedback && (
             <section className="panel pad-lg stack">
-              <div className="row spread"><h2>Correção</h2><span className="big-num">{res.feedback.score}<span className="muted small">/10</span></span></div>
+              <div className="row spread"><h2>{res.feedback.method==='self_review'?'Autoavaliação guiada':'Correção orientativa'}</h2>{res.feedback.score!=null&&<span className="big-num">{res.feedback.score}<span className="muted small">/10</span></span>}</div>
               <p><strong>Conteúdo.</strong> {res.feedback.content}</p>
               <p><strong>Linguagem.</strong> {res.feedback.language}</p>
-              {res.feedback.criteria?.map(c => <div key={c.name} className="small"><strong>{c.name}: {c.score}</strong> <span className="muted">{c.comment}</span></div>)}
+              {res.feedback.criteria?.map((criterion,i) => <div key={i} className="small stack"><strong>{criterion.name}{criterion.score!=null?`: ${criterion.score}/10`:''}</strong><span className="muted">{criterion.comment}</span>{criterion.evidence&&<blockquote>Trecho da sua resposta: {criterion.evidence}</blockquote>}{res.feedback?.method==='self_review'&&<label className="field"><span>Sua avaliação (não salva)</span><select className="select" defaultValue=""><option value="">Selecione após comparar com o padrão</option><option>Atendido</option><option>Parcial</option><option>Ausente</option></select></label>}</div>)}
               {res.feedback.rewrite_tips?.length > 0 && <ul className="small">{res.feedback.rewrite_tips.map((t, k) => <li key={k}>{t}</li>)}</ul>}
-              <p className="tiny muted">Nota orientativa feita por IA. A banca pode avaliar de outro jeito.</p>
+              <p className="tiny muted">{res.feedback.method==='self_review'?'Sem nota automática: compare os critérios com o padrão de resposta.':'Nota orientativa feita por IA. A banca pode avaliar de outro jeito.'}</p>
             </section>
           )}
           {res.model_answer && <section className="panel pad-lg"><h2 style={{ marginBottom: 12 }}>Padrão de resposta</h2><Markdown text={res.model_answer} /></section>}
