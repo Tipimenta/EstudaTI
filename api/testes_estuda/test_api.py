@@ -2120,6 +2120,23 @@ def test_precisao_matematica_preserva_aulas():
             assert any(new in card["back"] for card in cards)
 
 
+def test_pratica_v11_aplicacao_e_precisao():
+    from conteudo.birigui_pratica_v11 import build,CASES,calculation_cases,SOURCE
+    from conteudo.birigui_pratica_v11_seed import seed_birigui_pratica_v11_once
+    from db import tx
+    role=enroll(ALUNO)
+    rows=build()
+    assert len(CASES)==32 and len(calculation_cases())==64
+    assert len(rows)==len({q["statement"] for _,q in rows})==96
+    assert all(len(q["options"])==len(set(q["options"]))==len(q["rationales"])==4 for _,q in rows)
+    assert all(q["answer"] in "ABCD" and q["rationales"]["ABCD".index(q["answer"])]==q["explanation"] for _,q in rows)
+    assert seed_birigui_pratica_v11_once()["installed"] is False
+    with tx() as db:
+        count=db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
+            WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(SOURCE,role["id"]))
+        assert count==96
+        assert not db.val("SELECT COUNT(*) FROM questions WHERE source=? AND origin<>'autoral'",(SOURCE,))
+
 if __name__ == "__main__":
     import inspect
 
