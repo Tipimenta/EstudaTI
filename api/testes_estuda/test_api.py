@@ -1948,6 +1948,28 @@ def test_birigui_simulado_variedade_e_repeticao():
     assert diverse_pick([],10,set(),set())==[]
 
 
+def test_aulas_guiadas_preservam_material():
+    from conteudo.aulas_guiadas import GUIDES, guide_for
+    from db import tx
+    role=enroll(ALUNO)
+    assert len(GUIDES)==16
+    assert guide_for("Título não revisado")==None
+    with tx() as db:
+        topics=db.q("""SELECT t.id,t.name,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+                       JOIN lessons l ON l.topic_id=t.id AND l.status='publicado' WHERE rt.role_id=?""",(role["id"],))
+    by_name={t["name"]:t for t in topics}
+    assert set(GUIDES)<=set(by_name),set(GUIDES)-set(by_name)
+    for name,guide in GUIDES.items():
+        assert len(guide["steps"])==4 and all(guide[k] for k in ("simple","association","example","solution","trap","recall","answer","depth"))
+        t=by_name[name]
+        r=c.get(f"/api/topics/{t['id']}",headers=ALUNO)
+        assert r.status_code==200
+        lesson=r.get_json()["lesson"]
+        assert lesson["guided"]==guide and lesson["body"]==t["body"]
+    untouched=next(t for t in topics if t["name"] not in GUIDES)
+    assert c.get(f"/api/topics/{untouched['id']}",headers=ALUNO).get_json()["lesson"]["guided"] is None
+
+
 if __name__ == "__main__":
     import inspect
 
