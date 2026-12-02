@@ -3100,6 +3100,38 @@ def test_v73_aulas_iniciais_portugues_do_zero():
         db.rollback()
 
 
+def test_v74_portugues_iniciante_em_todas_as_aulas():
+    from conteudo.portugues_iniciantes_v74 import PATCHES,repair,seed_portugues_iniciantes_v74_once
+    from conteudo.portugues_iniciantes_v73 import PATCHES as FIRST
+    from conteudo.portugues_clareza_v70 import PATCHES as ALL
+    from db import tx
+    assert len(PATCHES)==37
+    assert {p["title"] for p in PATCHES+FIRST}=={p["title"] for p in ALL}
+    assert seed_portugues_iniciantes_v74_once()["installed"] is False
+    with tx() as db:
+        for p in PATCHES:
+            row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
+                           JOIN subjects s ON s.id=t.subject_id
+                           WHERE t.name=? AND s.name='Língua Portuguesa' AND l.status='publicado'""",(p["title"],))
+            assert row and row["body"].startswith(p["prefix"]),p["title"]
+            assert row["body"].count(p["anchor"])==1,p["title"]
+            assert row["body"].count("### 1. Comece aqui:")==1
+            assert "**Pergunta:**" in p["prefix"] and "**Confira:**" in p["prefix"]
+        assert repair(db)=={"updated":0,"already_reviewed":37,"missing_or_changed":0}
+        p=PATCHES[0]
+        row=db.one("""SELECT l.id,l.body FROM lessons l JOIN topics t ON t.id=l.topic_id
+                       JOIN subjects s ON s.id=t.subject_id WHERE t.name=? AND s.name='Língua Portuguesa'""",(p["title"],))
+        original=row["body"][len(p["prefix"]):]
+        db.x("UPDATE lessons SET body=? WHERE id=?",(original,row["id"]))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==row["body"]
+        customized=original.replace(p["anchor"],"Texto personalizado pelo professor.",1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(customized,row["id"]))
+        assert repair(db)["missing_or_changed"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==customized
+        db.rollback()
+
+
 if __name__ == "__main__":
     import inspect
 
