@@ -2102,6 +2102,24 @@ def test_caderno_permanente_de_erros():
     assert c.get("/api/practice/error-notebook").status_code==401
 
 
+def test_precisao_matematica_preserva_aulas():
+    from conteudo.aulas_math_precision_seed import PATCHES,seed_math_precision_once
+    from conteudo.birigui_access_seed import build_pack
+    from db import tx
+    assert len(PATCHES)==8 and len({r[0] for r in PATCHES})==6
+    source={t["name"]:t["lesson"]["body"] for s in build_pack()["subjects"] for t in s["topics"]}
+    assert seed_math_precision_once()["installed"] is False
+    with tx() as db:
+        for title,old,new in PATCHES:
+            name="ACCESS 2027: Matemática · "+title
+            assert new in source[name] and old not in source[name]
+            row=db.one("SELECT t.id,l.body FROM topics t JOIN lessons l ON l.topic_id=t.id WHERE t.name=?",(name,))
+            assert new in row["body"] and old not in row["body"]
+            cards=db.q("SELECT back FROM flashcards WHERE topic_id=? AND origin='autoral'",(row["id"],))
+            assert not any(old in card["back"] for card in cards)
+            assert any(new in card["back"] for card in cards)
+
+
 if __name__ == "__main__":
     import inspect
 
