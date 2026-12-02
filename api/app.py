@@ -158,6 +158,10 @@ def create_app() -> Flask:
         editorial_v38=seed_editorial_v38_once()
         if editorial_v38["installed"]:
             print(f"Birigui editorial v38: {editorial_v38}",flush=True)
+        from conteudo.birigui_pratica_v20_seed import seed_birigui_pratica_v20_once
+        practice_v20=seed_birigui_pratica_v20_once()
+        if practice_v20["installed"]:
+            print(f"Birigui prática v20: {practice_v20}",flush=True)
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 
     from api_admin import bp as admin_bp
