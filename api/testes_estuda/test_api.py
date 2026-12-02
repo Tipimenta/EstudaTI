@@ -2176,6 +2176,25 @@ def test_pratica_v12_diagnostico_e_calculo():
             WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(SOURCE,role["id"]))==68
         assert not db.val("SELECT COUNT(*) FROM questions WHERE source=? AND origin<>'autoral'",(SOURCE,))
 
+def test_pratica_v13_transferencia():
+    from conteudo.birigui_pratica_v13 import build, SOURCE
+    from conteudo.birigui_pratica_v13_seed import seed_birigui_pratica_v13_once
+    from db import tx
+    role=enroll(ALUNO)
+    rows=build()
+    assert len(rows)==len({q["statement"] for _,q in rows})==30
+    assert len({title for title,_ in rows})==30
+    for _,q in rows:
+        assert q["origin"]=="autoral" and q["source"]==SOURCE
+        assert len(q["options"])==len(set(q["options"]))==len(q["rationales"])==4
+        assert q["answer"] in "ABCD"
+        assert q["rationales"]["ABCD".index(q["answer"])]==q["explanation"]
+        assert all(q["rationales"])
+    assert seed_birigui_pratica_v13_once()["installed"] is False
+    with tx() as db:
+        assert db.val("""SELECT COUNT(*) FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id
+            WHERE q.source=? AND rt.role_id=? AND q.status='publicada'""",(SOURCE,role["id"]))==30
+
 if __name__ == "__main__":
     import inspect
 
