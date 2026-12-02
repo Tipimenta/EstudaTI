@@ -540,3 +540,17 @@ h2 { font-size:1.35rem; } h3 { font-size:1.09rem; }
 .flash-overview strong { font-size:clamp(1.3rem,4vw,2rem); font-variant-numeric:tabular-nums; }
 .flash .front,.flash .back { overflow-wrap:anywhere; white-space:pre-wrap; }
 @media(max-width:420px) { .grade-row { grid-template-columns:repeat(2,minmax(0,1fr)); } .flash-overview .small { font-size:.75rem; } }
+
+/* Avaliação de flashcards: mesma semântica visual em todas as telas. */
+.flash-instruction { padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; }
+.flash-instruction p { margin: 4px 0 0; }
+.grade-row.flash-grade-row { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.grade-row .btn.flash-grade { min-height: 100px; white-space: normal; padding: 10px 8px; text-align: center; line-height: 1.3; gap: 5px; border-width: 1px; }
+.grade-row .flash-grade strong { font-size: .95rem; }
+.grade-row .flash-grade small { color: inherit; font-size: .74rem; }
+.grade-row .flash-grade.forgot { color: #9f2028; background: #fff0f0; border-color: #e69ba0; }
+.grade-row .flash-grade.hard { color: #92400e; background: #fff5df; border-color: #d9b16a; }
+.grade-row .flash-grade.good { color: #174e9b; background: #eaf3ff; border-color: #92b7e7; }
+.grade-row .flash-grade.easy { color: #166534; background: #e8f8ed; border-color: #8ec8a0; }
+.grade-row .flash-grade:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.flash-recall-meter { width: 100%; height: 8px; accent-color: #16803d; }

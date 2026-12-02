@@ -5,7 +5,7 @@ import { LessonAudio } from '../components/LessonAudio'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { api, go, pct, plural, prefetch, queryParam, STATUS_LABEL, useApi } from '../lib'
 import { Drawer, Empty, ErrorBox, Icon, Markdown, PageLoading, Spinner, useToast } from '../components/ui'
-import { FlashcardSession, PracticeSession, QuestionCard, type Card, type Question } from '../components/Practice'
+import { FlashcardSession, FlashcardTurn, FlashRecallSummary, PracticeSession, QuestionCard, type Card, type Question } from '../components/Practice'
 
 type TopicData = {
   id: number; name: string; subject: string; subject_id: number; done: boolean; notes: string; ai: boolean
@@ -253,6 +253,7 @@ function Tutor({ topic, aiEnabled, onClose }: { topic: TopicData; aiEnabled: boo
   const [q, setQ] = useState('')
   const [mode, setMode] = useState('passo_a_passo')
   const [useAI, setUseAI] = useState(false)
+  const [personalize,setPersonalize]=useState(true)
   const [busy, setBusy] = useState(false)
   const end = useRef<HTMLDivElement>(null)
   const modes: [string, string][] = [
@@ -268,7 +269,7 @@ function Tutor({ topic, aiEnabled, onClose }: { topic: TopicData; aiEnabled: boo
     setMsgs(m => [...m, { me: true, text }]); setQ(''); setBusy(true)
     try {
       const r = await api<{ answer: string }>('/tutor', {
-        body: { topic_id: topic.id, question: text, mode, history, use_ai: useAI },
+        body: { topic_id: topic.id, question: text, mode, history, use_ai: useAI, personalize },
       })
       setMsgs(m => [...m, { me: false, text: r.answer }])
     } catch (e) {
@@ -294,6 +295,7 @@ function Tutor({ topic, aiEnabled, onClose }: { topic: TopicData; aiEnabled: boo
             Professor com IA (usa créditos)
           </button>}
         </div>
+        <label className="row small"><input type="checkbox" checked={personalize} onChange={e=>setPersonalize(e.target.checked)}/> Adaptar explicação ao meu desempenho neste assunto</label>
         <div className="row wrap" role="group" aria-label="Profundidade da explicação">
           {modes.map(([id, label]) => <button key={id} className="btn btn-sm"
             aria-pressed={mode === id} onClick={() => setMode(id)}
@@ -439,53 +441,42 @@ export function FlashcardLibrary() {
 
 export function ReviewPage({ aiEnabled }: { aiEnabled: boolean }) {
   const { data, error, loading, reload } = useApi<{ items: ReviewItem[] }>('/review')
-  const [i, setI] = useState(0)
-  const [show, setShow] = useState(false)
-  const [answered, setAnswered] = useState(false)
-  const toast = useToast()
   if (loading && !data) return <PageLoading />
   if (error) return <div className="page"><ErrorBox message={error} onRetry={reload} /></div>
-  const items = data?.items || []
-  if (!items.length || i >= items.length) {
-    return (
-      <div className="page narrow stack-lg">
-        <div className="panel"><Empty title={items.length ? 'Revisão concluída' : 'Nada para revisar hoje'} action={<div className="row wrap" style={{justifyContent:'center'}}><a className="btn btn-primary" href="#/flashcards">Estudar flashcards</a><a className="btn" href="#/hoje">Voltar ao início</a></div>}>
-          {items.length ? `Você revisou ${plural(items.length, 'item', 'itens')}. Eles voltam na hora certa.` : 'Questões que você responde e aulas que conclui entram aqui nos dias certos para fixar o conteúdo.'}
-        </Empty></div>
-      </div>
-    )
-  }
-  const it = items[i]
-  const next = () => { setI(i + 1); setShow(false); setAnswered(false) }
-  async function grade(g: number, id: number) {
-    try { await api(`/flashcards/${id}/grade`, { body: { grade: g } }) } catch (e) { toast((e as Error).message, true) }
+  if (!data) return null
+  return <ReviewRun items={data.items} aiEnabled={aiEnabled}/>
+}
+
+function ReviewRun({ items, aiEnabled }: {items: ReviewItem[]; aiEnabled: boolean}) {
+  const [queue,setQueue] = useState(()=>items.map(item=>({item,retry:false})))
+  const [i, setI] = useState(0)
+  const [answered, setAnswered] = useState(false)
+  const [grades,setGrades] = useState<number[]>([])
+  const [reinforced,setReinforced] = useState(0)
+  const [stillHard,setStillHard] = useState(0)
+  if (!queue.length || i >= queue.length) return <div className="page narrow stack-lg">
+    <div className="panel"><Empty title={items.length ? 'Revisão concluída' : 'Nada para revisar hoje'} action={<div className="row wrap" style={{justifyContent:'center'}}><a className="btn btn-primary" href="#/flashcards">Estudar flashcards</a><a className="btn" href="#/hoje">Voltar ao início</a></div>}>
+      {items.length ? `Você revisou ${plural(items.length, 'item', 'itens')}.` : 'Questões que você responde e aulas que conclui entram aqui nos dias certos para fixar o conteúdo.'}
+    </Empty></div>
+    {grades.length>0 && <div className="panel pad stack"><FlashRecallSummary grades={grades}/>{reinforced>0 && <p className="small">{reinforced} cartão(ões) retomado(s). {stillHard>0 ? stillHard+' ainda precisa(m) de reforço. ' : ''}A próxima revisão dos erros permanece agendada.</p>}</div>}
+  </div>
+  const {item:it,retry}=queue[i]
+  const next=()=>{setI(n=>n+1);setAnswered(false)}
+  function grade(g:number) {
+    if (!retry) {
+      setGrades(prev=>[...prev,g])
+      if(g===0) setQueue(prev=>[...prev,{item:it,retry:true}])
+    } else {setReinforced(n=>n+1);if(g<2)setStillHard(n=>n+1)}
     next()
   }
-  return (
-    <div className="page narrow">
-      <div className="page-head"><div><h1>Revisão de hoje</h1><p>{i + 1} de {items.length}</p></div><a className="btn btn-sm" href="#/flashcards">Biblioteca de flashcards</a></div>
-      <div className="progress-steps">{items.map((_, k) => <i key={k} className={k < i ? 'ok' : k === i ? 'now' : ''} />)}</div>
-      {it.type === 'q' ? (
-        <div className="panel pad-lg">
-          <QuestionCard q={it.question} aiEnabled={aiEnabled} context="revisao" onAnswered={() => setAnswered(true)} />
-          {answered && <div className="row" style={{ justifyContent: 'flex-end', marginTop: 16 }}><button className="btn btn-primary" autoFocus onClick={next}>Continuar</button></div>}
-        </div>
-      ) : (
-        <div className="stack">
-          <div className="panel flash">
-            {it.card.subject && <p className="tiny muted" style={{ marginBottom: 12 }}>{it.card.subject}</p>}
-            <p className="front">{it.card.front}</p>
-            {show && <p className="back">{it.card.back}</p>}
-          </div>
-          {!show ? <button className="btn btn-primary btn-lg btn-block" onClick={() => setShow(true)}>Mostrar resposta</button> : (
-            <div className="grade-row">
-              {[['Errei', 'amanhã'], ['Difícil', 'em breve'], ['Bom', 'alguns dias'], ['Fácil', 'mais tarde']].map(([l, s], g) =>
-                <button key={g} className="btn" onClick={() => grade(g, it.card.id)}>{l}<small>{s}</small></button>)}
-            </div>
-          )}
-        </div>
-      )}
-      <p style={{ marginTop: 16 }}><button className="link-btn small" onClick={() => go('/hoje')}>Parar por aqui</button></p>
-    </div>
-  )
+  return <div className="page narrow stack">
+    <div className="page-head"><div><h1>Revisão de hoje</h1><p>{retry ? 'Reforço de cartões errados' : (i+1)+' de '+items.length}</p></div><a className="btn btn-sm" href="#/flashcards">Biblioteca de flashcards</a></div>
+    <div className="progress-steps">{items.map((_,k)=><i key={k} className={k<i?'ok':k===i?'now':''}/>)}</div>
+    <FlashRecallSummary grades={grades}/>
+    {it.type==='q' ? <div className="panel pad-lg">
+      <QuestionCard key={i+'-'+it.question.id} q={it.question} aiEnabled={aiEnabled} context="revisao" onAnswered={()=>setAnswered(true)}/>
+      {answered&&<div className="row" style={{justifyContent:'flex-end',marginTop:16}}><button className="btn btn-primary" autoFocus onClick={next}>Continuar</button></div>}
+    </div> : <FlashcardTurn key={i+'-'+it.card.id} card={it.card} retry={retry} onGrade={grade}/>}
+    <p style={{marginTop:16}}><button className="link-btn small" onClick={()=>go('/hoje')}>Parar por aqui</button></p>
+  </div>
 }

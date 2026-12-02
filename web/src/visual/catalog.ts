@@ -1502,5 +1502,31 @@ export const resources:VisualResource[]=[
     ],
     "tip": "A Daily ocorre durante a Sprint."
   }
+  ,
+  {
+    "id": "linux-mode",
+    "title": "Linux: monte as permissões rwx",
+    "kind": "laboratorio",
+    "topics": [
+      "Sistemas de arquivos, permissões e ACL"
+    ]
+  },
+  {
+    "id": "sql-group",
+    "title": "SQL: filtros, agrupamentos e NULL",
+    "kind": "laboratorio",
+    "topics": [
+      "GROUP BY, HAVING e agregações"
+    ]
+  },
+  {
+    "id": "recovery-targets",
+    "title": "Continuidade: teste RTO e RPO",
+    "kind": "laboratorio",
+    "topics": [
+      "BIA, RTO, RPO e teste de recuperação"
+    ]
+  }
+
 ]
 export function matchingVisuals(name:string){const title=name.split(' · ').pop()?.trim();return resources.filter(r=>r.topics.includes(title||''))}

@@ -92,6 +92,32 @@ def test_flashcard_grading():
     assert r["interval_days"] >= 1
 
 
+def test_flashcard_preview_matches_grade():
+    from datetime import date, timedelta
+    from srs import _plan
+    day = "2026-12-02"
+    assert [_plan(None, g, day)["interval_days"] for g in range(4)] == [1, 1, 2, 4]
+    row = {"ease": 2.5, "interval_days": 2, "reps": 1, "lapses": 0,
+           "last_at": "2026-11-30T10:00:00+00:00", "due": day}
+    assert [_plan(row, g, day)["interval_days"] for g in range(4)] == [1, 3, 6, 9]
+    row["due"] = "2026-12-04"
+    assert _plan(row, 3, day)["unchanged"]
+    assert _plan(row, 0, day)["due"] == "2026-12-03"
+    plan = c.get("/api/trail", headers=ALUNO).get_json()
+    tid = plan["subjects"][0]["topics"][0]["id"]
+    fid = c.get(f"/api/topics/{tid}/flashcards", headers=ALUNO).get_json()["cards"][0]["id"]
+    first = c.get(f"/api/flashcards/{fid}/preview", headers=ALUNO)
+    assert first.status_code == 200
+    preview = first.get_json()
+    assert len(preview["choices"]) == 4
+    assert c.get(f"/api/flashcards/{fid}/preview", headers=ALUNO).get_json() == preview
+    choice = preview["choices"][2]
+    result = c.post(f"/api/flashcards/{fid}/grade", json={"grade": 2}, headers=ALUNO).get_json()
+    assert result["due"] == choice["due"]
+    assert result["interval_days"] == choice["interval_days"]
+    assert c.get("/api/flashcards/999999999/preview", headers=ALUNO).status_code == 404
+
+
 def test_personalized_simulado():
     enroll(ALUNO)
     aid = c.post("/api/simulados/start", json={"n": 20}, headers=ALUNO).get_json()["id"]
@@ -1072,8 +1098,10 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
         ("ufac-2025-analista-ti-tipo1", 60, 5),
         ("ufj-2023-analista-ti-sistemas", 55, 5),
         ("crm-pa-2026-analista-ti-tipo1", 50, 4),
+        ("apiai-2024-assistente-ti", 50, 4),
     ]
-    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5]
+    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0]
+    assert PAPERS[-1]["answer_key"] == "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
     assert PAPERS[0]["answer_key"][0] == "D"
     assert PAPERS[0]["answer_key"][2] == "X"
     assert PAPERS[0]["answer_key"][18] == "X"
@@ -1085,7 +1113,7 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
                x["key_url"].startswith("https://anexos") for x in PAPERS)
     assert c.get("/api/provas-access").status_code == 401
     data = c.get("/api/provas-access", headers=ALUNO).get_json()
-    assert len(data["papers"]) == 4
+    assert len(data["papers"]) == 5
     assert all("answer_key" not in p and "key_url" not in p for p in data["papers"])
     assert all(p["total"] in (50, 55, 60) for p in data["papers"])
 
@@ -1404,7 +1432,8 @@ def test_conexoes_didaticas_e_meta_restante():
     ids = {t["id"] for t in topics}
     from conteudo.associacoes_v2 import ACTIVITIES_V2
     from conteudo.associacoes_v3 import ACTIVITIES_V3
-    activity_ids = {a["id"] for a in ACTIVITIES+ACTIVITIES_V2+ACTIVITIES_V3}
+    from conteudo.associacoes_v4 import ACTIVITIES_V4
+    activity_ids = {a["id"] for a in ACTIVITIES+ACTIVITIES_V2+ACTIVITIES_V3+ACTIVITIES_V4}
     for t in topics:
         links = connections_for(t, topics)
         assert all(x["id"] in ids and x["id"] != t["id"] for x in links["related"])
@@ -1575,13 +1604,15 @@ def test_cristais_vidas_e_diaria():
 def test_associacoes_v3_300_e_variantes():
     from api_associacoes import ALL_ACTIVITIES
     from conteudo.associacoes_v3 import ACTIVITIES_V3
-    assert len(ALL_ACTIVITIES)==300
-    assert len({a["id"] for a in ALL_ACTIVITIES})==300
+    assert len(ALL_ACTIVITIES)==312
+    assert len({a["id"] for a in ALL_ACTIVITIES})==312
     assert len({tuple(tuple(p) for p in a["pairs"]) for a in ACTIVITIES_V3})==228
     enroll(ALUNO)
     catalog=c.get("/api/associacoes",headers=ALUNO).get_json()
     item=next(a for a in catalog["activities"] if a["id"]=="v3-aumento-01")
     original=next(a for a in ACTIVITIES_V3 if a["id"]==item["id"])
+    from conteudo.associacoes_v4 import ACTIVITIES_V4
+    assert len(ACTIVITIES_V4)==12
     answer=[item["right"].index(p[1]) for p in original["pairs"]]
     assert c.post("/api/associacoes/answer",json={"id":item["id"],"answers":answer},headers=ALUNO).get_json()["correct"]
     assert all("solution" not in a and "pairs" not in a for a in catalog["activities"])
@@ -1690,7 +1721,7 @@ def test_access_pratica_avulsa_gabarito_e_isolamento():
     h=ALUNO
     catalog=c.get("/api/provas-access/practice",headers=h)
     assert catalog.status_code==200,catalog.get_json()
-    assert catalog.get_json()["total"]==201
+    assert catalog.get_json()["total"]==251
     p=next(p for p in catalog.get_json()["papers"] if p["slug"]=="crm-pa-2026-analista-ti-tipo1")
     assert "answer_key" not in p and 4 not in p["practice_sections"][0]["numbers"]
     route="/api/provas-access/practice/"+p["slug"]
@@ -1778,6 +1809,81 @@ def test_birigui_pratica_v4():
         for title,url,note in NOTES:
             body=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
             assert note in body and url in body
+
+def test_birigui_pratica_v6():
+    from conteudo.birigui_pratica_v6 import build, NOTES, SOURCE
+    from conteudo.birigui_pratica_v6_seed import seed_birigui_pratica_v6_once
+    from collections import Counter
+    from db import tx
+    rows=build()
+    assert len(rows)==32 and len({q["statement"] for _,q in rows})==32
+    assert len(Counter(title for title,_ in rows))==16
+    assert all(n==2 for n in Counter(title for title,_ in rows).values())
+    assert all(len(set(q["options"]))==len(q["rationales"])==4 and q["explanation"]==q["rationales"]["ABCD".index(q["answer"])] for _,q in rows)
+    assert seed_birigui_pratica_v6_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==32
+        for title,url,note in NOTES:
+            body=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
+            assert note in body
+
+
+def test_birigui_pratica_v5():
+    from conteudo.birigui_pratica_v5 import build, NOTES, SOURCE
+    from conteudo.birigui_pratica_v5_seed import seed_birigui_pratica_v5_once
+    from db import tx
+    from collections import Counter
+    rows=build()
+    assert len(rows)==36 and len(set(q["statement"] for _,q in rows))==36
+    assert len(Counter(title for title,_ in rows))==18
+    assert all(n==2 for n in Counter(title for title,_ in rows).values())
+    assert seed_birigui_pratica_v5_once()["installed"] is False
+    assert all(len(set(q["options"]))==len(q["rationales"])==4 and q["answer"] in "ABCD" for _,q in rows)
+    assert all(q["explanation"]==q["rationales"]["ABCD".index(q["answer"])] for _,q in rows)
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==36
+        for title,url,note in NOTES:
+            body=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
+            assert note in body
+
+def test_adaptive_selection_and_endpoint():
+    from adaptive_exam import select_adaptive
+    import random
+    rows=[{"id":i,"subject_id":1 if i<=6 else 2,"topic_id":i//2} for i in range(1,13)]
+    ids=select_adaptive(rows,{1:1,2:1},8,{1:0,2:0,3:1,7:0},random.Random(1))
+    assert len(ids)==len(set(ids))==8
+    assert sum(i<=6 for i in ids)==4
+    assert 1 in ids or 2 in ids
+    assert 7 in ids
+    assert len(select_adaptive(rows,{1:9,2:1},12,{},random.Random(2)))==12
+    assert select_adaptive([],{},10,{})==[]
+    enroll(ALUNO)
+    response=c.post("/api/simulados/start",json={"n":20,"adaptive":True},headers=ALUNO)
+    assert response.status_code==200
+    attempt=c.get(f"/api/attempts/{response.get_json()['id']}",headers=ALUNO).get_json()
+    assert "adaptativo" in attempt["title"]
+    assert len(attempt["questions"])==20
+    assert len({q["id"] for q in attempt["questions"]})==20
+    assert all("answer" not in q for q in attempt["questions"])
+
+
+def test_birigui_pratica_v7():
+    from conteudo.birigui_pratica_v7 import build, NOTES, SOURCE
+    from conteudo.birigui_pratica_v7_seed import seed_birigui_pratica_v7_once
+    from db import tx
+    rows=build()
+    assert len(rows)==12 and len({q["statement"] for _,q in rows})==12
+    assert len({title for title,_ in rows})==6
+    assert all(len(set(q["options"]))==len(q["rationales"])==4 for _,q in rows)
+    assert seed_birigui_pratica_v7_once()["installed"] is False
+    with tx() as db:
+        assert db.val("SELECT COUNT(*) FROM questions WHERE source=?",(SOURCE,))==12
+        for title,url,note in NOTES:
+            content=db.val("SELECT l.body FROM lessons l JOIN topics t ON t.id=l.topic_id WHERE t.name=?",(title,))
+            assert note in content
+            if url:
+                assert url in content
+
 
 if __name__ == "__main__":
     import inspect
