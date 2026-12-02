@@ -12,7 +12,7 @@ import { FlashcardSession, FlashcardTurn, FlashRecallSummary, PracticeSession, Q
 type TopicData = {
   id: number; name: string; subject: string; subject_id: number; done: boolean; notes: string; ai: boolean
   lesson: { body: string; summary: string; minutes: number; origin: string; editorial_revision?: string; guided?: GuidedLesson | null; source_review?: LessonSourceReview | null; glossary?: GlossaryTerm[]; comparison?: Comparison | null; access_challenge?: AccessCase | null; recall_cards?: {id:number;front:string;back:string}[] } | null
-  stats: { status: string; accuracy: number | null; answered: number; attempts: number; study_days: number; stable_cards: number; next_step: string }
+  stats: { status: string; accuracy: number | null; answered: number; attempts: number; study_days: number; stable_cards: number; next_step: string; first_accuracy?: number | null; practice_events?: number; retained_questions?: number }
   n_questions: number; n_cards: number
   prerequisites?: Prerequisite[]; retention?: Retention
   related?: { id: number; name: string; reason: string }[]
@@ -97,6 +97,8 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
       <div className="row wrap" style={{ marginTop: 10, gap: 8 }}>
         <span className={`chip ${data.stats.status === 'dominado' ? 'ok' : data.stats.status === 'reforco' ? 'bad' : data.stats.status === 'estudando' ? 'ink' : ''}`}>{STATUS_LABEL[data.stats.status]}</span>
         {data.stats.answered > 0 && <span className="chip">{pct(data.stats.accuracy)} de acerto em {data.stats.answered}</span>}
+        {data.stats.first_accuracy!=null&&<span className="chip">{pct(data.stats.first_accuracy)} no primeiro contato</span>}
+        {data.stats.retained_questions!=null&&<span className="chip">{data.stats.retained_questions} questões retidas em dias distintos</span>}
         {data.lesson?.origin === 'ia' && <span className="chip mark">Aula gerada por IA</span>}
         {data.lesson?.editorial_revision && <span className="sr">Conteúdo revisado editorialmente</span>}
         {data.lesson && <button className="btn btn-sm" style={{ marginLeft: 'auto' }} onClick={() => setTutor(true)}><Icon name="chat" /> Guia de dúvidas</button>}
@@ -111,6 +113,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
           </div>
         </div>
       )}
+      {data.stats.practice_events!=null&&<p className="small muted">Evidência: {data.stats.practice_events} combinações de questão e dia, em {data.stats.study_days} dias. Repetições no mesmo dia não aumentam esse indicador.</p>}
       {data.stats.next_step && data.stats.status !== 'dominado' && (
         <p className="small muted" style={{ marginTop: 12, marginBottom: 6 }}>
           <strong>Próximo passo:</strong> {data.stats.next_step}
