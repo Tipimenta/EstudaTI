@@ -504,6 +504,38 @@ def save_question_notebook(qid: int):
         row=db.one("SELECT favorite,notes FROM question_notes WHERE user_id=? AND question_id=?",(uid,qid))
     return {"favorite":bool(row["favorite"]),"notes":row["notes"]}
 
+@bp.get("/practice/coverage")
+@login_required
+def practice_coverage():
+    """Cobertura observável do edital ativo; não certifica qualidade pedagógica."""
+    from conteudo.aulas_guiadas import guide_for
+    uid=g.user["id"]
+    with tx() as db:
+        e=active_enrollment(db,uid)
+        subjects=planner.role_structure(db,e["role_id"])
+        counts=db.q("""SELECT q.topic_id,COUNT(*) AS total,
+            SUM(CASE WHEN q.origin='oficial' THEN 1 ELSE 0 END) AS official
+            FROM questions q WHERE q.status='publicada' AND q.answer<>'X'
+            AND EXISTS (SELECT 1 FROM role_topics rt WHERE rt.role_id=? AND rt.topic_id=q.topic_id)
+            GROUP BY q.topic_id""",(e["role_id"],))
+    by_topic={r["topic_id"]:r for r in counts}
+    rows=[]
+    for subject in subjects:
+        for t in subject["topics"]:
+            n=by_topic.get(t["id"],{})
+            rows.append({"topic_id":t["id"],"topic":t["name"],"subject":subject["name"],
+                "subject_id":subject["id"],"lesson":bool(t["has_lesson"]),
+                "guided":bool(t["has_lesson"] and guide_for(t["name"])),
+                "questions":int(n.get("total",0)),"official":int(n.get("official",0) or 0),
+                "cards":int(t["n_cards"])})
+    rows.sort(key=lambda t:(t["lesson"],t["questions"],t["guided"],t["cards"],t["topic"]))
+    return {"total":len(rows),"without_lesson":sum(not t["lesson"] for t in rows),
+        "without_guide":sum(t["lesson"] and not t["guided"] for t in rows),
+        "without_questions":sum(t["questions"]==0 for t in rows),
+        "few_questions":sum(0<t["questions"]<5 for t in rows),
+        "without_cards":sum(t["cards"]==0 for t in rows),"topics":rows}
+
+
 @bp.get("/practice/error-notebook")
 @login_required
 def error_notebook():
@@ -605,11 +637,22 @@ def practice():
         rows=[r for r in rows if errors.get(r["id"],0)>=minimum]
         rows.sort(key=lambda r:(bool(last[r["id"]][0]),-errors[r["id"]],last[r["id"]][1]))
     elif mode == "inteligente":
+        # Prioriza evidências pessoais, não dificuldade presumida da banca.
+        topic_ids=sorted({r["topic_id"] for r in rows})
+        with tx() as db:
+            evidence=planner.topic_stats(db,uid,topic_ids)
+            due={r["item_id"] for r in db.q(
+                "SELECT item_id FROM reviews WHERE user_id=? AND item_type='q' AND due<=?",
+                (uid,today()))}
         def prio(r):
-            if r["id"] not in last:
-                return (0, "")
-            ok, at = last[r["id"]]
-            return (1 if not ok else 2, at)
+            qid=r["id"]
+            state=evidence[r["topic_id"]]
+            ok,at=last.get(qid,(None,""))
+            weak=state["status"]=="reforco"
+            # Revisões vencidas, erros, questões novas em temas frágeis,
+            # demais inéditas e, por último, acertos sem revisão vencida.
+            band=0 if qid in due else 1 if ok==0 else 2 if ok is None and weak else 3 if ok is None else 4
+            return (band,0 if weak else 1,state["accuracy"] if state["accuracy"] is not None else 0.5,at or "")
         rows.sort(key=prio)
     total = len(rows)
     return {"questions": [q_public(r) for r in rows[:limit]], "available": total}
