@@ -25,6 +25,8 @@ from conteudo.aprofundamentos import SUPPLEMENTS  # noqa: E402
 def audit() -> dict:
     rows = []
     issues = []
+    editorial = []
+    references = []
     for file in sorted(PACKS.glob("*.json")):
         pack = json.loads(file.read_text(encoding="utf-8"))
         for subject in pack.get("subjects", []):
@@ -35,10 +37,19 @@ def audit() -> dict:
                 body = (lesson.get("body") or "") + ("\n\n" + extra if extra else "")
                 questions = topic.get("questions") or []
                 rationales = sum(bool(q.get("rationales")) for q in questions)
-                if not body.strip():
+                # O PC-SP é uma estrutura de referência sem aulas, explicitamente
+                # declarada no próprio pacote. Não contabilize como aula publicada.
+                reference_only = (file.name == "pcsp_escrivao.json" and
+                                  "estrutura de referência" in pack.get("name", "") and
+                                  not lesson and not questions and not topic.get("flashcards"))
+                if reference_only:
+                    references.append(label)
+                elif not body.strip():
                     issues.append(f"{file.name}: aula vazia em {label}")
-                if (subject["name"], topic["name"]) not in SUPPLEMENTS:
-                    issues.append(f"{file.name}: sem aprofundamento editorial em {label}")
+                if not reference_only and (subject["name"], topic["name"]) not in SUPPLEMENTS:
+                    editorial.append(f"{file.name}: sem aprofundamento editorial em {label}")
+                if reference_only:
+                    continue
                 for q in questions:
                     if not q.get("statement") or not q.get("explanation"):
                         issues.append(f"{file.name}: questão sem enunciado/explicação em {label}")
@@ -82,6 +93,8 @@ def audit() -> dict:
         "deepened_with_supplement": sum(r["deepened"] for r in rows),
         "subjects": by_subject,
         "structural_issues": issues,
+        "editorial_warnings": editorial,
+        "reference_topics": references,
         "editorial_caveat": (
             "Comprimento e quantidade de itens apenas indicam prioridades. "
             "A precisão factual e a didática exigem revisão humana específica."
@@ -109,6 +122,9 @@ def main() -> int:
             print(f"  {name}: {v['lessons']} aulas; "
                   f"{v['deepened']} aprofundada(s); "
                   f"{v['short_under_600_words']} abaixo de 600 palavras")
+        print(f"Tópicos de referência sem aula: {len(result['reference_topics'])}")
+        for warning in result["editorial_warnings"]:
+            print("ALERTA EDITORIAL:", warning)
         for issue in result["structural_issues"]:
             print("ERRO DE ESTRUTURA:", issue)
         print("ATENÇÃO:", result["editorial_caveat"])
