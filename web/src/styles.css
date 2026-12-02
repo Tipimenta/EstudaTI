@@ -554,3 +554,45 @@ h2 { font-size:1.35rem; } h3 { font-size:1.09rem; }
 .grade-row .flash-grade.easy { color: #166534; background: #e8f8ed; border-color: #8ec8a0; }
 .grade-row .flash-grade:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 .flash-recall-meter { width: 100%; height: 8px; accent-color: #16803d; }
+
+
+/* Aula guiada — leitura mobile-first; teoria original continua integral. */
+.guided-lesson { margin: 0 0 24px; font-size: var(--reading-size, 18px); line-height: 1.65; gap: 14px; }
+.guided-block { border: 1px solid var(--line); border-radius: var(--r); padding: clamp(14px, 3.5vw, 22px); min-width: 0; overflow-wrap: anywhere; }
+.guided-block h2 { font-size: 1.2em; line-height: 1.3; margin: 5px 0 10px; }
+.guided-block h3 { font-size: 1em; margin: 16px 0 5px; }
+.guided-block p { margin: 0 0 12px; }
+.guided-block p:last-child { margin-bottom: 0; }
+.guided-kicker { font-size: .74em; font-weight: 700; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.guided-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.guided-steps li { display: flex; align-items: flex-start; gap: 10px; }
+.guided-steps li > span { display: grid; place-items: center; border: 1px solid var(--line-strong); background: var(--sunken); border-radius: 50%; flex: 0 0 28px; height: 28px; font-size: .82em; font-weight: 700; }
+.guided-steps li > div { min-width: 0; flex: 1; }
+.guided-trap { border-left: 4px solid var(--mark); }
+.guided-solution { padding: 12px; background: var(--sunken); border-radius: var(--r); margin-top: 12px !important; }
+.guided-depth { padding: 14px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.guided-depth p { margin: 6px 0 0; }
+.lesson-index { border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; margin: 18px 0; }
+.lesson-index summary { cursor: pointer; font-weight: 700; }
+.lesson-index nav { display: grid; margin-top: 10px; }
+.lesson-index nav button { border: 0; background: transparent; text-align: left; color: var(--text); padding: 10px 4px; line-height: 1.4; cursor: pointer; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.lesson-index nav button.index-sub { padding-left: 20px; color: var(--muted); }
+.reader-source h2, .reader-source h3 { scroll-margin-top: 100px; }
+.reader-source .lesson { overflow-wrap: anywhere; }
+.reader-source .lesson pre { overflow-wrap: normal; }
+@media (max-width: 520px) { .guided-block .btn { white-space: normal; width: 100%; } .guided-block h2 { font-size: 1.15em; } }
+
+
+/* Leitura em blocos sem ocultar nenhuma seção da fonte. */
+.lesson-format { margin: 20px 0 12px; gap: 8px; }
+.lesson-section { border: 1px solid var(--line); border-radius: var(--r); padding: clamp(14px, 3vw, 24px); margin-bottom: 14px; min-width: 0; }
+.lesson-section .lesson { max-width: none; }
+.lesson-section .lesson > :last-child { margin-bottom: 0; }
+.section-kind { display: block; font-size: .75rem; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+.lesson-section-trap { border-left: 4px solid var(--mark); }
+.lesson-section-example { border-left: 4px solid var(--ink); }
+.lesson-section-review { border-left: 4px solid var(--ok); }
+.lesson-section-depth { border-style: dashed; }
+.lesson-section .lesson h2 { font-size: 1.24em; }
+.lesson-section .lesson h3 { font-size: 1.1em; }
+.reader-source + .guided-block { margin-top: 20px; }

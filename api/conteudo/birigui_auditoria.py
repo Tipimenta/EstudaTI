@@ -106,7 +106,8 @@ def audit_items(db, role_id: int) -> dict:
     from .birigui_atualidades_v1 import ROWS
     editorial={name:{"date":"2026-12-01","source":url,"kind":"tecnologia/legislação"} for name,code,url,note in NOTES}
     editorial.update({r["topic"]:{"date":"2026-12-01","source":r["url"],"kind":"atualidades"} for r in ROWS})
-    inventory=[{"id":r["id"],"name":r["topic"],"subject":r["subject"],"questions":r["questions"],"reasoned":r["reasoned"],"has_lesson":bool(r["content_chars"]),"review":editorial.get(r["topic"])} for r in rows]
+    from .aulas_guiadas import guide_for
+    inventory=[{"id":r["id"],"name":r["topic"],"subject":r["subject"],"questions":r["questions"],"reasoned":r["reasoned"],"has_lesson":bool(r["content_chars"]),"guided":bool(r["content_chars"] and guide_for(r["topic"])),"review":editorial.get(r["topic"])} for r in rows]
     inventory.sort(key=lambda r:(r["questions"],r["subject"],r["name"]))
     sections = []
     for area, items in OFFICIAL_SECTIONS.items():
@@ -141,7 +142,9 @@ def audit_items(db, role_id: int) -> dict:
         sections.append(section)
     all_items = [item for section in sections for item in section["items"]]
     return {
-        "sections": sections, "total": len(all_items), "inventory":inventory, "under_15":sum(x["questions"]<15 for x in inventory),
+        "sections": sections, "total": len(all_items), "inventory":inventory,
+        "guided_lessons":sum(t["guided"] for t in inventory),
+        "published_lessons":sum(t["has_lesson"] for t in inventory), "under_15":sum(x["questions"]<15 for x in inventory),
         "without_material": sum(it["urgency"] == "alta" for it in all_items),
         "needs_questions": sum(it["urgency"] == "media" for it in all_items),
         "notice": "Diagnóstico preliminar de títulos e contagens. Não atesta cobertura "
