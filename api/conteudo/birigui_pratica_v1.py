@@ -894,7 +894,7 @@ def build():
         add(M+"Polinômios",f"Resto de P(x)=x²+2x+{k} dividido por x−2?",k+8,f"P(2)=4+4+{k}.",[(k,"Avaliou em zero."),(k+3,"Avaliou em um."),(k+4,"Omitiu termo.")])
         add(M+"Progressões aritmética e geométrica",f"PA com primeiro termo {k} e razão 3. Qual o 8º termo?",k+21,"a₈=a₁+7r.",[(k+24,"Usou oito intervalos."),(k+3,"Segundo termo."),(k+18,"Seis intervalos.")])
         add(M+"Conjuntos: pertinência, inclusão e operações",f"{k+20} pessoas usam A, {k+15} usam B e {k} ambos. Quantas usam ao menos um?",k+35,f"|A∪B|={k+20}+{k+15}−{k}.",[(2*k+35,"Contou interseção duas vezes."),(35,"Subtraiu interseção duas vezes."),(k,"Só interseção.")])
-        add(M+"Geometria plana e espacial",f"Reservatório retangular mede {k} m × 3 m × 2 m. Volume?",f"{6*k} m³",f"{k}×3×2.",[(f"{3*k} m³","Ignorou altura."),(f"{2*k} m³","Ignorou largura."),(f"{k+5} m³","Somou dimensões.")])
+        add(M+"Geometria plana e espacial",f"Reservatório retangular mede {k} m × 3 m × 2 m. Volume?",f"{6*k} m³",f"{k}×3×2.",[(f"{3*k} m³","Ignorou altura."),(f"{2*k} m³","Ignorou largura."),(f"{6*(k+1)} m³","Usou comprimento uma unidade maior que o informado.")])
         # razões trigonométricas com triângulos não semelhantes entre variantes
         a,b=k,k+1
         add(M+"Trigonometria",f"Triângulo retângulo: cateto oposto a θ = {a} cm e adjacente = {b} cm. Qual tg θ?",str(Fraction(a,b)),"Tangente = oposto/adjacente.",[(str(Fraction(b,a)),"Razão inversa."),("1","Catetos não são iguais."),(str(Fraction(a,a+b)),"Soma dos catetos não é denominador da tangente.")])
