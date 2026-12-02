@@ -2957,6 +2957,40 @@ def test_v69_revisao_didatica_24_aulas_preserva_conteudo():
         db.rollback()
 
 
+def test_v70_portugues_revisao_didatica_toda_trilha():
+    from conteudo.portugues_clareza_v70 import PATCHES,repair,seed_portugues_clareza_v70_once
+    from conteudo.birigui_access_spec import ROLE
+    from db import tx
+    assert len(PATCHES)==len({p["title"] for p in PATCHES})==39
+    assert seed_portugues_clareza_v70_once()["installed"] is False
+    with tx() as db:
+        rid=db.val("SELECT r.id FROM roles r JOIN exams e ON e.id=r.exam_id WHERE r.name=? AND e.org=?",
+                   (ROLE,"Prefeitura de Birigui/SP"))
+        rows=db.q("""SELECT t.name,l.id,l.body FROM role_topics rt JOIN topics t ON t.id=rt.topic_id
+                     JOIN subjects s ON s.id=t.subject_id JOIN lessons l ON l.topic_id=t.id
+                     WHERE rt.role_id=? AND s.name='Língua Portuguesa' AND l.status='publicado'""",(rid,))
+        by_title={r["name"]:r for r in rows}
+        assert set(by_title)=={p["title"] for p in PATCHES}
+        for p in PATCHES:
+            row=by_title[p["title"]]
+            assert row["body"].count(p["new"])==1,p["title"]
+            assert p["old"] not in row["body"],p["title"]
+            assert len(p["new"])>=250 and "\n\n" in p["new"]
+        stats=repair(db)
+        assert stats=={"updated":0,"already_reviewed":39,"missing_or_changed":0}
+        p=PATCHES[0]
+        row=by_title[p["title"]]
+        original=row["body"].replace(p["new"],p["old"],1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(original,row["id"]))
+        assert repair(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==row["body"]
+        customized=original.replace(p["old"],"Explicação personalizada pelo professor.",1)
+        db.x("UPDATE lessons SET body=? WHERE id=?",(customized,row["id"]))
+        assert repair(db)["missing_or_changed"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(row["id"],))==customized
+        db.rollback()
+
+
 if __name__ == "__main__":
     import inspect
 
