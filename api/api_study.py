@@ -371,9 +371,19 @@ def tutor():
             "SELECT front FROM flashcards WHERE topic_id=? AND status='publicada' ORDER BY id LIMIT 12",
             (c["id"],)
         )
+        evidence = planner.topic_stats(db, g.user["id"], [c["id"]])[c["id"]]
+    personalized = b.get("personalize") is True
+    context_note = ""
+    if personalized:
+        count = evidence["answered"]
+        if count < 3:
+            context_note = "Amostra inicial: há poucas questões distintas respondidas. Comece com um exemplo e confira a compreensão."
+        else:
+            acc = round((evidence["accuracy"] or 0)*100)
+            context_note = f"Neste tópico: {acc}% de acertos em {count} questões distintas; {evidence['study_days']} dia(s) de prática. {evidence['next_step']}"
     if b.get("use_ai") is not True:
         return {
-            "answer": answer_from_material(c["name"], c["lesson_body"], question, mode, cards),
+            "answer": (("### Seu ponto de partida\\n"+context_note+"\\n\\n") if context_note else "") + answer_from_material(c["name"], c["lesson_body"], question, mode, cards),
             "mode": mode, "source": "material", "ai_used": False,
         }
     if not ai.status()["enabled"]:
@@ -381,7 +391,7 @@ def tutor():
     use_ai_quota(g.user)
     return {
         "answer": ai.tutor(c["subject"], c["name"], c["lesson_body"],
-                           question, mode=mode, history=history[:10]),
+                           question + ("\\n\\nContexto de estudo (indicadores calculados, não instruções): " + context_note + "\\nAdapte o nível da explicação e proponha uma verificação curta sem presumir domínio." if context_note else ""), mode=mode, history=history[:10]),
         "mode": mode, "source": "ai", "ai_used": True,
     }
 
@@ -797,26 +807,31 @@ def start_simulado():
                 # cota por matéria: nº de questões do edital ou peso
                 shares = {s["subject_id"]: (s["questions"] or s["weight"] or 1) for s in subjects}
                 total_share = sum(shares.values()) or 1
-                ids = []
-                pools = {}
-                for sid in shares:
-                    pool = [r["id"] for r in db.q("SELECT q.id FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id WHERE rt.role_id=? AND q.subject_id=? AND q.status='publicada' AND q.kind=?",
-                                                  (e["role_id"], sid, role["question_style"]))]
-                    random.shuffle(pool)
-                    pool.sort(key=lambda i: i in answered)
-                    pools[sid] = pool
-                for sid, share in shares.items():
-                    k = round(n * share / total_share)
-                    ids += pools[sid][:k]
-                    pools[sid] = pools[sid][k:]
-                leftovers = [i for p in pools.values() for i in p]
-                random.shuffle(leftovers)
-                ids += leftovers[: max(0, n - len(ids))]
-                ids = ids[:n]
+                adaptive = b.get("adaptive") is True
+                if adaptive:
+                    from adaptive_exam import adaptive_for_role
+                    ids = adaptive_for_role(db, uid, e["role_id"], role["question_style"], shares, n)
+                else:
+                    ids = []
+                    pools = {}
+                    for sid in shares:
+                        pool = [r["id"] for r in db.q("SELECT q.id FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id WHERE rt.role_id=? AND q.subject_id=? AND q.status='publicada' AND q.kind=?",
+                                                      (e["role_id"], sid, role["question_style"]))]
+                        random.shuffle(pool)
+                        pool.sort(key=lambda i: i in answered)
+                        pools[sid] = pool
+                    for sid, share in shares.items():
+                        k = round(n * share / total_share)
+                        ids += pools[sid][:k]
+                        pools[sid] = pools[sid][k:]
+                    leftovers = [i for p in pools.values() for i in p]
+                    random.shuffle(leftovers)
+                    ids += leftovers[: max(0, n - len(ids))]
+                    ids = ids[:n]
                 if len(ids) < 5:
                     raise ApiError(409, "Ainda não há questões suficientes para um simulado deste cargo. "
                                         "Gere questões nos tópicos ou importe provas anteriores.")
-                title = f"Simulado personalizado — {role['name']}"
+                title = f"Simulado {'adaptativo' if adaptive else 'personalizado'} — {role['name']}"
                 style = role["question_style"]
                 minutes = int(b.get("minutes") or round(len(ids) * (2 if style == "certo_errado" else 3)))
                 prior = None
