@@ -148,7 +148,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
           <details className="panel pad disclosure" style={{marginBottom:12}}><summary>Resumo e ferramentas de leitura</summary><div className="stack"><Markdown text={data.lesson.summary||"Resumo ainda não cadastrado."}/><div className="row wrap"><button className="btn btn-sm" disabled={savingFavorite} onClick={()=>bookmark("")}>Favoritar aula</button><button className="btn btn-sm" disabled={savingFavorite} onClick={saveForOffline}>Salvar offline</button><a className="btn btn-sm" href="#/biblioteca">Biblioteca</a><a className="btn btn-sm" href={"#/mapa?topico="+id}>Mapa de conhecimento</a>{data.n_cards>0&&data.n_questions>0&&<a className="btn btn-sm" href={"#/missao?topico="+id}>Missão guiada</a>}</div></div></details>
           <div ref={articleRef} className="reader-article" style={{ '--reading-size': `${size}px` } as CSSProperties}>
             {data.lesson.body.includes('### 1. Comece aqui:')?<>
-            <LessonText key={id} body={data.lesson.body} topicId={id} userId={userId} cards={data.lesson.recall_cards}/>
+            <LessonText key={id} body={data.lesson.body} topicId={id}/>
               <details className="panel pad disclosure"><summary>Materiais complementares da aula</summary><div className="stack" style={{marginTop:12}}>
             <LessonToolkit key={'tools-'+id} guide={data.lesson.guided} glossary={data.lesson.glossary} comparison={data.lesson.comparison} prerequisites={data.prerequisites} retention={data.retention} onReview={()=>{setTab('flashcards');window.scrollTo({top:0})}}/>
             {data.lesson.guided&&<GuidedIntro key={id} guide={data.lesson.guided}/>} 
@@ -161,7 +161,7 @@ export function TopicPage({ id, userId }: { id: number; userId: number }) {
             {data.lesson.guided&&<GuidedIntro key={id} guide={data.lesson.guided}/>} 
             <LessonVisual key={id} name={data.name}/>
             {data.lesson.source_review&&<SourceReview key={'source-'+id} review={data.lesson.source_review}/>}
-            <LessonText key={id} body={data.lesson.body} topicId={id} userId={userId} cards={data.lesson.recall_cards}/>
+            <LessonText key={id} body={data.lesson.body} topicId={id}/>
 
             </>}
             {data.lesson.access_challenge&&<AccessChallenge key={'access-'+id} exercise={data.lesson.access_challenge}/>}
