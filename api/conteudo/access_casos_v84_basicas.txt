@@ -1,0 +1,108 @@
+# Língua Portuguesa|Concordância verbal: sujeito composto e impessoalidade|EDITAL P1
+**Descubra primeiro se o verbo tem sujeito.** Na norma-padrão, haver no sentido de existir ou ocorrer é impessoal e fica na terceira pessoa do singular; fazer indicando tempo decorrido também. Quando esses verbos impessoais integram locução, a impessoalidade alcança o auxiliar: "deve haver" e "vai fazer". Com existir, ocorrer e faltar, identifique o sujeito e faça a concordância. Em "faltam duas assinaturas", duas assinaturas é sujeito posposto.
+
+**Exemplo resolvido:** "Fazem dois meses que haviam falhas no sistema; hoje ainda existe pendências." Corrija para "Faz dois meses que havia falhas no sistema; hoje ainda existem pendências." Fazer indica tempo, haver indica existência, e existir possui sujeito plural. Compare: "Os técnicos haviam analisado os arquivos" é correto porque haver é auxiliar de analisado e tem sujeito plural; não aplique a regra de impessoalidade a qualquer uso de haver.
+? Avalie a concordância em I. "Devem existir registros duplicados." II. "Devem haver registros duplicados." III. "Faz três semanas que faltam assinaturas." Qual conjunto contém apenas as frases corretas?
++ I e III, apenas.|Existir e faltar concordam com seus sujeitos plurais; fazer temporal permanece singular. II exige deve haver.
+- I e II, apenas.|II utiliza haver existencial incorretamente no plural e III tem fazer temporal no singular correto.
+- II e III, apenas.|A locução devem haver está incorreta; I está correta porque existir tem sujeito.
+- I, II e III.|O auxiliar de haver existencial deve permanecer no singular, por impessoalidade.
+# Língua Portuguesa|Sintaxe · Predicação verbal e complementos|EDITAL P1
+**Analise o verbo no contexto.** Um verbo transitivo direto pede complemento sem preposição obrigatória; o indireto pede complemento ligado por preposição exigida; o direto e indireto admite os dois complementos. Um verbo de ligação conecta o sujeito a um predicativo. Uma mesma forma verbal pode mudar de predicação conforme o sentido. Adjuntos indicam circunstâncias e não devem ser confundidos automaticamente com objetos.
+
+**Exemplo resolvido:** Em "A técnica entregou o relatório ao diretor ontem", entregou é transitivo direto e indireto; o relatório é objeto direto, ao diretor é objeto indireto e ontem é adjunto adverbial de tempo. Em "A técnica permaneceu calma", calma caracteriza o sujeito e permaneceu atua como verbo de ligação. Compare com "A técnica permaneceu no escritório": no escritório indica localização; não classifique o verbo sem ler o contexto.
+? Em "A chefia encaminhou aos analistas as instruções durante a reunião", qual é a análise adequada?
++ As instruções é objeto direto; aos analistas, objeto indireto; durante a reunião, adjunto adverbial.|Encaminhar algo a alguém exige os dois complementos; a última expressão informa o momento.
+- Aos analistas é objeto direto; as instruções é sujeito; durante a reunião é predicativo.|A preposição marca o destinatário e o sujeito explícito é a chefia, não as instruções.
+- As instruções é objeto indireto; aos analistas é adjunto de lugar.|O conteúdo encaminhado é objeto direto; aos analistas indica o destinatário exigido pelo verbo.
+- Encaminhou é verbo de ligação e as instruções é predicativo.|Encaminhar expressa ação com complementos, e não liga o sujeito a uma característica.
+# Língua Portuguesa|ACCESS 2027: Português · Figuras de linguagem e denotação/conotação|EDITAL P1
+**Separe o sentido literal do efeito produzido pela expressão.** Metáfora aproxima conceitos por semelhança implícita; comparação explicita a aproximação com termos como "como"; metonímia substitui um termo por outro relacionado, por exemplo autor pela obra; personificação atribui traço humano ao não humano. A hipérbole é exagero expressivo e a ironia depende do contraste contextual entre o que se diz e o que se pretende comunicar.
+
+**Exemplo resolvido:** "O sistema virou um labirinto" usa metáfora para indicar dificuldade de navegação, não a construção física de um labirinto. "O sistema é como um labirinto" torna explícita a comparação. "A equipe leu Machado de Assis" usa metonímia: leu textos do autor. As figuras dependem do trecho; identifique a relação sem inventar intenções que o texto não sustenta.
+? Qual alternativa apresenta metonímia, por substituir a produção por quem a produziu?
++ Durante o estudo, a turma leu Clarice Lispector.|O nome da autora representa suas obras; é uma relação de contiguidade, não de semelhança.
+- A agenda da equipe era um campo minado.|A expressão compara implicitamente dificuldades a um campo minado, constituindo metáfora.
+- O vento sussurrou pela janela.|Atribui comportamento humano ao vento, configurando personificação.
+- O atendimento demorou uma eternidade.|Exagera a duração para produzir impacto expressivo, caracterizando hipérbole.
+# Língua Portuguesa|Compreensão textual · Texto verbal, não verbal e multimodal|EDITAL P1
+**Leia a interação entre os componentes, não somente a legenda.** Linguagem verbal usa palavras; não verbal utiliza elementos como imagens, cores, formas e símbolos; textos multimodais combinam modalidades. Em tabelas e gráficos, títulos, unidades, escalas e legendas delimitam o significado. A imagem pode reforçar, completar ou contradizer uma frase. Verifique se o dado apresentado prova realmente a conclusão anunciada.
+
+**Exemplo resolvido:** Um cartaz hipotético diz "Atendimento melhorou muito". Ao lado, duas barras com eixo truncado começam em 90 e representam 96 e 98 atendimentos. Visualmente a diferença parece grande; numericamente houve aumento de 2 unidades, cerca de 2,08% sobre 96. O gráfico informa volume, não necessariamente tempo ou qualidade. A interpretação crítica distingue a mensagem persuasiva da medida efetivamente exibida.
+? Uma campanha exibe a frase "Reduzimos o tempo de espera pela metade". O gráfico mostra apenas o número de atendimentos: 100 no mês A e 200 no mês B. Qual interpretação é sustentada?
++ O gráfico mostra aumento da quantidade atendida; não comprova a redução do tempo de espera.|A medida visual é volume de atendimentos, diferente da duração média ou individual da espera.
+- O gráfico comprova que cada cidadão esperou exatamente metade do tempo.|As barras não apresentam tempos de espera nem dados de cada cidadão.
+- A frase é conclusiva porque qualquer aumento de volume implica redução proporcional do tempo.|Não existe essa relação necessária; demanda e capacidade podem variar independentemente.
+- A linguagem visual torna dispensáveis unidades e legenda em qualquer gráfico.|Sem identificar o que as barras medem, o leitor pode atribuir sentido incorreto aos dados.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Progressões aritmética e geométrica|EDITAL M15
+**Verifique se a variação é uma diferença ou uma razão.** Na PA, a diferença r entre termos consecutivos é constante: a_n=a_1+(n−1)r e a soma é n(a_1+a_n)/2. Na PG, a razão q é constante: a_n=a_1×q^(n−1) e S_n=a_1(q^n−1)/(q−1), se q≠1. Se q=1, a soma é n×a_1. Identifique também se o enunciado pede um termo isolado ou o total acumulado.
+
+**Exemplo resolvido:** Uma fila hipotética recebe 20 chamados no primeiro dia e 5 a mais em cada dia seguinte, por 6 dias. A sexta quantidade é 20+5×5=45; o total é 6×(20+45)/2=195. Se começasse com 20 e dobrasse diariamente, em 6 dias o último seria 640 e o total 1260, uma PG. Confundir aumento fixo com percentual muda completamente a projeção.
+? Em 5 rodadas de teste, foram processados 12 registros na primeira e o dobro de registros da rodada anterior em cada seguinte, sem repetição entre as rodadas. Quantos registros foram processados ao todo?
++ 372|A soma é 12(2^5−1)/(2−1)=372; são 12+24+48+96+192.
+- 192|É apenas a quantidade da quinta rodada, não a soma de todas as rodadas.
+- 384|Usa 12×2^5, que representa a sexta rodada, e não a soma das cinco anteriores.
+- 180|Resulta de tratar o crescimento como PA de razão 12, contrariando a duplicação sucessiva.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Polinômios|EDITAL M13
+**Aplique avaliação e fatoração em conjunto.** O resto da divisão de P(x) por x−a é P(a). Se P(a)=0, então x−a é fator do polinômio. Atenção ao sinal: dividir por x+3 equivale a dividir por x−(−3), portanto avalie em −3. Para conhecer o quociente, é necessária a divisão ou outra fatoração; saber o resto sozinho não fornece todos os seus coeficientes.
+
+**Exemplo resolvido:** P(x)=x³−4x+3. Como P(1)=1−4+3=0, x−1 é fator. Pela divisão, P(x)=(x−1)(x²+x−3). Já P(−1)=−1+4+3=6, então o resto na divisão por x+1 é 6. Faça a substituição com parênteses para preservar os sinais das potências.
+? Se P(x)=2x³+3x²−5x+4, qual é o resto na divisão de P(x) por x+2?
++ 10|Avalie P(−2)=2(−8)+3(4)−5(−2)+4=−16+12+10+4=10.
+- 22|Esse é o resultado de P(2), ponto associado ao divisor x−2, não x+2.
+- −14|Desconsidera a contribuição positiva de termos após a substituição do número negativo.
+- 0|O resto não é zero, pois −2 não é raiz do polinômio apresentado.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Geometria analítica|EDITAL M4
+**Traduza informações geométricas em diferenças de coordenadas.** Entre A(x₁,y₁) e B(x₂,y₂), a distância é a raiz de (x₂−x₁)²+(y₂−y₁)². O ponto médio usa a média de cada coordenada. O coeficiente angular é (y₂−y₁)/(x₂−x₁), se o denominador não for zero. Uma reta vertical não possui coeficiente angular finito; para retas não verticais perpendiculares, quando ambos os coeficientes são definidos e não nulos, seu produto vale −1.
+
+**Exemplo resolvido:** A(−2,1) e B(4,9). O ponto médio é (1,5); a distância é √(6²+8²)=10; o coeficiente angular é 8/6=4/3. A reta perpendicular não vertical tem inclinação −3/4. Os cálculos representam propriedades diferentes: média localiza o meio, Pitágoras fornece comprimento, razão fornece direção.
+? Dois pontos de um mapa cartesiano estão em A(1,−2) e B(7,6). Qual é a distância entre A e B e qual o ponto médio do segmento?
++ 10 e (4,2).|As diferenças são 6 e 8; √(36+64)=10. As médias são (1+7)/2=4 e (−2+6)/2=2.
+- 14 e (4,2).|A soma das diferenças 6+8 não corresponde à distância euclidiana solicitada.
+- 10 e (3,4).|As coordenadas dadas são metades das diferenças, não as médias das coordenadas originais.
+- 100 e (8,4).|100 é o quadrado da distância; (8,4) resulta de somar as coordenadas sem dividir por dois.
+# Raciocínio Lógico|Conjuntos · Operações, diagramas e inclusão-exclusão|EDITAL M16
+**Para três conjuntos, corrija as sobreposições sucessivamente.** A fórmula |A∪B∪C|=|A|+|B|+|C|−|A∩B|−|A∩C|−|B∩C|+|A∩B∩C| conta cada elemento uma vez. As três interseções aos pares normalmente incluem a tripla. Quem pertence a exatamente dois conjuntos exige subtrair as ocorrências da tripla nas três interseções. O complemento é calculado em relação ao universo indicado.
+
+**Exemplo resolvido:** Num grupo de 50 pessoas, 24 usam A, 20 usam B e 18 usam C; 10 usam A e B, 8 A e C, 7 B e C, e 4 os três. A união é 24+20+18−10−8−7+4=41. Nove não usam nenhum. Exatamente dois: (10−4)+(8−4)+(7−4)=13. Desenhar o centro do diagrama primeiro evita contabilizar quem usa os três como se usasse exatamente dois.
+? Entre 60 candidatos, 30 estudam A, 26 B, 20 C, 12 A e B, 10 A e C, 8 B e C, e 5 os três. As interseções aos pares incluem a tripla. Quantos estudam ao menos uma dessas matérias?
++ 51|Pelo princípio de inclusão-exclusão, a união é 30+26+20−12−10−8+5=51 candidatos.
+- 46|Subtrai as três interseções aos pares, mas esquece de recolocar a interseção tripla.
+- 56|Adiciona a interseção tripla duas vezes, contando alguns candidatos indevidamente.
+- 9|É o complemento da união no universo de 60, não a quantidade que estuda alguma matéria.
+# Raciocínio Lógico|Quantificadores · Negação de universal e existencial|EDITAL M7
+**Negue a quantificação e a condição interna.** A negação de "todos os A são B" é "existe pelo menos um A que não é B". A negação de "existe A que satisfaz P" é "nenhum A satisfaz P". Em estruturas compostas, combine essa troca com De Morgan. Negar uma afirmação sobre todos não exige mostrar que ninguém satisfaz a condição; basta um contraexemplo.
+
+**Exemplo resolvido:** "Todos os relatórios aprovados foram assinados e arquivados." Sua negação é "Existe ao menos um relatório aprovado que não foi assinado ou não foi arquivado." Um relatório que foi assinado, mas não arquivado, já é suficiente. "Nenhum relatório aprovado foi assinado" é uma afirmação muito mais forte que a negação lógica e não equivale a ela.
+? Qual proposição é a negação lógica de "Todo servidor autorizado possui senha válida ou credencial alternativa"?
++ Existe pelo menos um servidor autorizado sem senha válida e sem credencial alternativa.|Nega-se o universal com existencial e o ou com a conjunção das negações.
+- Nenhum servidor autorizado possui senha válida ou credencial alternativa.|Exige que todos falhem, quando um único contraexemplo já nega a afirmação.
+- Todo servidor autorizado possui senha inválida e credencial alternativa.|Mantém a quantificação universal e ainda afirma uma das alternativas da condição.
+- Existe servidor não autorizado que possui senha válida.|Modifica o conjunto de servidores considerado e não contradiz necessariamente a afirmação original.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Energia: eficiência e consumo|EDITAL G1
+**Diferencie potência e energia.** Potência, medida em W ou kW, indica ritmo de consumo; energia, medida por exemplo em kWh, resulta da potência média multiplicada pelo tempo em horas. Eficiência energética busca realizar serviço equivalente com menor consumo de energia, e não simplesmente desligar equipamentos necessários. Etiquetas de eficiência ajudam a comparar produtos da mesma categoria, observadas as condições de teste.
+
+**Exemplo resolvido:** Um conjunto hipotético de 20 lâmpadas de 40 W funciona 5 h por dia durante 30 dias: potência de 0,8 kW e consumo de 120 kWh. Se substituir por 20 lâmpadas de 15 W com iluminação útil equivalente, o consumo passa a 45 kWh; economizam-se 75 kWh. Sem equivalência do serviço, não se pode concluir eficiência apenas pela potência menor.
+? Num exemplo hipotético, uma máquina consome 2 kW constantes por 3 h ao dia durante 20 dias. Outra, com desempenho equivalente, consome 1,5 kW nas mesmas condições. Qual economia de energia mensal?
++ 30 kWh.|A diferença de potência é 0,5 kW e o tempo total é 60 h; 0,5×60=30 kWh.
+- 0,5 kWh.|É a diferença numérica de potência em kW, sem considerar o tempo de uso.
+- 10 kWh.|Multiplica a diferença por 20 dias, sem considerar as três horas diárias.
+- 90 kWh.|É o consumo da máquina nova, não a diferença entre os consumos de 120 e 90 kWh.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Meio ambiente: desenvolvimento sustentável|EDITAL G1
+**Sustentabilidade envolve dimensões ambientais, sociais e econômicas.** Desenvolvimento sustentável considera necessidades atuais, impactos futuros e capacidade de inclusão. A economia circular busca prevenir desperdício e prolongar o aproveitamento de materiais; reciclagem é uma estratégia, mas não substitui redução, reutilização e reparo quando viáveis. Ao avaliar políticas, procure indicadores de resultado e efeitos colaterais, não apenas quantidade de ações anunciadas.
+
+**Exemplo resolvido:** Uma prefeitura hipotética recupera equipamentos de informática aptos para uso e encaminha os irrecuperáveis a destinação adequada. O programa reduz descarte prematuro, prolonga vida útil e pode apoiar inclusão digital; exige avaliar segurança de dados, custo e impacto efetivo. Entregar um grande número de equipamentos danificados não demonstra benefício social apenas pela quantidade distribuída.
+? Qual ação de gestão de equipamentos representa melhor uma abordagem de ciclo de vida e sustentabilidade?
++ Planejar manutenção e reaproveitamento seguro, monitorar resultados e destinar adequadamente itens sem recuperação.|Combina extensão da vida útil, avaliação de resultados, segurança e tratamento do resíduo final.
+- Trocar todos os equipamentos anualmente, independentemente do estado e da necessidade.|Ignora a vida útil restante e pode aumentar resíduos e demanda de recursos.
+- Considerar sustentável qualquer ação que tenha o menor custo inicial.|O custo de aquisição sozinho não revela impactos ambientais, sociais ou de manutenção.
+- Distribuir equipamentos inutilizáveis e medir sucesso somente pela quantidade entregue.|A contagem de itens não comprova utilização, benefício social nem destinação apropriada.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Política: organização federativa brasileira|EDITAL G1
+**Autonomia não é soberania.** A organização federativa brasileira possui União, estados, Distrito Federal e municípios autônomos dentro da Constituição (art. 18). A distribuição de competências é constitucional, não mera concessão hierárquica de um ente a outro. O art. 30 prevê competências municipais, inclusive questões de interesse local e suplementação da legislação federal e estadual quando cabível. Há também matérias de atuação comum e cooperação entre entes.
+
+**Exemplo resolvido:** Um município hipotético disciplina a organização de seu transporte coletivo local, respeitando as regras constitucionais e as normas aplicáveis. A competência para organizar os serviços locais não significa independência internacional nem poder de contrariar a Constituição. Compare com um programa cooperativo: participação de mais de um ente não elimina, por si só, a autonomia administrativa municipal.
+? Sobre a organização federativa brasileira, qual alternativa é correta?
++ Municípios possuem autonomia constitucional e competências próprias de interesse local.|O art. 18 reconhece autonomia dos entes, e o art. 30 atribui competências aos municípios.
+- Municípios são departamentos dos governos estaduais, sem autonomia política.|A organização constitucional inclui municípios como entes autônomos, não departamentos estaduais.
+- Cada município é soberano e pode estabelecer relações diplomáticas internacionais próprias.|A autonomia interna constitucional não equivale à soberania da República Federativa do Brasil.
+- Interesse local nunca pode ser objeto de legislação municipal.|A Constituição reconhece competência municipal para legislar sobre assuntos de interesse local.
