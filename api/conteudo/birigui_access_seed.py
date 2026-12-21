@@ -130,7 +130,7 @@ def seed_birigui_access_once() -> dict:
 
         db.x("UPDATE exams SET edital_url=?, banca=?, notes=? WHERE id=?", (
             EDITAL_URL, "Instituto ACCESS",
-            "BIRIGUI_ACCESS_220_2026; edital consolidado I e II; "
+            "BIRIGUI_ACCESS_220_2026; edital consolidado I, II e III; "
             "40 questões, 10 por bloco, quatro alternativas; "
             "prova prevista 14/02/2027, 14h–18h.",
             row["exam_id"],

@@ -266,6 +266,10 @@ def create_app() -> Flask:
         iniciantes_v74=seed_portugues_iniciantes_v74_once()
         if iniciantes_v74["installed"]:
             print(f"Birigui iniciantes v74: {iniciantes_v74}",flush=True)
+        from conteudo.access_reforco_v76 import seed_access_reforco_v76_once
+        access_v76=seed_access_reforco_v76_once()
+        if access_v76["installed"]:
+            print(f"Birigui revisão ACCESS v76: {access_v76}",flush=True)
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 
     from api_admin import bp as admin_bp
