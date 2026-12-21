@@ -1,0 +1,377 @@
+[
+  {
+    "s": "Banco de Dados e SQL",
+    "n": 3,
+    "t": "Oficina: JOIN, agrupamento e contagem sem duplicar dados"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "n": 3,
+    "t": "Oficina: Transações concorrentes, isolamento e consistência"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "n": 3,
+    "t": "Segurança SQL e permissões"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "n": 3,
+    "t": "Transações ACID e isolamento"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "n": 3,
+    "t": "Índices e planos de execução"
+  },
+  {
+    "s": "Engenharia de Software",
+    "n": 3,
+    "t": "Oficina: API HTTP: contratos, idempotência e falhas"
+  },
+  {
+    "s": "Engenharia de Software",
+    "n": 3,
+    "t": "Oficina: Histórias de usuário, critérios de aceite e testes"
+  },
+  {
+    "s": "Engenharia de Software",
+    "n": 3,
+    "t": "Testes, Git, CI/CD e qualidade (aprofundamento)"
+  },
+  {
+    "s": "Engenharia de Software",
+    "n": 3,
+    "t": "Testes: unidade, integração e aceitação"
+  },
+  {
+    "s": "Engenharia de Software",
+    "n": 3,
+    "t": "UML e modelagem"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "n": 3,
+    "t": "Oficina: Priorização de TI com risco, custo e responsabilidade"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "n": 3,
+    "t": "Oficina: SLA, SLI e SLO em gestão de serviços"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "n": 3,
+    "t": "PDTI e governança"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "n": 3,
+    "t": "PDTI e planejamento estratégico"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "n": 3,
+    "t": "Projetos · PMBOK, EAP, cronograma e risco"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "n": 3,
+    "t": "Segurança por design e gestão de terceiros"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "n": 3,
+    "t": "Ágil, Scrum, Kanban e métricas de entrega (aprofundamento)"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "n": 3,
+    "t": "Contratações públicas · Lei 14.133: fases e planejamento"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "n": 3,
+    "t": "LGPD: bases legais e setor público"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "n": 3,
+    "t": "Licitações: modalidades e julgamento"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "n": 3,
+    "t": "Oficina: ETP, termo de referência e fiscalização de contratação de TI"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "n": 3,
+    "t": "Oficina: LGPD no atendimento público: base, finalidade e transparência"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "n": 3,
+    "t": "Proteção de dados · LGPD: direitos, retenção e eliminação"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "n": 3,
+    "t": "Proteção de dados · LGPD: papéis de controlador, operador e encarregado"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "n": 3,
+    "t": "Transparência · Governo Digital: simplificação e acesso"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "n": 3,
+    "t": "Ética, impessoalidade e princípios administrativos"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 3,
+    "t": "Coesão: referência e conectivos"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 3,
+    "t": "Interpretação de textos"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 3,
+    "t": "Morfologia · Tempos e modos verbais no sentido do texto"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 3,
+    "t": "Oficina: Clareza, correção e precisão em parecer técnico"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 3,
+    "t": "Oficina: Reescrita de enunciados preservando sentido"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 3,
+    "t": "Ortografia e acentuação"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 3,
+    "t": "Pontuação: orações e restrições"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 3,
+    "t": "Pontuação: sujeito e predicado"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 3,
+    "t": "Semântica: denotação e conotação"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 3,
+    "t": "Sintaxe: oração e funções"
+  },
+  {
+    "s": "Raciocínio Lógico",
+    "n": 3,
+    "t": "Oficina: Probabilidade, contagem e interpretação de risco"
+  },
+  {
+    "s": "Raciocínio Lógico",
+    "n": 3,
+    "t": "Proposições e implicação"
+  },
+  {
+    "s": "Raciocínio Lógico",
+    "n": 3,
+    "t": "Proposições, implicação e equivalências (aprofundamento)"
+  },
+  {
+    "s": "Raciocínio Lógico",
+    "n": 3,
+    "t": "Quantificadores e negação"
+  },
+  {
+    "s": "Raciocínio Lógico",
+    "n": 3,
+    "t": "Regra de três e taxas"
+  },
+  {
+    "s": "Raciocínio Lógico",
+    "n": 3,
+    "t": "Tabelas-verdade e conectivos"
+  },
+  {
+    "s": "Redes de Computadores",
+    "n": 3,
+    "t": "ACCESS 2027: TI · Monitoramento de redes: SNMP, Syslog e fluxos"
+  },
+  {
+    "s": "Redes de Computadores",
+    "n": 3,
+    "t": "CIDR e cálculo de hosts"
+  },
+  {
+    "s": "Redes de Computadores",
+    "n": 3,
+    "t": "DNS, DHCP, TCP/UDP e diagnóstico (aprofundamento)"
+  },
+  {
+    "s": "Redes de Computadores",
+    "n": 3,
+    "t": "HTTP, HTTPS e códigos de resposta"
+  },
+  {
+    "s": "Redes de Computadores",
+    "n": 3,
+    "t": "Oficina: Diagnóstico de rede sem confundir DNS, rota e firewall"
+  },
+  {
+    "s": "Redes de Computadores",
+    "n": 3,
+    "t": "Oficina: Sub-redes, sumarização e escolha da rota"
+  },
+  {
+    "s": "Segurança da Informação",
+    "n": 3,
+    "t": "ACCESS 2027: TI · Malware: vírus, worm, trojan e ransomware"
+  },
+  {
+    "s": "Segurança da Informação",
+    "n": 3,
+    "t": "Oficina: Matriz de acesso, MFA e risco residual"
+  },
+  {
+    "s": "Segurança da Informação",
+    "n": 3,
+    "t": "Oficina: Resposta a incidente com evidências e continuidade"
+  },
+  {
+    "s": "Segurança da Informação",
+    "n": 3,
+    "t": "PKI, certificados e TLS"
+  },
+  {
+    "s": "Segurança da Informação",
+    "n": 3,
+    "t": "Resposta a incidentes e evidências"
+  },
+  {
+    "s": "Segurança da Informação",
+    "n": 3,
+    "t": "Risco, controles e NIST CSF 2.0 (aprofundamento)"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "n": 3,
+    "t": "Oficina: Análise de logs Linux, permissões e serviços"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "n": 3,
+    "t": "Oficina: Troubleshooting de domínio Windows, DNS e GPO"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "n": 3,
+    "t": "Virtualização e hipervisores"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "n": 3,
+    "t": "Virtualização, contêineres e RAID"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "n": 3,
+    "t": "Virtualização, contêineres, RAID e backups (aprofundamento)"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "n": 4,
+    "t": "Modelagem · Modelo entidade-relacionamento e cardinalidade"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "n": 4,
+    "t": "Operação · Backup lógico, WAL, PITR e replicação"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "n": 4,
+    "t": "SQL · DDL, DML, DCL e transações"
+  },
+  {
+    "s": "Engenharia de Software",
+    "n": 4,
+    "t": "ACCESS 2027: TI · Orientação a objetos: encapsulamento, composição e contratos"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "n": 4,
+    "t": "COBIT · COBIT 2019: EDM, APO, BAI, DSS e MEA"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "n": 4,
+    "t": "ITIL: incidente, problema e mudança"
+  },
+  {
+    "s": "Língua Portuguesa",
+    "n": 4,
+    "t": "Morfologia · Pronomes: referência, tratamento e colocação"
+  },
+  {
+    "s": "Raciocínio Lógico",
+    "n": 4,
+    "t": "ACCESS 2027: Matemática · Conjuntos numéricos"
+  },
+  {
+    "s": "Redes de Computadores",
+    "n": 4,
+    "t": "Modelo OSI e TCP/IP"
+  },
+  {
+    "s": "Redes de Computadores",
+    "n": 4,
+    "t": "TCP: conexão e controle de fluxo"
+  },
+  {
+    "s": "Segurança da Informação",
+    "n": 4,
+    "t": "Governança · NIST CSF 2.0: Govern, Identify, Protect, Detect, Respond, Recover"
+  },
+  {
+    "s": "Segurança da Informação",
+    "n": 4,
+    "t": "OWASP Top 10 e aplicações"
+  },
+  {
+    "s": "Segurança da Informação",
+    "n": 4,
+    "t": "RTO, RPO e continuidade"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "n": 4,
+    "t": "Contêineres e Docker"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "n": 4,
+    "t": "Processos · Processos, threads e escalonamento"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "n": 4,
+    "t": "RAID, snapshots e backups"
+  }
+]
