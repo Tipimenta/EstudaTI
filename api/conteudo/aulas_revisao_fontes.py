@@ -773,5 +773,11 @@ NOTES = {
   }
 }
 
+from .aulas_revisao_fontes_v79 import NOTES_V79
+
+if set(NOTES) & set(NOTES_V79):
+    raise ValueError("A V79 não deve substituir notas anteriores.")
+
+
 def review_for(title):
-    return NOTES.get(title)
+    return NOTES.get(title) or NOTES_V79.get(title)
