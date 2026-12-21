@@ -1,0 +1,108 @@
+# Língua Portuguesa|Morfologia · Tempos e modos verbais no sentido do texto|EDITAL P1
+**Tempo verbal situa o fato; modo expressa a relação do enunciador com ele.** O indicativo costuma apresentar fatos ou afirmações; o subjuntivo é frequente em hipóteses, desejos, dúvidas e condições; o imperativo orienta ações. Não basta localizar terminações: observe a oração de que o verbo depende. O futuro do subjuntivo em construções com "quando" ou "se" pode marcar condição futura, enquanto o futuro do presente pode apresentar resultado esperado.
+
+**Exemplo resolvido:** "Quando a equipe concluir a revisão, o sistema será liberado." Concluir está no futuro do subjuntivo e indica condição temporal ainda não realizada; será está no futuro do presente do indicativo. Comparando com "Como a equipe concluiu a revisão, o sistema foi liberado", os verbos indicam fatos concluídos e a relação causal substitui a condição temporal. A reescrita não conserva o mesmo estado de ocorrência.
+? O trecho "Caso os documentos estejam completos, a comissão emitirá o parecer" contém uma condição ainda não confirmada. Qual reescrita preserva essa relação?
++ Se os documentos estiverem completos, a comissão emitirá o parecer.|O futuro do subjuntivo em estiverem mantém a condição e emitirá preserva o resultado futuro.
+- Como os documentos estavam completos, a comissão emitiu o parecer.|Transforma uma hipótese condicionante em fatos passados já afirmados.
+- Embora os documentos estivessem incompletos, a comissão emitiu o parecer.|Estabelece concessão sobre incompletude e afirma emissão passada, alterando a relação de sentido.
+- Os documentos estão completos, portanto a comissão certamente emitiu o parecer.|Afirma a condição e a consequência como fatos, sem apoio no período hipotético.
+# Língua Portuguesa|ACCESS 2027: Português · Regência verbal e nominal|EDITAL P1
+**A regência depende do sentido do termo que exige complemento.** Assistir no sentido de presenciar rege tradicionalmente a preposição a na norma-padrão formal; assistir no sentido de prestar assistência pode ser usado como transitivo direto. Aspirar no sentido de desejar rege a; no sentido de inalar, é direto. Verbos como obedecer exigem a; preferir, no padrão formal, admite a estrutura preferir algo a outra coisa. A regência nominal estabelece a preposição exigida por nomes.
+
+**Exemplo resolvido:** "O candidato aspirava à função e assistiu à apresentação." Aspirava significa desejava e assistiu significa presenciou. Tanto função como apresentação admitem artigo feminino, portanto ocorre a fusão a+a. Já "O técnico aspirou a poeira do equipamento" usa aspirar no sentido de sugar: a é apenas artigo, sem crase. Identifique primeiro o sentido, depois a exigência da preposição.
+? Um servidor deseja ocupar o cargo, presencia a reunião e obedece ao regulamento. Qual frase está de acordo com a regência formal desses sentidos?
++ O servidor aspira ao cargo, assiste à reunião e obedece ao regulamento.|Aspirar a, assistir a e obedecer a exigem preposição nos sentidos indicados; os artigos determinam ao e à.
+- O servidor aspira o cargo, assiste à reunião e obedece ao regulamento.|Aspirar no sentido de desejar exige a preposição a; não corresponde ao uso transitivo direto de inalar.
+- O servidor aspira ao cargo, assiste a reunião e obedece o regulamento.|Na regência formal de presenciar e obedecer, faltam as marcas exigidas pela preposição a.
+- O servidor aspira do cargo, assiste na reunião e obedece pelo regulamento.|As preposições introduzidas não correspondem à regência formal dos três verbos nos sentidos apresentados.
+# Língua Portuguesa|ACCESS 2027: Português · Acentuação: oxítonas, paroxítonas e proparoxítonas|EDITAL P3
+**Encontre a sílaba tônica e só então aplique a regra.** Oxítonas têm última sílaba tônica; paroxítonas, penúltima; proparoxítonas, antepenúltima. Proparoxítonas são acentuadas. Entre as oxítonas, acentuam-se as terminadas em a, e, o, em e ens, conforme as regras e flexões pertinentes. Paroxítonas têm regras próprias; palavras como fácil, caráter e hífen recebem acento por suas terminações. Hiatos e ditongos exigem observação específica, não mera aplicação da regra geral de posição tônica.
+
+**Exemplo resolvido:** "Médico" (mé-di-co) é proparoxítona; "fácil" (fá-cil) é paroxítona terminada em l; "café" (ca-fé) é oxítona terminada em e. "Ideia" perdeu o acento do ditongo aberto ei em paroxítonas após o Acordo Ortográfico, mas "herói", oxítona de ditongo aberto, conserva o acento. Comparar palavras semelhantes evita decorar uma regra única para qualquer ditongo.
+? Qual grupo está inteiramente grafado de acordo com as regras de acentuação atuais?
++ Ideia, herói, fácil, técnico.|Ideia não tem acento; herói mantém o do ditongo aberto em oxítona; fácil e técnico seguem suas respectivas regras.
+- Idéia, herói, fácil, técnico.|Ideia é paroxítona com ditongo aberto ei e não recebe o acento antigo.
+- Ideia, heroi, fácil, técnico.|Herói é oxítona com ditongo aberto ói e deve manter o acento.
+- Ideia, herói, facil, tecnico.|Fácil termina em l e técnico é proparoxítona; ambos exigem acento gráfico.
+# Língua Portuguesa|Compreensão textual · Tema, tese, argumentos e conclusão|EDITAL P1
+**Tema é o assunto, tese é a posição defendida e argumento é a razão apresentada.** Uma tese pode aparecer no início, no fim ou ser inferida da combinação dos argumentos. Exemplos, evidências e relações de causa podem sustentar uma conclusão, mas uma informação verdadeira isolada não comprova qualquer tese. Em prova, diferencie o que está afirmado pelo texto daquilo que você pessoalmente considera desejável.
+
+**Exemplo resolvido:** "A digitalização deve simplificar os serviços, não transferir dificuldades ao cidadão. Um formulário que exige imprimir e apresentar todos os documentos repete etapas anteriores. Por isso, é necessário rever o fluxo junto com o atendimento digital." Tema: digitalização de serviços. Tese: deve simplificar. Argumento: o exemplo do formulário mantém o retrabalho. Conclusão: é necessária revisão do fluxo. O texto não afirma que toda digitalização é ruim nem que todo cidadão tem a mesma dificuldade.
+? Leia: "A instalação de novos computadores, isoladamente, não garante melhor atendimento. Sem treinamento e revisão do processo, as equipes continuam submetidas a retrabalho. Portanto, a modernização deve combinar tecnologia, capacitação e melhoria do fluxo." Qual é a tese defendida?
++ Modernizar o atendimento exige combinar tecnologia com capacitação e melhoria dos processos.|A conclusão explicita a posição sustentada pelo argumento de que a compra isolada não resolve o retrabalho.
+- A compra de computadores é sempre inútil, independentemente da situação.|O texto questiona a suficiência da compra isolada, mas não declara que equipamentos sejam inúteis.
+- Retrabalho ocorre exclusivamente porque os computadores existentes são antigos.|O argumento trata também de treinamento e fluxo, não estabelece essa causa exclusiva.
+- Toda modernização deve dispensar qualquer investimento em tecnologia.|O texto propõe combinar tecnologia com outras medidas, não eliminar a tecnologia.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Função do 1º grau|EDITAL M3
+**Modele cada alternativa com uma função afim.** Em f(x)=ax+b, a representa a taxa de variação e b o valor quando x=0. Para comparar duas opções, iguale as expressões para encontrar o ponto de igualdade e teste de que lado cada uma é menor. Respeite o domínio: quantidade de serviços pode ser inteira e não negativa, embora a equação permita números reais. Não confunda o custo fixo com o coeficiente de variação.
+
+**Exemplo resolvido:** Em uma simulação de trabalho, A custa 90+4x e B custa 30+7x, em unidades didáticas. Igualando: 90+4x=30+7x, logo 60=3x e x=20. Até 19 unidades, B é mais barato; em 20, ambos custam 170; acima de 20, A é mais barato. O maior custo fixo de A compensa apenas quando o volume torna sua menor taxa de variação suficiente.
+? Em um cenário fictício, o serviço A custa 180+2x e B custa 60+5x, com x quantidade inteira não negativa. A partir de qual menor quantidade inteira A custa estritamente menos que B?
++ 41 unidades.|180+2x<60+5x implica 120<3x, portanto x>40; a menor quantidade inteira é 41.
+- 40 unidades.|Em 40 as duas opções custam 260; há igualdade, não vantagem estrita de A.
+- 39 unidades.|Nessa quantidade, A ainda tem custo maior, pois x está abaixo do ponto de igualdade.
+- 60 unidades.|A pode ser mais barato nessa quantidade, mas o enunciado solicita a menor quantidade inteira possível.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Geometria plana e espacial|EDITAL M17
+**Organize unidades e grandezas antes das fórmulas.** Área mede superfície em unidades quadradas; volume mede capacidade geométrica em unidades cúbicas. Um prisma retangular tem V=comprimento×largura×altura. Se todas as medidas lineares são multiplicadas por k, áreas correspondentes multiplicam-se por k² e volumes por k³. Para capacidade, 1 m³ equivale a 1000 L; 1 dm³ equivale a 1 L.
+
+**Exemplo resolvido:** Um reservatório retangular hipotético de 2 m por 1,5 m, com altura útil de 1,2 m, comporta 3,6 m³, ou 3600 L. Se estiver a 75% dessa capacidade, contém 2700 L. Se todo o comprimento, largura e altura dobrarem, o volume total será oito vezes maior, e não duas vezes maior como ocorre com cada dimensão separadamente.
+? Um reservatório em forma de prisma retangular mede internamente 2,5 m de comprimento, 1,6 m de largura e 1,2 m de altura. Se estiver com 75% da capacidade, quantos litros há nele?
++ 3600 L.|Volume total = 2,5×1,6×1,2=4,8 m³. A 75%, são 3,6 m³=3600 L.
+- 4800 L.|É o volume da capacidade total, não o volume ocupado a 75%.
+- 1200 L.|Corresponde aos 25% vazios, e não à quantidade de líquido existente.
+- 360 L.|A conversão para litros está incorreta; cada metro cúbico equivale a 1000 litros.
+# Raciocínio Lógico|Probabilidade · Eventos independentes e probabilidade condicional|EDITAL M5
+**Informe o universo após a condição.** A probabilidade condicional P(A dado B)=P(A∩B)/P(B), quando P(B)>0. A condição restringe o universo aos resultados que satisfazem B. Eventos independentes obedecem P(A∩B)=P(A)×P(B); eventos mutuamente exclusivos com probabilidades positivas não são independentes. Em retiradas sem reposição, a segunda probabilidade costuma mudar conforme o resultado da primeira.
+
+**Exemplo resolvido:** Em 100 chamados hipotéticos, 20 são de rede. Dos 20 chamados de rede, 12 foram resolvidos no primeiro atendimento; dos 80 restantes, 48 foram resolvidos na primeira interação. Há 60 resolvidos. A probabilidade de rede dado que foi resolvido é 12/60=20%. Aqui ela coincide com a probabilidade inicial 20/100, o que mostra independência desses eventos no exemplo, não uma regra geral.
+? Entre 120 registros hipotéticos, 30 são falhas de rede e 90 não são. Foram prioritários 18 das falhas de rede e 12 dos demais registros. Escolhendo um registro prioritário ao acaso, qual a probabilidade de ele ser falha de rede?
++ 60%.|Há 30 registros prioritários e 18 deles são falhas de rede; a probabilidade condicional é 18/30.
+- 25%.|É a probabilidade de rede no universo de 120, antes da condição prioritário.
+- 15%.|É a probabilidade conjunta de ser falha de rede e prioritário entre todos os 120 registros.
+- 40%.|Expressa os 12 prioritários que não são falhas de rede, o complemento do evento solicitado.
+# Raciocínio Lógico|Lógica proposicional · Negação de conjunção e disjunção|EDITAL M7
+**A negação atua sobre a proposição inteira.** Pelas leis de De Morgan, negar A e B equivale a não A ou não B; negar A ou B equivale a não A e não B. O ou lógico usual é inclusivo. Em expressões com parênteses, negue primeiro o conectivo externo, mantenha agrupamentos e avance para dentro. Não altere os valores das proposições que não precisam ser negadas.
+
+**Exemplo resolvido:** Uma condição de liberação é (A e B) ou C, em que A é cadastro válido, B é autorização e C é exceção autorizada. A condição de não liberação, no modelo lógico dado, é não (A e B) e não C, ou seja, (não A ou não B) e não C. Não basta haver falha de A ou B se a condição alternativa C ainda é verdadeira; a exceção também precisa ser falsa.
+? Se a proposição P é "(o relatório foi revisado ou foi aprovado automaticamente) e foi publicado", qual expressão é logicamente equivalente a não P?
++ (Não foi revisado e não foi aprovado automaticamente) ou não foi publicado.|Nega-se a conjunção externa por ou; depois a disjunção interna é negada com e.
+- Não foi revisado ou não foi aprovado automaticamente, e não foi publicado.|Troca incorretamente os conectivos; não é necessário que ambos os blocos da negação ocorram.
+- Não foi revisado e não foi aprovado automaticamente e não foi publicado.|Exige simultaneamente todas as falhas, embora a falta de publicação sozinha já negue P.
+- Foi revisado e foi aprovado automaticamente ou não foi publicado.|Afirma revisão e aprovação no primeiro bloco, em vez de negar a disjunção interna.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Sequências lógicas de números, letras e figuras|EDITAL M10
+**Procure padrões explícitos, alternados ou por posição.** Em sequências de concurso, examine diferenças, razões, repetição cíclica, posições ímpares e pares e uso de operações alternadas. Uma sequência finita pode admitir múltiplas regras; dê preferência ao padrão indicado no enunciado e coerente com todos os termos. Em sequências de figuras, conte atributos separadamente (orientação, quantidade, preenchimento) para encontrar ciclos.
+
+**Exemplo resolvido:** Considere 3, 20, 6, 17, 12, 14, ... com duas subsequências alternadas. Nas posições ímpares: 3,6,12, dobrando; nas pares: 20,17,14, subtraindo 3. Os próximos dois termos são 24 e 11. Examinar apenas a diferença entre termos vizinhos não revela facilmente o padrão, porque cada subsequência segue sua própria regra.
+? Uma sequência é formada por duas progressões intercaladas: 4, 31, 12, 26, 36, 21, ... A subsequência das posições ímpares é geométrica e a das pares, aritmética. Quais são os próximos dois termos, respectivamente?
++ 108 e 16.|Ímpares seguem razão 3 (4,12,36,108); pares seguem diferença −5 (31,26,21,16).
+- 72 e 16.|O segundo termo está correto, mas a progressão geométrica das posições ímpares tem razão 3, não 2.
+- 108 e 11.|Subtrai dez da última posição par, embora a diferença observada seja constante e igual a −5.
+- 16 e 108.|Encontra os valores, mas inverte a ordem: primeiro vem uma posição ímpar, depois a par.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Relações internacionais: ONU e organismos multilaterais|EDITAL G1
+**Diferencie cooperação multilateral de poder soberano estatal.** A ONU é uma organização internacional estabelecida por sua Carta, com propósitos como cooperação entre povos e manutenção da paz e da segurança internacionais. Sua Assembleia Geral reúne os Estados-membros; o Conselho de Segurança possui responsabilidade primordial nessa área. As atribuições dos órgãos não são idênticas; certos organismos especializados atuam em campos definidos e não substituem o governo de cada país.
+
+**Exemplo resolvido:** Em um cenário fictício de cooperação internacional, países discutem uma agenda comum de desenvolvimento e realizam planejamento conjunto. Isso não transforma a ONU em governo mundial que possa definir livremente todas as políticas internas. Observe a competência do órgão envolvido e a natureza da deliberação. Recomendações da Assembleia Geral e decisões do Conselho de Segurança nas condições previstas na Carta não são automaticamente equivalentes.
+? Uma notícia hipotética descreve uma discussão de representantes de todos os Estados-membros da ONU e outra deliberação do órgão com responsabilidade primordial pela paz e segurança internacionais. Quais são respectivamente esses órgãos?
++ Assembleia Geral e Conselho de Segurança.|A Assembleia Geral reúne os membros; a Carta atribui ao Conselho a responsabilidade primordial pela paz e segurança.
+- Conselho de Segurança e Assembleia Geral.|Inverte a composição geral e a atribuição primordial dos órgãos descritos.
+- Secretaria e Corte Internacional de Justiça.|Esses órgãos possuem outras funções e não correspondem às duas descrições apresentadas.
+- Organização Mundial da Saúde e Assembleia Geral.|A OMS atua em saúde e não corresponde à reunião de todos os Estados-membros como órgão da própria ONU.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Arte, literatura e patrimônio cultural|EDITAL G1
+**Patrimônio cultural possui dimensões materiais e imateriais.** Patrimônio material abrange bens físicos relevantes, como edifícios, acervos e objetos; o imaterial relaciona-se a saberes, práticas, celebrações, expressões e modos de fazer reconhecidos por grupos sociais. Ambos podem estar vinculados: uma prática cultural pode ocorrer em um espaço físico protegido. A preservação de uma manifestação viva não se reduz a conservar objetos; requer atenção às pessoas e à transmissão de conhecimentos.
+
+**Exemplo resolvido:** Uma cidade hipotética possui uma estação ferroviária histórica e uma tradição de artesanato transmitida entre gerações. A estação pode ser avaliada pelo valor material, histórico e arquitetônico; o saber artesanal é dimensão imaterial, embora produza objetos físicos. Não basta restaurar um prédio para manter uma tradição viva. Tampouco todo bem antigo é automaticamente protegido por registro ou tombamento.
+? Um projeto pretende preservar um antigo teatro e uma tradição local de canto transmitida oralmente. Qual classificação é conceitualmente adequada?
++ O teatro apresenta dimensão material; o saber e a prática do canto apresentam dimensão imaterial.|Um envolve bem físico e o outro transmissão e prática cultural, sem excluir relações entre dimensões.
+- Ambos são exclusivamente materiais porque ocorrem em um local físico.|A existência de espaço ou suporte físico não transforma a prática cultural em bem apenas material.
+- Ambos são exclusivamente imateriais porque possuem significado histórico.|O significado cultural não elimina a materialidade de um edifício construído.
+- A existência de uma tradição basta para concluir que já possui registro oficial federal.|Valor cultural e reconhecimento formal são conceitos distintos e o registro exige procedimento próprio.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Tecnologia: cibersegurança e cidadania|EDITAL G1
+**Segurança digital também é responsabilidade coletiva e cidadã.** Verifique identidade e procedência de mensagens por canal independente; aparência de uma página e senso de urgência não provam legitimidade. Evite compartilhar credenciais e códigos de autenticação. Use senhas únicas, atualização e autenticação adicional quando disponível. Caso haja suspeita de fraude, preserve informações úteis e acione os canais institucionais adequados, sem divulgar dados de terceiros desnecessariamente.
+
+**Exemplo resolvido:** Um cidadão recebe mensagem simulada afirmando que perderá um benefício se confirmar dados por um link. O conteúdo usa nome e logotipo de órgão público, mas isso pode ser copiado. A medida prudente é acessar pelos canais oficiais conhecidos, sem confiar no endereço fornecido pela mensagem, e consultar se existe a pendência. Se o link já foi acessado, não presuma automaticamente invasão; informe a suspeita e siga orientações oficiais.
+? Em uma mensagem não solicitada, o remetente exige que um servidor forneça um código de autenticação recebido no telefone, alegando urgência. Qual resposta é mais adequada?
++ Não entregar o código, verificar a solicitação por canal oficial independente e comunicar a suspeita.|Códigos podem autorizar acessos; confirmar independentemente reduz o risco de engenharia social.
+- Enviar o código se a mensagem apresentar o logotipo da instituição.|A identidade visual pode ser copiada e não comprova a autenticidade do pedido.
+- Repassar a mensagem a todos os contatos com o código para alertá-los.|A divulgação amplia a exposição da credencial e pode disseminar uma tentativa de fraude.
+- Considerar legítimo qualquer pedido urgente que informe dados reais do servidor.|Dados reais podem ter sido obtidos indevidamente e urgência é um recurso comum de pressão.

@@ -48,7 +48,7 @@ def test_access_casos_v84():
         assert db.val("SELECT COUNT(*) FROM questions WHERE source=?", (SOURCE,)) == 24
         audit = audit_items(db,rid)
         assert audit["published_lessons"] == audit["source_checked_lessons"] == 317
-        assert audit["fully_reasoned_questions"] == 2432
+        assert audit["fully_reasoned_questions"] >= 2432
         assert audit["invalid_questions"] == audit["incomplete_rationales"] == 0
         before = db.q("SELECT id,body,status,updated_at FROM lessons ORDER BY id")
         assert apply(db) == {"updated":0,"already_reviewed":24,"questions":0,"skipped":[]}
@@ -64,4 +64,4 @@ def test_access_casos_v84():
         resp = test_api.c.get(f"/api/topics/{indexed[(subject,title)]['tid']}",headers=h)
         assert resp.status_code == 200
         assert section in resp.get_json()["lesson"]["body"]
-    print("V84: 24 aprofundamentos e 24 questões autorais, 2432 questões comentadas.")
+    print("V84: 24 aprofundamentos e 24 questões autorais, piso histórico de 2432 questões comentadas.")
