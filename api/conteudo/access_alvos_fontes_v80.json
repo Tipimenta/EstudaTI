@@ -1,0 +1,350 @@
+[
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "GROUP BY e HAVING"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "JOIN e cardinalidade"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "Junções e agregações SQL"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "Modelagem relacional e índices"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "Modelagem relacional, chaves e normalização (aprofundamento)"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "NoSQL · Relacional, documentos, chave-valor, grafos e colunar"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "Normalização e dependências funcionais"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "Oficina: JOIN, agrupamento e contagem sem duplicar dados"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "Oficina: Transações concorrentes, isolamento e consistência"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "SELECT, JOIN, GROUP BY e HAVING (aprofundamento)"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "SELECT, filtros e ordenação"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "SQL e transações"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "SQL · DDL, DML, DCL e transações"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "Segurança SQL e permissões"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "Transações ACID e isolamento"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "Modelagem · Dependências funcionais e normalização 1FN/2FN/3FN"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "SQL · JOIN: INNER, LEFT e cardinalidade de relatórios"
+  },
+  {
+    "s": "Banco de Dados e SQL",
+    "t": "SQL · GROUP BY, HAVING e agregações"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "ACCESS 2027: TI · Orientação a objetos: encapsulamento, composição e contratos"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "API REST e controle de versão"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "API: autenticação e autorização"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "CI/CD e análise de código"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Git: commit, branch e merge"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Git: commits, branches e merges"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Modelagem · UML: classes, sequência, casos de uso e atividades"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Oficina: API HTTP: contratos, idempotência e falhas"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Oficina: Histórias de usuário, critérios de aceite e testes"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Qualidade · ISO/IEC 25010, qualidade de produto e métricas"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Requisitos funcionais e não funcionais"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Requisitos · Elicitação, requisitos funcionais e não funcionais"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Requisitos, histórias de usuário e modelagem (aprofundamento)"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Requisitos, testes e versionamento"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Testes, Git, CI/CD e qualidade (aprofundamento)"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Testes: unidade, integração e aceitação"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Testes: unidade, integração e sistema"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "UML e modelagem"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "ACCESS 2027: TI · Documentação técnica e rastreabilidade"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "ACCESS 2027: TI · Engenharia de software: ciclo de vida e manutenção"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "ACCESS 2027: TI · Programação orientada a objetos: polimorfismo e encapsulamento"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Arquitetura · Coesão, acoplamento e SOLID"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Arquitetura · Monólitos, microsserviços e comunicação assíncrona"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Testes · Testes de unidade, integração, E2E e aceitação"
+  },
+  {
+    "s": "Engenharia de Software",
+    "t": "Complexidade e estruturas de dados"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "ACCESS 2027: TI · Monitoramento de redes: SNMP, Syslog e fluxos"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "ARP, tabela MAC e encaminhamento"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "CIDR e cálculo de hosts"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "DNS recursivo, autoritativo e cache"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "DNS: registros e resolução"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "Fundamentos Ethernet · MAC: OUI, U/L e I/G no primeiro octeto"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "Fundamentos Ethernet · Quadro Ethernet: MAC, EtherType, dados e FCS"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "IP · ARP, gateway padrão e comunicação entre sub-redes"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "IPv4, sub-redes e DNS"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "NAT e redes privadas"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "Oficina: Diagnóstico de rede sem confundir DNS, rota e firewall"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "Oficina: Sub-redes, sumarização e escolha da rota"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "Protocolos · UDP, ICMP e escolha de transporte"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "Subnetting IPv4, CIDR e VLSM (aprofundamento)"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "TCP: congestionamento vs fluxo"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "VLAN, trunk e 802.1Q"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "ACCESS 2027: TI · LAN, WLAN e WAN: alcance, acesso e segurança"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "ACCESS 2027: TI · Switch, roteador, ponto de acesso e firewall"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "Segurança de redes · VLAN, trunk e roteamento inter-VLAN"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "Redes locais, VPN e firewall"
+  },
+  {
+    "s": "Redes de Computadores",
+    "t": "IP · IPv4: máscaras binárias, CIDR e VLSM"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "ACCESS 2027: TI · Servidores físicos e virtuais: ECC, vCPU e dimensionamento"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Active Directory, DNS e políticas de acesso (aprofundamento)"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Active Directory, LDAP e Kerberos"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Administração Windows e Linux"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Contêineres e Docker"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Linux: permissões e umask"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Linux: permissões e usuários"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Linux: processos, permissões, systemd e rede (aprofundamento)"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Memória · Memória virtual, páginas e page fault"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Nuvem: IaaS, PaaS, SaaS"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Processos · Processos, threads e escalonamento"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Processos, threads e escalonamento"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "RAID e disponibilidade"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "RAID, snapshots e backups"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Virtualização e hipervisores"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Virtualização, containers e imagens"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Virtualização, contêineres e RAID"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Virtualização, contêineres, RAID e backups (aprofundamento)"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Virtualização · Hipervisor, vCPU, memória e migração P2V"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "ACCESS 2027: TI · Arquitetura de computadores: CPU, registradores, cache e RAM"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Fundamentos SO · Kernel, espaço de usuário e chamadas de sistema"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Arquivos · Sistemas de arquivos, permissões e ACL"
+  },
+  {
+    "s": "Sistemas Operacionais e Virtualização",
+    "t": "Armazenamento · RAID, hot spare, rebuild e backup"
+  }
+]
