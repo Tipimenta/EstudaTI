@@ -2359,8 +2359,15 @@ def test_editorial_v38_corrige_banco_antigo_sem_trocar_ids():
         assert NEW in lesson["body"]
         from conteudo.matematica_clareza_v71 import PATCHES as CLARITY,repair as restore_clarity
         patch=next(p for p in CLARITY if p["title"]==TOPIC)
-        original=lesson["body"].replace(patch["new"],patch["old"],1)
-        assert original!=lesson["body"]
+        # Simula a aula anterior à V38: desfaça também a seção adicionada pela V77.
+        from conteudo.access_reforco_v77 import MARKER as V77_MARKER, apply as restore_v77
+        base=lesson["body"].split("\n\n---\n\n"+V77_MARKER,1)[0]
+        assert base!=lesson["body"]
+        from conteudo.birigui_access_seed import build_pack as original_pack
+        original=next(t["lesson"]["body"] for s in original_pack()["subjects"] for t in s["topics"] if t["name"]==TOPIC)
+        # A migração aditiva usa rstrip antes do separador; o corpo histórico
+        # tem newline final e a V38 só altera o original exato.
+        assert original!=base and original.replace(patch["old"],patch["new"],1).rstrip()==base
         db.x("UPDATE lessons SET body=? WHERE id=?",(original.replace(NEW,OLD),lesson["id"]))
         rows=db.q("SELECT id,statement,options,answer,rationales FROM questions WHERE source=?",(SOURCE,))
         expected={}
@@ -2384,6 +2391,8 @@ def test_editorial_v38_corrige_banco_antigo_sem_trocar_ids():
         assert result["lessons"]==1 and result["questions"]==2
         assert db.val("SELECT body FROM lessons WHERE id=?",(lesson["id"],))==original
         assert restore_clarity(db)["updated"]==1
+        assert db.val("SELECT body FROM lessons WHERE id=?",(lesson["id"],)).rstrip()==base
+        assert restore_v77(db)=={"updated":1,"already_reviewed":38,"questions":0,"skipped":[]}
         assert db.val("SELECT body FROM lessons WHERE id=?",(lesson["id"],))==lesson["body"]
         assert db.val("SELECT COUNT(*) FROM questions")==count
         for qid,(opts,reasons,answer) in expected.items():
