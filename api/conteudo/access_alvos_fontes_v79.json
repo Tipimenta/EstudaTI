@@ -1,0 +1,258 @@
+[
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Auditoria · Evidências de auditoria, controle e plano de ação"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "COBIT · COBIT 2019: EDM, APO, BAI, DSS e MEA"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "COBIT: governança versus gestão"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "COBIT: objetivos de governança e gestão"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Contratações · ETP, termo de referência e fiscalização em TI"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Contratos · Gestão de fornecedores e contratos de TI"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Gestão de contratos de TI"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Governança x gestão, COBIT e PDTI (aprofundamento)"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Governança · Governança versus gestão de TI"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "ITIL, incidentes e mudanças"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "ITIL: incidente e requisição"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "ITIL: incidente, problema e mudança"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "ITIL: incidente, problema, mudança e serviço (aprofundamento)"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "ITIL: problema, mudança e CMDB"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Indicadores: SLA, SLO e SLI"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Oficina: Priorização de TI com risco, custo e responsabilidade"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Oficina: SLA, SLI e SLO em gestão de serviços"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "PDTI e governança"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "PDTI e indicadores de gestão"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "PDTI e planejamento estratégico"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Planejamento · PDTI/PDTIC e alinhamento estratégico"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Projetos · PMBOK, EAP, cronograma e risco"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "SLA, SLO e indicadores"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Segurança por design e gestão de terceiros"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "LGPD: bases legais e princípios"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "LGPD: conceitos e agentes"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "LGPD: controlador, operador e encarregado"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "LGPD: princípios, bases legais e agentes (aprofundamento)"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "Lei 14.133 e contratações de TI"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "Lei 14.133/2021: ETP, TR e contratos de TI (aprofundamento)"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "Licitações: modalidades e julgamento"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "Proteção de dados · LGPD: conceitos de dado pessoal e sensível"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "Proteção de dados · LGPD: papéis de controlador, operador e encarregado"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "Transparência, LAI e proteção de dados"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "Ética, impessoalidade e princípios administrativos"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "ACCESS 2027: TI · Malware: vírus, worm, trojan e ransomware"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "ACCESS 2027: TI · Não repúdio, autenticidade e evidências digitais"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "ACCESS 2027: TI · Vulnerabilidades, ameaças e risco residual"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Autenticação multifator e acesso"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "CIA, controle de acesso e autenticação"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Criptografia simétrica, assimétrica e hash"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Criptografia, TLS, hashes e IAM (aprofundamento)"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Criptografia, backup e incidentes"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Cópias de segurança e ransomware"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Fundamentos · Confidencialidade, integridade, disponibilidade e autenticidade"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Gestão de riscos e tratamento"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Governança · Inventário de ativos, classificação e riscos"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Oficina: Matriz de acesso, MFA e risco residual"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Oficina: Resposta a incidente com evidências e continuidade"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "PKI, certificados e TLS"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "RTO, RPO e continuidade"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Risco, controles e NIST CSF 2.0 (aprofundamento)"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Zero Trust e controle de acesso"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Ágil · Scrum, Kanban, WIP e métricas de fluxo"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "ACCESS 2027: TI · Especificação técnica e critérios de aceite em TI"
+  },
+  {
+    "s": "Legislação e Governo Digital",
+    "t": "ACCESS 2027: TI · Segurança de dados e governança de dados no Poder Público"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "ACCESS 2027: TI · Firewalls, IDS, IPS, logs e proteção de endpoints"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Criptografia · Cifra simétrica, AES e modos autenticados"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Aplicações · BOLA/IDOR, controle de acesso e API"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Criptografia · Assinatura digital, PKI e certificados"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Identidades · MFA, TOTP e FIDO2/WebAuthn"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Serviços · ITIL 4: incidente, problema, mudança e requisição"
+  },
+  {
+    "s": "Governança e Gestão de TI",
+    "t": "Serviços · ITIL 4: SLA, SLO, SLI e melhoria contínua"
+  },
+  {
+    "s": "Segurança da Informação",
+    "t": "Continuidade · BIA, RTO, RPO e teste de recuperação"
+  }
+]
