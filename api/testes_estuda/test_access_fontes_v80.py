@@ -36,7 +36,7 @@ def test_access_fontes_v80():
         audit = audit_items(db, rid)
         assert audit["published_lessons"] == 317
         assert audit["source_checked_lessons"] >= 213
-        assert audit["fully_reasoned_questions"] == 2360
+        assert audit["fully_reasoned_questions"] >= 2360  # piso histórico; novas questões são aditivas
         assert not [r for r in audit["inventory"] if r["questions"] < 5]
     # Normal student access, not admin. Enrollment is independent and synthetic.
     h = test_api.auth("v80-fontes@teste.com", "Aluno V80")
