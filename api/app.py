@@ -282,6 +282,10 @@ def create_app() -> Flask:
         access_v82=seed_access_casos_v82_once()
         if access_v82["installed"]:
             print(f"Birigui aplicação ACCESS V82: {access_v82}",flush=True)
+        from conteudo.access_casos_v83 import seed_access_casos_v83_once
+        access_v83=seed_access_casos_v83_once()
+        if access_v83["installed"]:
+            print(f"Birigui aplicação ACCESS V83: {access_v83}",flush=True)
 
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 

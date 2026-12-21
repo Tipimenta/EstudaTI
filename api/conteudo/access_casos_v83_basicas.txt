@@ -1,0 +1,108 @@
+# Língua Portuguesa|Sintaxe · Período composto: coordenação e subordinação|EDITAL P1
+**Identifique a relação de sentido antes de classificar.** Orações coordenadas têm autonomia sintática entre si; as subordinadas desempenham função dependente de outra oração. Concessão admite um fato que poderia impedir o outro, mas não o impede; condição estabelece uma hipótese necessária ao cenário; causa apresenta motivo; consequência expressa resultado. Uma conjunção não basta: leia o vínculo entre as proposições.
+
+**Exemplo resolvido:** "Embora a conexão estivesse lenta, a equipe concluiu o cadastro." A lentidão poderia dificultar a conclusão, mas ela ocorreu. É uma oração subordinada adverbial concessiva. Já "A conexão estava lenta, portanto a equipe adiou o cadastro" apresenta uma coordenada conclusiva. Compare o valor semântico: a concessão mantém um contraste; a conclusão apresenta uma decorrência.
+? Assinale a reescrita que preserva a relação concessiva de "Apesar de o equipamento ser antigo, ele foi aprovado no teste".
++ Embora o equipamento fosse antigo, ele foi aprovado no teste.|O fato admitido não impediu a aprovação; embora introduz a concessão.
+- Como o equipamento era antigo, ele foi aprovado no teste.|Como, neste contexto, transforma a antiguidade em causa da aprovação.
+- Caso o equipamento fosse antigo, ele seria aprovado no teste.|Caso introduz hipótese e altera a aprovação efetiva para condicional.
+- O equipamento era tão antigo que foi aprovado no teste.|Tão... que estabelece intensidade e consequência, não concessão.
+# Língua Portuguesa|Morfologia · Pronomes: referência, tratamento e colocação|EDITAL P1
+**Pronome retoma ou aponta para um referente.** Na leitura, substitua o pronome pelos possíveis antecedentes e observe gênero, número e compatibilidade de sentido. Um possessivo de terceira pessoa pode remeter a mais de um participante; em textos administrativos, explicitar o possuidor elimina a ambiguidade. Na colocação dos átonos, palavras negativas sem pausa atraem o pronome para antes do verbo na norma-padrão.
+
+**Exemplo resolvido:** "A analista comunicou à gerente que seu acesso expirara." Seu pode remeter ao acesso da analista ou ao da gerente. Se era da gerente, escreva "A analista comunicou à gerente que o acesso da gerente expirara." Evite corrigir só a pontuação quando o problema é referencial. Em "Não se confirmou a falha", não favorece a próclise; "Não confirmou-se a falha" contraria essa regra.
+? Em "O diretor informou ao servidor que sua senha seria redefinida", pretende-se dizer que a senha é do servidor. Qual alteração elimina a ambiguidade sem mudar o conteúdo?
++ O diretor informou ao servidor que a senha do servidor seria redefinida.|O possuidor passa a ser explícito e o sujeito da informação continua o diretor.
+- O servidor informou ao diretor que sua senha seria redefinida.|Inverte as funções dos participantes e mantém a ambiguidade do possessivo.
+- O diretor informou ao servidor que a própria senha seria redefinida.|Própria não explicita inequivocamente o servidor como possuidor nesse contexto.
+- O diretor informou que todas as senhas seriam redefinidas.|Amplia a afirmação para todas as senhas, sem apoio no texto original.
+# Língua Portuguesa|ACCESS 2027: Português · Tipologia e gênero textual|EDITAL P1
+**Não confunda finalidade social com estrutura predominante.** Gênero designa formas de comunicação reconhecidas socialmente: notícia, manual, parecer, edital e receita. Tipologia descreve a organização linguística predominante: narrar acontecimentos, descrever, expor conceitos, argumentar ou orientar ações. Um único gênero combina sequências de tipos distintos; a predominância decorre do propósito, não de uma palavra isolada.
+
+**Exemplo resolvido:** Um manual diz: "O painel possui três indicadores. Conecte o cabo, pressione o botão e aguarde a luz verde." A primeira oração descreve o painel, mas a sequência central orienta procedimentos (injuntiva). O gênero é manual de instruções. Para distinguir exposição de argumentação, pergunte se o texto explica algo ou defende uma posição apoiada por razões.
+? Um aviso diz: "Para solicitar a credencial, preencha o formulário, anexe o documento e aguarde a confirmação." Qual classificação corresponde ao trecho?
++ Gênero aviso de orientação; sequência predominantemente injuntiva.|Os verbos orientam ações do destinatário por etapas; a função central é instruir.
+- Gênero conto; sequência predominantemente narrativa.|Não há enredo ou relato de ações passadas de personagens; há instruções.
+- Gênero parecer; sequência predominantemente argumentativa.|Não há tese defendida com argumentos; o trecho estabelece um procedimento.
+- Gênero descrição; sequência exclusivamente descritiva.|Descrição é um tipo textual, e os imperativos do trecho orientam ações.
+# Língua Portuguesa|Coesão, coerência e reescrita de períodos (aprofundamento)|EDITAL P1
+**Preserve as relações, não apenas as palavras.** Coesão conecta partes do texto por referências, elipses e conectivos; coerência é a compatibilidade global de ideias. Na reescrita, confira se permanecem o agente, a cronologia, a negação e a modalidade (certeza, possibilidade, obrigação). Trocar um conectivo de causa por um de oposição pode alterar inteiramente o argumento.
+
+**Exemplo resolvido:** "O relatório não foi publicado porque a revisão estava incompleta." A oração causal explica a não publicação. Reescrever "Como a revisão estava incompleta, o relatório não foi publicado" mantém a relação. Já "O relatório foi publicado, embora a revisão estivesse incompleta" muda o fato central e o vínculo entre as orações. Procure nas alternativas primeiro a afirmação principal, depois o conectivo.
+? Leia: "A plataforma pode reduzir o tempo de atendimento, desde que os dados sejam corretamente cadastrados." Qual reescrita preserva a modalidade e a condição?
++ Se os dados forem corretamente cadastrados, a plataforma poderá reduzir o tempo de atendimento.|A condição permanece explícita e poderá conserva o caráter de possibilidade.
+- Os dados foram cadastrados corretamente, logo o tempo de atendimento diminuiu.|Converte condição e possibilidade em fatos realizados, sem evidência no original.
+- A plataforma reduz o tempo de atendimento mesmo com cadastro incorreto.|Elimina a condição expressa e transforma a possibilidade em afirmação geral.
+- A plataforma reduzirá o tempo de atendimento porque os dados serão cadastrados.|Substitui a possibilidade por certeza futura e a condição por causa afirmada.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Matrizes, determinantes e sistemas lineares|EDITAL M12
+**Traduza os dados em duas equações antes de calcular.** Em uma matriz quadrada de ordem 2, o determinante é ad − bc para as linhas (a,b) e (c,d). Determinante não nulo da matriz de coeficientes indica solução única. Determinante zero exige análise adicional: as equações podem ser compatíveis e dependentes ou incompatíveis. Ao resolver por eliminação, aplique a operação à equação inteira.
+
+**Exemplo resolvido:** Dois tipos de acesso custam x e y unidades. Dois do tipo x e um do tipo y somam 19; um do tipo x e dois do tipo y somam 17. Subtraindo as equações, x − y = 2. Então x = y + 2 e (y + 2) + 2y = 17, logo y = 5 e x = 7. O determinante 2×2 − 1×1 = 3 confirma unicidade. Confira substituindo: 14 + 5 = 19 e 7 + 10 = 17.
+? Um almoxarifado comprou 3 caixas A e 2 B por R$ 44. Outra compra de 1 A e 4 B totalizou R$ 38, com os mesmos preços unitários. Quanto custa uma caixa A?
++ R$ 10|Da segunda equação A = 38 − 4B; substituindo na primeira, 114 − 10B = 44, B = 7 e A = 10.
+- R$ 7|É o preço da caixa B, não o preço da caixa A solicitado.
+- R$ 12|Se A = 12, a primeira equação exige B = 4; a segunda não soma 38.
+- R$ 14|A primeira compra exigiria B = 1; isso não satisfaz a segunda equação.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Função do 2º grau|EDITAL M3
+**Interprete concavidade, vértice e raízes separadamente.** Na função f(x)=ax²+bx+c, a diferente de zero, o sinal de a informa se a parábola abre para cima (mínimo) ou para baixo (máximo). A abscissa do vértice é −b/(2a); a ordenada é f(xv). As raízes são valores de x que zeram a função, não os valores extremos. Se houver domínio limitado, compare o vértice admissível com os extremos do intervalo.
+
+**Exemplo resolvido:** Em uma simulação, a eficiência é E(x)=−x²+8x+12 para 0≤x≤10. O ponto crítico é x=−8/(−2)=4; E(4)=−16+32+12=28. E(0)=12 e E(10)=−8, menores que 28. Completar quadrado também funciona: E(x)=28−(x−4)². A maior eficiência é 28, atingida em x=4.
+? Uma função de custo hipotético C(x)=2x²−20x+80 é definida para 0≤x≤8. Qual é o menor custo nesse intervalo?
++ 30, obtido em x=5.|O vértice é x=20/4=5, admissível; C(5)=50−100+80=30 e a concavidade é positiva.
+- 5, obtido em x=30.|Confunde abscissa do vértice com custo; x=30 também está fora do domínio.
+- 80, obtido em x=0.|É o custo no extremo esquerdo, superior ao valor em x=5.
+- 48, obtido em x=8.|É o custo no extremo direito; é maior que o mínimo de 30 atingido em x=5.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Inequações do 2º grau|EDITAL M2
+**Resolva por estudo de sinais.** Primeiro normalize a desigualdade para comparar o polinômio com zero e encontre suas raízes. Com duas raízes distintas, o sinal fora do intervalo entre elas coincide com o sinal do coeficiente quadrático; dentro, é o oposto. Em desigualdades não estritas, inclua as raízes. Com raiz dupla, o sinal não muda ao atravessá-la. Se multiplicar por negativo, inverta o sentido da desigualdade.
+
+**Exemplo resolvido:** −(x−1)(x−6)≥0 equivale a (x−1)(x−6)≤0. Entre 1 e 6, um fator é positivo e o outro negativo, e o produto é negativo. Em 1 e 6 o produto é zero. Resultado: 1≤x≤6. Fora desse intervalo, o produto é positivo, portanto não atende. Teste um ponto de cada faixa para não depender de memorização.
+? Para quais valores reais de x vale (x−2)(x+5)>0?
++ x<−5 ou x>2.|Os dois fatores têm o mesmo sinal nas regiões externas; as raízes não satisfazem >0.
+- −5<x<2.|Dentro do intervalo entre as raízes os fatores têm sinais opostos e o produto é negativo.
+- x≤−5 ou x≥2.|Inclui pontos em que o produto é zero, contrariando a desigualdade estrita.
+- −2<x<5.|Troca os sinais das raízes e usa intervalo interno sem verificar o produto.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Análise combinatória|EDITAL M5
+**Separe restrições e verifique se a ordem importa.** Permutação ordena todos os elementos; arranjo escolhe parte e distingue posições; combinação escolhe um conjunto sem distinguir a ordem. O princípio multiplicativo aplica-se às etapas que definem um resultado completo. Para "pelo menos um", muitas vezes é mais simples contar todos e subtrair os resultados proibidos. Ao separar casos, evite sobreposição.
+
+**Exemplo resolvido:** Forme uma comissão de três pessoas entre quatro analistas e três técnicos, com pelo menos um técnico. Total de comissões C(7,3)=35. As proibidas são as formadas exclusivamente pelos quatro analistas: C(4,3)=4. Logo 35−4=31. Se nomeasse presidente e secretário, seria diferente: cargos distintos tornam a ordem relevante.
+? Entre 5 analistas e 4 técnicos, devem ser escolhidas três pessoas sem cargos, com exatamente dois analistas e um técnico. Quantas equipes distintas são possíveis?
++ 40|Escolha dois dos cinco analistas em C(5,2)=10 formas e um dos quatro técnicos; 10×4=40.
+- 80|Conta os dois analistas em ordem, duplicando cada equipe não ordenada.
+- 84|C(9,3) considera equipes que não atendem à composição exigida.
+- 14|Soma 10 e 4 em vez de combinar as duas escolhas necessárias.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Trigonometria|EDITAL M18
+**Desenhe o triângulo com o ângulo de referência.** Em um triângulo retângulo, seno é cateto oposto sobre hipotenusa; cosseno é adjacente sobre hipotenusa; tangente é oposto sobre adjacente. O mesmo cateto muda de papel quando muda o ângulo agudo escolhido. A relação de Pitágoras calcula o lado faltante. Sempre verifique unidades, hipótese de terreno horizontal e se o problema pede altura total ou diferença de alturas.
+
+**Exemplo resolvido:** Uma rampa sobe 3 m e avança horizontalmente 4 m. O comprimento inclinado é √(9+16)=5 m. Para o ângulo entre chão e rampa, sen=3/5, cos=4/5 e tg=3/4. Se o ângulo de referência fosse o do topo entre rampa e vertical, seno e cosseno trocariam de valores.
+? Em um cenário plano, um observador a 12 m horizontalmente de um poste vê o topo sob ângulo de elevação β, com tg β=3/4. O instrumento está a 1,5 m do chão. Qual altura total do poste?
++ 10,5 m|A diferença vertical é 12×3/4=9 m; somam-se os 1,5 m de altura do instrumento.
+- 9 m|É a diferença entre instrumento e topo; ainda falta a altura inicial de 1,5 m.
+- 17,5 m|Usa a razão invertida 4/3 e depois soma 1,5 m, alterando o triângulo.
+- 13,5 m|Soma a distância horizontal à altura do instrumento sem aplicar a tangente.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Meio ambiente: clima e eventos extremos|EDITAL G1
+**Tempo, clima e risco de desastre não são sinônimos.** Tempo é a condição atmosférica num dado momento; clima descreve padrões de longo prazo. A ocorrência de um evento extremo não demonstra sozinha uma tendência nem explica todos os danos. Risco depende também de exposição e vulnerabilidade: uma chuva forte tem consequências diferentes conforme a ocupação do território, drenagem e capacidade de resposta. Mitigação climática busca limitar emissões e seus efeitos; adaptação reduz vulnerabilidade aos impactos.
+
+**Exemplo resolvido:** Em um município hipotético, dois bairros têm a mesma chuva intensa, mas um apresenta mais casas em área inundável e drenagem insuficiente. A desigualdade de danos não significa que choveu mais nesse bairro. Alertas, drenagem apropriada e redução de exposição são medidas de adaptação e redução de risco; reduzir emissões no transporte é mitigação climática.
+? Uma cidade do interior avalia ações para enfrentar enchentes. Qual par distingue adequadamente adaptação de mitigação climática?
++ Adaptação: ampliar drenagem e alerta; mitigação: reduzir emissões do transporte.|Drenagem e alerta reduzem impacto e vulnerabilidade; descarbonização atua na causa climática.
+- Adaptação: reduzir emissões; mitigação: ampliar alertas de inundação.|Inverte as finalidades principais das medidas apresentadas neste cenário.
+- Adaptação: provar tendência climática por uma chuva; mitigação: medir o dano.|Um único evento não prova tendência, e medir danos por si só não reduz emissões.
+- Adaptação: eliminar monitoramento; mitigação: ocupar áreas inundáveis.|As ações aumentam exposição ou reduzem capacidade de resposta, sem reduzir emissões.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Economia: inflação e custo de vida|EDITAL G1
+**Diferencie nível de preços, sua variação e poder de compra.** Inflação é aumento generalizado do nível de preços medido por um índice; desinflação é redução da taxa de inflação, não necessariamente queda dos preços. Deflação é queda do nível geral no período. Índices representam cestas e ponderações; famílias com consumos distintos podem sentir impactos diferentes. Para comparar renda real, divida o fator de crescimento nominal pelo fator de inflação.
+
+**Exemplo resolvido:** Em dados meramente ilustrativos, uma remuneração sobe 8% e a cesta comparável sobe 10%. Poder de compra relativo = 1,08/1,10 ≈ 0,982, redução real aproximada de 1,8%. A diferença simples de dois pontos percentuais aproxima, mas não é a conta exata. Uma inflação que cai de 10% a 5% ainda significa preços gerais crescentes no segundo período.
+? Em dois períodos hipotéticos, o índice de preços sobe 6% no primeiro e 3% no segundo. Qual conclusão é correta?
++ Houve desinflação; a alta acumulada de preços foi 9,18%.|A taxa diminuiu mas continua positiva; os fatores sucessivos são 1,06×1,03=1,0918.
+- Houve deflação de 3% no segundo período.|O índice ainda subiu 3%; redução da taxa não equivale a queda dos preços.
+- Os preços acumulados subiram exatamente 9%.|A soma simples omite o efeito multiplicativo sobre o nível já reajustado.
+- Os preços retornaram ao patamar de origem.|Ambas as variações são positivas, então o nível final fica acima do inicial.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Tecnologia: transformação digital de serviços|EDITAL G1
+**Digitalizar papel não é o mesmo que transformar um serviço.** Um arquivo digital pode manter filas, retrabalho e regras confusas; transformação digital redesenha o processo para facilitar acesso, reduzir etapas e melhorar acompanhamento. A avaliação deve considerar acessibilidade, inclusão de quem enfrenta barreiras digitais, proteção de dados, interoperabilidade e indicadores de resultado. A Lei de Governo Digital é uma referência de estudo; sua aplicação municipal deve considerar a adoção normativa própria.
+
+**Exemplo resolvido:** Um município hipotético substitui um formulário de papel por um PDF que ainda precisa ser impresso e entregue presencialmente. Isso digitaliza parte do fluxo, mas deixa a barreira principal. Um serviço com formulário acessível, protocolo acompanhável, validação proporcional dos dados e canal assistido pode reduzir retrabalho sem excluir quem precisa de apoio.
+? Uma prefeitura quer melhorar a solicitação de segunda via de um documento. Qual proposta corresponde melhor à transformação digital centrada no cidadão?
++ Revisar etapas, oferecer protocolo acessível e acompanhamento, mantendo apoio aos usuários.|Combina melhoria do processo, visibilidade da solicitação e inclusão no acesso ao serviço.
+- Apenas publicar o formulário para impressão, mantendo todas as filas antigas.|Muda o suporte do formulário, mas não enfrenta as etapas que geram retrabalho.
+- Eliminar todos os canais de apoio e exigir o celular mais recente.|Cria barreiras de acesso e confunde digitalização com exclusão de alternativas.
+- Coletar documentos sem limite de finalidade para facilitar qualquer uso futuro.|A coleta excessiva de dados não se justifica pela modernização do processo.

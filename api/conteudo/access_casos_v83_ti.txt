@@ -1,0 +1,108 @@
+# Banco de Dados e SQL|Modelagem · Dependências funcionais e normalização 1FN/2FN/3FN|EDITAL TI 4.4
+**Ache o determinante de cada atributo.** A dependência X→Y significa que dois registros com o mesmo X não podem divergir em Y. Na 1FN os valores são atômicos para o modelo; na 2FN nenhum atributo não primo depende apenas de parte de uma chave candidata composta; na 3FN, para cada dependência funcional não trivial X→A, X é superchave ou A é atributo primo. O caso comum de violação da 3FN é uma dependência transitiva entre atributos não chave.
+
+**Exemplo resolvido:** Inscrição(AlunoID, CursoID, NomeAluno, NomeCurso, Nota), com chave (AlunoID, CursoID). AlunoID determina NomeAluno e CursoID determina NomeCurso; Nota depende do par. Separe Aluno(AlunoID, NomeAluno), Curso(CursoID, NomeCurso) e Inscrição(AlunoID, CursoID, Nota). Assim uma alteração de nome não exige editar muitas inscrições, e cursos podem existir sem inscrições. Chaves estrangeiras preservam as ligações.
+? Em ItemPedido(PedidoID, ProdutoID, NomeProduto, Quantidade), chave composta (PedidoID, ProdutoID), ProdutoID determina NomeProduto, e Quantidade depende do par. Qual ajuste corrige a dependência parcial?
++ Criar Produto(ProdutoID, NomeProduto) e ItemPedido(PedidoID, ProdutoID, Quantidade).|NomeProduto deixa de depender de parte da chave composta da tabela de itens; a quantidade continua ligada ao par.
+- Criar uma coluna com a concatenação de todos os nomes dos produtos.|A concatenação não elimina a dependência funcional e tende a prejudicar a atomicidade do modelo.
+- Transferir Quantidade para Produto e manter NomeProduto em ItemPedido.|Quantidade varia por pedido, portanto não pode ser determinada unicamente por ProdutoID.
+- Remover ProdutoID e identificar cada item apenas por PedidoID.|Um pedido pode conter vários produtos; a chave proposta não distingue todos os itens.
+# Banco de Dados e SQL|SQL · GROUP BY, HAVING e agregações|EDITAL TI 4.4
+**Filtre linhas e grupos em fases diferentes.** WHERE exclui linhas antes do agrupamento. GROUP BY reúne linhas com chaves iguais. HAVING restringe grupos após calcular as agregações. COUNT(*) conta linhas; COUNT(coluna) conta valores não nulos; AVG ignora nulos, não os transforma em zeros. Ao juntar tabelas, confira primeiro se a granularidade ainda corresponde ao objeto que quer contar.
+
+**Exemplo resolvido:** Chamado contém os pares (A, aberto), (A, fechado), (A, aberto), (B, aberto). Para retornar equipes com pelo menos dois chamados abertos: SELECT equipe, COUNT(*) FROM chamado WHERE status='aberto' GROUP BY equipe HAVING COUNT(*)>=2. Após WHERE, A possui duas linhas e B uma; somente A passa no HAVING. Usar HAVING para substituir o filtro de linha sem agrupar status altera a lógica ou torna a consulta inválida.
+? Em uma tabela Vendas com unidade, status e valor, deseja-se obter unidades cuja soma de valores pagos seja superior a 1000. Qual consulta atende?
++ SELECT unidade, SUM(valor) FROM Vendas WHERE status='pago' GROUP BY unidade HAVING SUM(valor)>1000.|Primeiro restringe as vendas pagas, depois agrega por unidade e testa a soma de cada grupo.
+- SELECT unidade, SUM(valor) FROM Vendas WHERE valor>1000 GROUP BY unidade;|Filtra vendas individuais pelo valor e mistura status; exclui grupos de pequenas vendas que somam mais de 1000.
+- SELECT unidade, SUM(valor) FROM Vendas WHERE SUM(valor)>1000 GROUP BY unidade;|SUM não pode ser calculada em WHERE nessa consulta; falta o filtro de status.
+- SELECT unidade, COUNT(*) FROM Vendas WHERE status='pago' GROUP BY unidade HAVING COUNT(*)>1000.|Conta vendas em vez de somar valores monetários, testando uma grandeza diferente.
+# Engenharia de Software|Oficina: API HTTP: contratos, idempotência e falhas|EDITAL TI 4.3
+**Pense no efeito de repetir uma requisição.** Um método HTTP idempotente tem o mesmo efeito pretendido no servidor ao ser repetido várias vezes com a mesma intenção; não precisa devolver sempre o mesmo código ou corpo. PUT é idempotente por semântica e pode substituir a representação de um recurso identificado. POST não tem garantia geral de idempotência. Uma operação de criação pode implementar proteção contra duplicatas com uma chave de idempotência e resultado persistido, inclusive diante de tentativas simultâneas.
+
+**Exemplo resolvido:** Um aplicativo cria um protocolo via POST e a resposta se perde. Repetir cegamente pode criar um segundo protocolo. Se o servidor aceitar uma chave de idempotência única por operação, vincular a chave ao pedido e persistir o resultado atomicamente, a repetição da mesma criação pode devolver o protocolo original. Isso não torna todos os POST idempotentes automaticamente.
+? Um cliente envia PUT /tarefas/42 com a mesma representação duas vezes. A primeira resposta é 201 e a segunda 200. Qual interpretação é correta?
++ Os códigos distintos são compatíveis com idempotência se o estado pretendido do recurso continua o mesmo.|Idempotência caracteriza o efeito pretendido de repetição, não a igualdade literal das respostas.
+- A operação deixa de ser idempotente porque 201 e 200 não são iguais.|Códigos diferentes podem representar criação inicial e atualização subsequente sem alterar o estado pretendido.
+- Todo PUT precisa gerar um novo identificador de tarefa a cada envio.|PUT atua sobre o recurso identificado pela URI; criar um novo a cada repetição contradiz a semântica.
+- Como PUT não é seguro, ele não pode ser idempotente.|Segurança semântica e idempotência são propriedades diferentes; PUT pode alterar estado e ainda ser idempotente.
+# Engenharia de Software|Testes · Testes de unidade, integração, E2E e aceitação|EDITAL TI 4.2
+**Escolha o teste pela fronteira sob investigação.** Unidade verifica uma pequena função ou componente isolado; integração verifica interfaces entre componentes e serviços; sistema cobre o comportamento do sistema como um todo; E2E percorre um fluxo de ponta a ponta, frequentemente incluindo interface e persistência; aceitação verifica critérios e necessidades do negócio. Um teste E2E pode servir à aceitação, mas as classificações destacam objetivos diferentes.
+
+**Exemplo resolvido:** Em um sistema de chamados, teste unitário verifica o cálculo da prioridade a partir de impacto e urgência; integração verifica que a API grava e recupera o chamado no banco; E2E abre a interface, cria um chamado e confirma a exibição ao atendente; aceitação confirma a regra acordada com a área usuária. Uma falha de persistência pode passar em testes unitários com banco simulado; por isso as camadas são complementares.
+? A regra de cálculo de desconto passa em testes unitários, mas a API salva o valor incorreto devido ao mapeamento do objeto para a coluna do banco. Qual teste é mais diretamente indicado para detectar esse defeito de interface?
++ Integração da API com o mecanismo de persistência, verificando o valor gravado e recuperado.|O defeito aparece na comunicação e no mapeamento entre componentes reais.
+- Apenas repetir testes unitários da fórmula com o banco simulado.|A fórmula já está correta e o simulador pode omitir o mapeamento defeituoso.
+- Somente uma inspeção de cores e espaçamento da interface.|O problema relatado é persistência de dados, não apresentação visual.
+- Testar exclusivamente a carga máxima de requisições por segundo.|Carga mede comportamento sob volume, mas não verifica necessariamente o valor persistido.
+# Redes de Computadores|TCP: congestionamento vs fluxo|EDITAL TI 3.4
+**Duas janelas protegem limites diferentes.** Controle de fluxo evita sobrecarregar a capacidade do receptor: a janela anunciada pelo receptor (rwnd) informa quanto ele aceita receber. Controle de congestionamento ajusta a transmissão à capacidade estimada do caminho: a janela de congestionamento (cwnd) é mantida no emissor. Em uma aproximação sem dados pendentes, o volume em trânsito permitido é limitado pelo menor valor entre ambas; na prática, dados em voo já consomem parte do limite.
+
+**Exemplo resolvido:** Se rwnd=12 KiB, cwnd=40 KiB e 4 KiB ainda não foram confirmados, há até 8 KiB adicionais sob a simplificação de janelas constantes e ausência de outras restrições. Aumentar apenas cwnd não resolve o gargalo do receptor. Se rwnd=80 KiB e cwnd=10 KiB, o congestionamento é o limitador das duas janelas.
+? Uma conexão tem rwnd=64 KiB e cwnd=20 KiB, com 6 KiB não confirmados e sem outras limitações. Quantos KiB adicionais podem ser enviados nesse instante?
++ 14 KiB|O limite em voo é min(64,20)=20 KiB; descontam-se 6 KiB que já estão pendentes.
+- 58 KiB|Usa apenas a janela do receptor e ignora o limite de congestionamento menor.
+- 20 KiB|É o limite total em trânsito, não a quantidade adicional disponível.
+- 44 KiB|Subtrai uma janela da outra, cálculo sem relação com dados já pendentes.
+# Redes de Computadores|Oficina: Diagnóstico de rede sem confundir DNS, rota e firewall|EDITAL TI 3.4
+**Teste hipóteses por camada e não confunda sintoma com causa.** Primeiro observe interface, configuração IP e vizinhança local; depois teste o caminho IP e resolução DNS separadamente; por fim valide transporte e serviço. Ping usa ICMP e pode ser filtrado sem impedir uma conexão TCP. Um nome resolvido não prova que o destino esteja acessível, e uma porta que responde não confirma que todos os recursos da aplicação funcionem.
+
+**Exemplo resolvido:** Em uma rede de laboratório, uma estação consegue abrir a porta 443 do endereço esperado, mas a consulta DNS ao nome retorna endereço errado. A abertura TCP comprova apenas alcançabilidade daquele serviço por IP. Investigue registros, cache e DNS configurado antes de alterar rotas. Não tente validar HTTPS apenas com o IP: o servidor pode depender do nome para certificado e hospedagem virtual.
+? Um cliente resolve o nome interno para o IP esperado. O teste TCP na porta 443 expira, mas uma porta permitida em outro serviço do mesmo host responde. Qual próximo passo é mais coerente?
++ Investigar listener, regras de firewall e caminho específico para TCP/443.|A resolução e a alcançabilidade parcial foram verificadas; o defeito pode estar na porta, serviço ou filtragem.
+- Trocar imediatamente o DNS porque HTTPS sempre depende de outro IP.|O DNS já retorna o IP esperado; não há evidência de erro de resolução.
+- Concluir que o servidor está desligado sem testar mais nada.|Outro serviço respondeu no mesmo destino, incompatível com essa conclusão categórica.
+- Desabilitar globalmente todos os controles de segurança da rede.|Uma alteração ampla não é diagnóstico proporcional; deve-se isolar a regra e o serviço específicos.
+# Sistemas Operacionais e Virtualização|Linux: permissões e umask|EDITAL TI 2.3
+**Calcule permissões bit a bit, não por subtração decimal.** Em octal, leitura=4, escrita=2, execução=1 para proprietário, grupo e outros. O modo inicial é solicitado pelo programa, comumente 0666 para arquivos e 0777 para diretórios. Umask limpa bits desse modo: modo solicitado AND NOT máscara. Não acrescenta permissões ausentes. Para diretórios, execução permite atravessar o caminho; leitura permite listar nomes, e escrita normalmente exige execução para modificar entradas.
+
+**Exemplo resolvido:** Sem ACL padrão, um processo cria arquivo com modo 0666 e umask 0027. Proprietário retém 6 (rw), grupo retém 4 (r), outros ficam 0. Resultado 0640. Um diretório solicitado com 0777 resulta 0750: proprietário rwx, grupo r-x, outros sem acesso. Não suponha que remover a máscara cria execução em um arquivo solicitado sem x.
+? Sem ACL padrão ou ajustes posteriores, o programa cria um diretório solicitando 0777 com umask 0077. Qual modo resulta?
++ 0700|A máscara elimina todos os bits de grupo e outros; preserva rwx do proprietário.
+- 0770|Preserva permissões do grupo mesmo com os bits de grupo integralmente mascarados.
+- 0600|Remove a execução do proprietário sem que a máscara 0077 a elimine.
+- 0077|É a própria máscara de bits a retirar, não o modo final do diretório.
+# Sistemas Operacionais e Virtualização|Memória · Memória virtual, páginas e page fault|EDITAL TI 2.3
+**Memória virtual permite abstrair endereços e controlar acesso.** A tabela de páginas associa páginas virtuais a quadros físicos, com atributos de presença e proteção. Um page fault é uma exceção na tradução ou no acesso: pode exigir carregar página não residente, alocar sob demanda, realizar cópia na escrita ou rejeitar acesso inválido. Não significa necessariamente falha fatal nem acesso a disco; a TLB guarda traduções recentes, e um miss da TLB não implica page fault.
+
+**Exemplo resolvido:** Um processo reserva memória anônima e toca uma página pela primeira vez. O sistema pode entregar uma página física inicializada sem ler um arquivo do disco. Em outro caso, página válida foi removida da RAM e precisa ser recuperada do armazenamento. Já uma escrita em área sem permissão pode resultar em sinal e encerramento. As três situações têm tratamentos distintos.
+? Um acesso gera ausência da tradução na TLB, mas a entrada válida da tabela de páginas aponta para uma página residente e permite a operação. Qual conclusão é correta?
++ O sistema pode obter a tradução da tabela e atualizar a TLB sem carregar página do disco.|Miss da TLB e page fault não são equivalentes; a página já está presente e autorizada.
+- Qualquer miss de TLB exige leitura obrigatória do arquivo de paginação.|A tradução pode ser encontrada na tabela sem a página estar ausente da memória física.
+- O processo necessariamente deve ser encerrado por violação de acesso.|A entrada válida autoriza a operação; não há evidência de violação de proteção.
+- O sistema precisa invalidar todas as páginas da memória física antes de prosseguir.|Não há essa exigência; recuperar uma tradução específica pode ser suficiente.
+# Segurança da Informação|Criptografia · Assinatura digital, PKI e certificados|EDITAL TI 5.3
+**Assinatura não é sinônimo de cifragem.** A assinatura digital viabiliza verificar a integridade de uma mensagem e sua associação a uma chave de assinatura, sob hipóteses de segurança do algoritmo e de custódia da chave. Certificados associam chaves públicas a identidades segundo uma cadeia de confiança e regras de validação. Um hash isolado não identifica seu autor. A confidencialidade exige mecanismo apropriado de cifragem, e não decorre da assinatura.
+
+**Exemplo resolvido:** Um documento é assinado pela chave privada de uma organização. O destinatário valida a assinatura com a chave pública e verifica a identidade certificada, a cadeia, a validade e demais condições pertinentes. Se um terceiro modificar o documento, a verificação deve falhar. Se o arquivo não foi cifrado, terceiros que o recebem ainda podem lê-lo: a assinatura não o torna secreto.
+? Um documento público possui assinatura digital cuja verificação é válida com uma chave pública já autenticada. O conteúdo não está cifrado. O que se pode inferir tecnicamente?
++ Há evidência de integridade e vínculo à chave de assinatura, sem implicar sigilo do conteúdo.|A verificação associa conteúdo e chave; confidencialidade exige proteção independente.
+- O documento fica necessariamente ilegível a todos que não conhecem a chave privada.|A assinatura não cifra o documento; o conteúdo foi declarado não cifrado.
+- A validade da assinatura prova que nenhuma chave privada jamais foi comprometida.|A verificação matemática não demonstra por si só o histórico de custódia da chave.
+- Qualquer pessoa pode gerar assinatura equivalente usando apenas a chave pública.|A chave pública é destinada à verificação; produzir assinatura válida requer a chave privada sob as premissas usuais.
+# Segurança da Informação|Continuidade · BIA, RTO, RPO e teste de recuperação|EDITAL TI 5.5
+**Associe cada objetivo a sua medida.** RTO limita o tempo aceitável para restabelecer uma atividade ou serviço após interrupção; RPO limita a perda de dados em tempo, isto é, quão antigo pode ser o estado recuperado. BIA analisa impactos e dependências para orientar prioridades. Um backup existente não prova recuperação; testes devem observar tempo efetivo, integridade e ponto recuperado, comparando ambos os objetivos.
+
+**Exemplo resolvido:** Um serviço interrompe às 14h; o último ponto íntegro restaurável é 13h40 e a operação volta às 15h20. Perda potencial de dados: 20 minutos; indisponibilidade: 80 minutos. Para RPO de 30 min e RTO de 60 min, o RPO foi atendido, mas o RTO não. Uma frequência de cópia maior não garante retomada mais rápida; é necessário analisar o processo de restauração.
+? Num exercício de recuperação, a falha ocorreu às 10h00, o ponto recuperado corresponde a 09h10 e o serviço voltou às 10h35. RPO=30 min, RTO=60 min. Qual avaliação é correta?
++ RPO descumprido e RTO atendido.|O ponto restaurado está 50 min antes da falha, mas o tempo de retomada é 35 min.
+- RPO atendido e RTO descumprido.|Inverte a interpretação dos 50 min de perda potencial e 35 min de indisponibilidade.
+- Ambos atendidos, pois a retomada demorou menos de 60 min.|A duração atende ao RTO, mas a perda de dados excede o objetivo independente de RPO.
+- Ambos descumpridos, pois o backup não foi exatamente às 10h.|Os limites permitem alguma perda e indisponibilidade; a retomada ficou dentro de 60 min.
+# Governança e Gestão de TI|Projetos · PMBOK, EAP, cronograma e risco|EDITAL TI 1.4
+**Diferencie decomposição do trabalho e sequenciamento.** A EAP organiza hierarquicamente entregas e escopo; cronograma representa duração, dependências e datas. Em uma rede determinística simples, o caminho crítico corresponde à cadeia de maior duração, determinando o prazo mínimo do projeto. Atividades que não pertencem a todos os caminhos críticos podem ter folga. O caminho crítico pode mudar quando estimativas, vínculos ou restrições mudam.
+
+**Exemplo resolvido:** A entrega A dura 3 dias; depois dela B dura 4 e C dura 6, em paralelo; D dura 2 e só começa após B e C. Caminhos A-B-D=9 dias e A-C-D=11 dias. Prazo mínimo de 11; C está no caminho crítico; B pode atrasar até 2 dias sem alterar o prazo, considerando as demais durações fixas. A EAP sozinha não informa essa dependência temporal.
+? Um projeto começa com A (2 dias), depois B (5) e C (3) podem ocorrer em paralelo; D (4) espera ambas. Sem restrições adicionais, o que ocorre se C atrasar 1 dia?
++ Prazo permanece 11 dias, pois C ainda termina antes de B.|A-B-D totaliza 11 e A-C-D passa de 9 para 10; o ramo crítico não muda.
+- Prazo passa a 12 dias, porque todo atraso é crítico.|O atraso cabe na folga do ramo C, que continua menor que o ramo B.
+- Prazo passa a 10 dias, pois C define a duração de D.|D aguarda ambos e não pode começar antes de B terminar, que determina o prazo.
+- Prazo era 14 dias e passa a 15, somando todas as tarefas.|Soma as tarefas paralelas como se fossem necessariamente sequenciais.
+# Legislação e Governo Digital|LGPD: controlador, operador e encarregado|EDITAL TI 7.1
+**Classifique os papéis pelas decisões e pela atividade concreta.** A LGPD distingue o controlador, responsável pelas decisões referentes ao tratamento de dados pessoais, e o operador, que trata dados em nome do controlador. O encarregado atua como canal de comunicação nas atribuições legais aplicáveis. A denominação contratual, por si, não determina os papéis: analise quem define as finalidades e os elementos essenciais do tratamento. A mesma organização pode assumir papéis distintos em operações diferentes.
+
+**Exemplo resolvido:** Em um cenário didático, órgão público define finalidade, campos e regras de tratamento de cadastros. Uma fornecedora processa os cadastros estritamente por instruções do órgão. Para essa operação, o órgão exerce o papel de controlador, e a fornecedora, de operadora. Se a fornecedora decidir tratar dados por conta própria para finalidade autônoma, é necessário avaliar novamente os papéis nessa outra operação.
+? Em contrato hipotético, o órgão determina por que e quais dados são tratados; a contratada executa o processamento somente em nome dele e conforme suas instruções. Qual classificação corresponde à operação descrita?
++ Órgão controlador; contratada operadora.|O órgão toma as decisões referentes ao tratamento, enquanto a contratada executa o tratamento em seu nome.
+- Órgão operador; contratada controladora.|Troca os papéis sem observar quem define finalidade e decisões de tratamento.
+- Ambos são encarregados por participarem do tratamento.|Encarregado é função específica de comunicação e não se confunde com participação no processamento.
+- Ninguém é agente de tratamento porque a operação foi contratada.|A contratação de serviço não elimina os papéis de controlador e operador da operação.
