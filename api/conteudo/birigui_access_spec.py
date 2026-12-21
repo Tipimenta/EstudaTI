@@ -1,9 +1,9 @@
-"""Matriz de conferência Anexo II do Edital Birigui 220/2026, consolidado I e II.
+"""Matriz de conferência Anexo II do Edital Birigui 220/2026, consolidado I, II e III.
 
 Esta lista deriva do PROGRAMA público, não equivale a conteúdos certificados
 da banca. Os itens não foram importados de apostilas de terceiros.
 """
-EDITAL_URL = "https://anexos-r2.selecao.net.br/uploads/422/concursos/191/anexos/87ad29dd-1060-4253-aaf9-a181d2c55bad.pdf"
+EDITAL_URL = "https://anexos-r2.selecao.net.br/uploads/422/concursos/191/anexos/8f20eda7-df3a-463a-a66d-803dfbcaeefa.pdf"
 PUBLICATIONS_URL = "https://access.selecao.net.br/informacoes/191"
 KEY = "content_birigui_access_220_2026_v1"
 ROLE = "Analista de Tecnologia da Informação"
