@@ -774,10 +774,15 @@ NOTES = {
 }
 
 from .aulas_revisao_fontes_v79 import NOTES_V79
+from .aulas_revisao_fontes_v80 import NOTES_V80
 
 if set(NOTES) & set(NOTES_V79):
     raise ValueError("A V79 não deve substituir notas anteriores.")
 
 
+if (set(NOTES) | set(NOTES_V79)) & set(NOTES_V80):
+    raise ValueError("A V80 não deve substituir notas anteriores.")
+
+
 def review_for(title):
-    return NOTES.get(title) or NOTES_V79.get(title)
+    return NOTES.get(title) or NOTES_V79.get(title) or NOTES_V80.get(title)
