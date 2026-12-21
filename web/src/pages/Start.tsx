@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { api, fmtDate, fmtMinutes, go, pct, plural, setToken, useApi } from '../lib'
 import { Empty, ErrorBox, Icon, Meter, PageLoading, Spinner, useToast } from '../components/ui'
 import type { Me } from '../App'
+import { courseModules, courseTopicTitle } from '../components/courseCurriculum'
 
 // ---------------------------------------------------------------------------
 // Entrar / criar conta
@@ -321,7 +322,7 @@ export function Trail() {
   const visible=active?[active]:data.subjects
   const groups=visible.map(s=>({subject:s,topics:s.topics.filter(t=>
     (filter==='todos'||(filter==='pendentes'&&!t.read)||(filter==='reforco'&&t.status==='reforco')||(filter==='lidos'&&t.read))&&
-    (!keyword||normalize(s.name+' '+t.name).includes(keyword)))})).filter(s=>s.topics.length)
+    (!keyword||normalize(s.name+' '+t.name+' '+(courseModules(s.name,[t])[0]?.name||'')).includes(keyword)))})).filter(s=>s.topics.length)
   const showLessons=Boolean(active||keyword||filter!=='todos')
   const label=(t:TrailTopic)=>t.status==='dominado'?'Dominado':t.status==='reforco'?'Reforçar':t.read?'Aula estudada':'A estudar'
   return <div className="page course-page">
@@ -337,16 +338,16 @@ export function Trail() {
       <div className="row wrap spread"><div className="seg" role="group" aria-label="Filtrar aulas">{([['todos','Todas'],['pendentes','A estudar'],['lidos','Estudadas'],['reforco','Reforço']] as const).map(([v,l])=><button key={v} aria-pressed={filter===v} onClick={()=>setFilter(v)}>{l}</button>)}</div>{active&&<button className="btn btn-sm" onClick={()=>setSelected(null)}>Todas as matérias</button>}</div>
     </div>
     {!showLessons?<section className="course-subject-grid" aria-label="Matérias do curso">
-      {data.subjects.map(s=>{const read=s.topics.filter(t=>t.read).length;const lessons=s.topics.filter(t=>t.has_lesson).length;const next=s.topics.find(t=>t.has_lesson&&!t.read);return <article className="panel pad-lg course-subject" key={s.id}>
+      {data.subjects.map(s=>{const read=s.topics.filter(t=>t.read).length;const lessons=s.topics.filter(t=>t.has_lesson).length;const next=courseModules(s.name,s.topics).flatMap(m=>m.topics).find(t=>t.has_lesson&&!t.read);return <article className="panel pad-lg course-subject" key={s.id}>
         <div className="row spread"><span className="hub-icon"><Icon name="book"/></span><span className="tiny muted">{pct(s.progress)} dominado</span></div><h2>{s.name}</h2><p className="small muted">{lessons} aulas · {s.topics.reduce((n,t)=>n+t.n_questions,0)} questões</p><Meter value={lessons?read/lessons:0}/><span className="tiny muted">{read} de {lessons} aulas estudadas</span>
         <button className="btn btn-primary btn-block" onClick={()=>setSelected(s.id)}>Ver módulos e aulas</button>
-        {next&&<a className="small" href={'#/topico/'+next.id}>Próxima aula: {next.name.split(' · ').pop()}</a>}
+        {next&&<a className="small" href={'#/topico/'+next.id}>Próxima aula: {courseTopicTitle(next.name)}</a>}
       </article>})}
     </section>:<div className="course-modules stack">
       {groups.map(({subject:s,topics})=>{
-        const modules=topics.reduce<Record<string,TrailTopic[]>>((acc,t)=>{const sep=t.name.indexOf(' · ');const module=sep>0?t.name.slice(0,sep):'Fundamentos e aprofundamento';(acc[module]??=[]).push(t);return acc},{})
+        const modules=courseModules(s.name,topics)
         return <section className="panel course-subject-detail" key={s.id}><header className="pad-lg"><div className="row spread wrap"><h2>{s.name}</h2><a className="btn btn-sm" href={'#/questoes?materia='+s.id}>Questões da matéria</a></div><p className="small muted">{topics.length} assuntos encontrados</p></header>
-          {Object.entries(modules).map(([module,rows])=>{const key=s.id+':'+module;const expanded=!collapsed[key];return <section className="course-module" key={key}><button className="course-module-head" aria-expanded={expanded} onClick={()=>setCollapsed(v=>({...v,[key]:expanded}))}><span><strong>{module}</strong><span className="tiny muted"> · {rows.length} aulas</span></span><Icon name="chevron" size={20}/></button>{expanded&&rows.map(t=><div className="course-lesson-row" key={t.id}><span className={'sheet-dot '+t.status} aria-hidden="true"/><div className="course-lesson-copy"><a href={'#/topico/'+t.id}><strong>{t.name.includes(' · ')?t.name.split(' · ').slice(1).join(' · '):t.name}</strong></a><p className="small muted">{label(t)} · {t.n_questions} questões{t.answered>0?' · '+pct(t.accuracy)+' de acertos':''}</p></div><div className="course-lesson-actions">{t.has_lesson>0&&<a className="btn btn-sm" href={'#/topico/'+t.id}>{t.read?'Rever aula':'Estudar'}</a>}{t.n_questions>0&&<a className="btn btn-sm" href={'#/topico/'+t.id+'?aba=questoes'}>Questões</a>}{!t.has_lesson&&<a className="btn btn-sm" href={'#/topico/'+t.id}>Abrir tópico</a>}</div></div>)}</section>})}
+          {modules.map(({name:module,topics:rows})=>{const key=s.id+':'+module;const expanded=!collapsed[key];return <section className="course-module" key={key}><button className="course-module-head" aria-expanded={expanded} onClick={()=>setCollapsed(v=>({...v,[key]:expanded}))}><span><strong>{module}</strong><span className="tiny muted"> · {rows.length} {rows.length===1?'aula':'aulas'}</span></span><Icon name="chevron" size={20}/></button>{expanded&&rows.map(t=><div className="course-lesson-row" key={t.id}><span className={'sheet-dot '+t.status} aria-hidden="true"/><div className="course-lesson-copy"><a href={'#/topico/'+t.id}><strong>{courseTopicTitle(t.name)}</strong></a><p className="small muted">{label(t)} · {t.n_questions} questões{t.answered>0?' · '+pct(t.accuracy)+' de acertos':''}</p></div><div className="course-lesson-actions">{t.has_lesson>0&&<a className="btn btn-sm" href={'#/topico/'+t.id}>{t.read?'Rever aula':'Estudar'}</a>}{t.n_questions>0&&<a className="btn btn-sm" href={'#/topico/'+t.id+'?aba=questoes'}>Questões</a>}{!t.has_lesson&&<a className="btn btn-sm" href={'#/topico/'+t.id}>Abrir tópico</a>}</div></div>)}</section>})}
         </section>
       })}
       {!groups.length&&<div className="panel pad-lg muted">Nenhuma aula encontrada. Altere os filtros ou a busca.</div>}

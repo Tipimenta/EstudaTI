@@ -61,3 +61,29 @@ test('treze novos recursos e vínculos com aulas',()=>{
  const expected=[['quadratic','ACCESS 2027: Matemática · Função do 2º grau'],['progressions','ACCESS 2027: Matemática · Progressões aritmética e geométrica'],['route-match','Roteamento · Rota mais específica, rotas estáticas e OSPF'],['service-budget','Serviços · ITIL 4: SLA, SLO, SLI e melhoria contínua'],['counting','ACCESS 2027: Matemática · Análise combinatória'],['ipv6-address','IPv6 e SLAAC'],['gpo-scope','Windows · GPO, unidades organizacionais e aplicação de políticas'],['pit-recovery','Operação · Backup lógico, WAL, PITR e replicação'],['data-access','Proteção de dados · LGPD: bases legais e dados sensíveis'],['procurement-flow','Contratações públicas · ETP, termo de referência e fiscalização'],['queue-ack','Arquitetura · Monólitos, microsserviços e comunicação assíncrona'],['uml-select','Modelagem · UML: classes, sequência, casos de uso e atividades'],['binary-search-steps','Algoritmos · Complexidade Big-O: constante, linear e quadrática']]
  for(const [id,title] of expected)assert.ok(c.matchingVisuals(title).some(r=>r.id===id),id)
 })
+
+
+test('módulos pedagógicos cobrem as 108 aulas sem duplicar nem alterar IDs',async()=>{
+ const {courseCurriculum,courseModules,courseTopicTitle}=await load('../src/components/courseCurriculum.ts')
+ const expected={'Língua Portuguesa':39,'Raciocínio Lógico':50,'Conhecimentos Gerais':19}
+ for(const [subject,count] of Object.entries(expected)){
+   const plan=courseCurriculum[subject]
+   const titles=plan.flatMap(m=>m.titles)
+   assert.equal(titles.length,count)
+   assert.equal(new Set(titles).size,count)
+   const rows=titles.map((name,id)=>({id,name,read:id%2===0})).reverse()
+   const modules=courseModules(subject,rows)
+   const result=modules.flatMap(m=>m.topics)
+   assert.deepEqual(result.map(t=>t.name),titles)
+   assert.deepEqual(result.map(t=>t.id),titles.map((_,id)=>id))
+   assert.ok(result.every(t=>rows.includes(t)))
+   assert.ok(modules.every(m=>!m.name.includes('ACCESS')))
+   const filtered=rows.filter(t=>t.read)
+   assert.deepEqual(courseModules(subject,filtered).flatMap(m=>m.topics).map(t=>t.id),result.filter(t=>t.read).map(t=>t.id))
+ }
+ assert.equal(courseTopicTitle('ACCESS 2027: Matemática · Equações do 1º grau'),'Equações do 1º grau')
+ const extras=[{id:1000,name:'ACCESS 2027: Matemática · Novo assunto'},{id:1001,name:'Outro assunto'}]
+ assert.deepEqual(courseModules('Raciocínio Lógico',extras).flatMap(m=>m.topics),extras)
+ assert.equal(courseModules('Raciocínio Lógico',extras)[0].name,'Conteúdos complementares do edital')
+ assert.equal(courseModules('Redes de Computadores',[{name:'Protocolos · TCP'}])[0].name,'Protocolos')
+})
