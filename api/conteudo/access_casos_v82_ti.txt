@@ -1,0 +1,108 @@
+# Banco de Dados e SQL|Modelagem relacional e índices|UNI Q32
+**Pense em três níveis antes de escrever SQL.** Entidades e relações de negócio pertencem à modelagem conceitual; tabelas, atributos, chaves e restrições à representação lógica relacional; organização dos arquivos, índices e estratégias físicas de armazenamento à implementação. Não confunda chave estrangeira com índice: uma restrição referencial garante vínculos permitidos; um índice é uma estrutura de acesso que pode acelerar consultas, com custo de manutenção.
+
+**Exemplo resolvido:** no sistema de biblioteca, pessoa e empréstimo são entidades com relação 1:N; no relacional, Emprestimo(id PK, pessoa_id FK, data) referencia Pessoa(id PK). Um índice em pessoa_id pode beneficiar buscas por empréstimos de uma pessoa. Excluir a pessoa referenciada pode ser impedido pela FK, conforme as ações configuradas; o índice sozinho não garante esse vínculo.
+? Existem tabelas Departamento(id PK) e Servidor(id PK, depto_id FK NOT NULL). I. Um servidor deve referenciar um departamento existente. II. Criar índice não único em depto_id substitui a restrição FK. III. Vários servidores podem referenciar o mesmo departamento. Quais afirmações são corretas?
++ I e III.|FK obrigatória deve referenciar registro válido, e a ausência de UNIQUE em depto_id permite muitos servidores por departamento. Índice não único não substitui integridade.
+- I e II.|II é falsa, pois índice comum não verifica a existência do registro referenciado; III está correta.
+- II e III.|III é verdadeira, mas I expressa a restrição referencial obrigatória e II não.
+- I, II e III.|O índice pode apoiar desempenho, mas não tem por si só a função declarativa da FK.
+# Banco de Dados e SQL|Oficina: JOIN, agrupamento e contagem sem duplicar dados|EDITAL TI 4.4
+**Determine a granularidade do resultado.** JOIN relaciona linhas, não agrega automaticamente. Se uma unidade tem três atendimentos e cada atendimento tem duas ocorrências, juntar unidade, atendimento e ocorrência pode gerar seis linhas. COUNT(*) mede linhas; COUNT(coluna) ignora NULL; COUNT(DISTINCT id) conta identificadores distintos não nulos.
+
+**Exemplo resolvido:** Unidade U1 tem dois chamados C1 e C2; C1 tem três interações e C2 não tem nenhuma. Após LEFT JOIN de chamado para interação, aparecem três linhas de C1 e uma de C2 com interação nula. COUNT(*)=4, COUNT(interacao.id)=3, COUNT(DISTINCT chamado.id)=2. Ao usar LEFT JOIN, filtro sobre a tabela direita em WHERE pode excluir as linhas estendidas com NULL; filtre no ON quando a intenção for manter todos os chamados.
+? Uma consulta faz LEFT JOIN de 4 tickets com seus comentários; T1 tem 2 comentários, T2 tem 3, T3 e T4 não têm comentários. Sem filtros, quais valores correspondem a COUNT(*), COUNT(comentario.id) e COUNT(DISTINCT ticket.id)?
++ 7, 5 e 4.|A junção gera 2+3+1+1 linhas; somente 5 têm comentário não nulo, e os 4 tickets aparecem.
+- 5, 5 e 4.|Conta apenas comentários e ignora as duas linhas nulas preservadas pelo LEFT JOIN.
+- 7, 7 e 4.|COUNT(comentario.id) ignora os dois valores NULL.
+- 4, 5 e 7.|Inverte granularidades; COUNT(DISTINCT ticket.id) não pode exceder quatro identificadores presentes.
+# Banco de Dados e SQL|Oficina: Transações concorrentes, isolamento e consistência|EDITAL TI 4.4
+**Desenhe uma linha do tempo das transações.** Atomicidade torna o conjunto de operações uma unidade; consistência preserva invariantes declarados e regras corretas; isolamento controla efeitos concorrentes; durabilidade protege mudanças confirmadas. No nível READ COMMITTED, cada instrução pode usar uma visão atualizada dos dados confirmados; o comportamento preciso depende do SGBD. Não confunda atomicidade de uma transferência com isolamento entre dois leitores.
+
+**Exemplo resolvido:** T1 consulta saldo 120 e permanece aberta. T2 confirma depósito, saldo 180. T1 consulta de novo e vê 180. Trata-se de leitura não repetível em READ COMMITTED no PostgreSQL, não leitura suja, pois o novo valor estava confirmado. Para exigir uma visão consistente entre consultas no PostgreSQL, REPEATABLE READ é uma opção; conflitos de escrita ainda podem exigir repetir transações.
+? No PostgreSQL em READ COMMITTED, T1 lê quantidade 30. T2 atualiza para 24 e confirma; T1 lê novamente e obtém 24. Avalie I. É leitura não repetível. II. É leitura suja. III. COMMIT de T2 antecedeu a segunda leitura. Quais são corretas?
++ I e III.|T1 observa mudanças confirmadas de outra transação entre consultas. Leitura suja envolveria mudança ainda não confirmada.
+- I e II.|A primeira é correta, mas a segunda conflita com a confirmação explicitada no cenário.
+- II e III.|III está no enunciado; uma leitura de valor confirmado não caracteriza leitura suja.
+- Somente II.|O cenário demonstra alteração entre leituras, após COMMIT, não leitura não confirmada.
+# Engenharia de Software|Arquitetura · Coesão, acoplamento e SOLID|UNI Q39
+**Associe cada princípio ao tipo de erro que ele combate.** Alta coesão reúne responsabilidades relacionadas. Baixo acoplamento reduz dependências desnecessárias entre componentes. Responsabilidade Única aborda razões de mudança; Aberto/Fechado favorece extensão sem alteração repetida do módulo estável; Inversão de Dependência recomenda que módulos de alto e baixo nível dependam de abstrações. São princípios de projeto, não promessa de ausência de bugs.
+
+**Exemplo resolvido:** um serviço de notificações contém cálculo de imposto, consulta de banco e envio de mensagem. Separe responsabilidades e faça o serviço depender de uma interface de envio. Uma implementação SMS ou e-mail pode ser escolhida sem misturar detalhes do provedor ao caso de uso. O contrato precisa continuar adequado às operações pretendidas.
+? Avalie o desenho: o cálculo de tarifa passa a depender de uma interface TaxaProvider; implementações locais e externas fornecem a taxa. I. A interface reduz dependência direta da implementação. II. O cálculo passa obrigatoriamente a ter alta coesão só pela interface. III. Uma nova implementação pode ser adicionada preservando o contrato do cálculo. Quais são defensáveis?
++ I e III.|A abstração desacopla o cálculo do provedor concreto e permite extensão por nova implementação. Coesão depende de como responsabilidades são organizadas.
+- I e II.|I está correta, mas interface não garante coesão, e III é compatível com o contrato.
+- II e III.|III é possível; II não é garantida e I descreve o efeito da dependência invertida.
+- I, II e III.|O erro está no caráter obrigatório de II; abstração não assegura automaticamente coesão.
+# Engenharia de Software|Modelagem · UML: classes, sequência, casos de uso e atividades|UNI Q50
+**Escolha o diagrama pela pergunta que deve responder.** Classes descreve estrutura estática, atributos, operações e associações. Sequência descreve interações temporais por linhas de vida e mensagens. Atividades representa fluxo de ações, decisões e paralelismo. Casos de uso mostra objetivos do ator e sua relação com o sistema; não descreve necessariamente a ordem de chamadas internas.
+
+**Exemplo resolvido:** ao especificar um serviço de protocolos, use casos de uso para identificar "Consultar andamento" como objetivo do cidadão. Classes para estruturar Protocolo, Usuário e Tramitação. Sequência para mostrar navegador → API → repositório → resposta. Atividades para modelar a bifurcação entre pedido completo e pedido pendente. Um artefato complementa o outro; não há obrigação de produzir todos para todo projeto.
+? Um analista precisa representar (I) as mensagens entre autenticação, API e banco em ordem temporal; (II) multiplicidade entre setor e chamado; (III) bifurcação e reunião de atividades independentes. Quais diagramas são mais diretamente adequados a I, II e III?
++ Sequência, classes e atividades.|Sequência mostra mensagens; classes mostra associações e multiplicidades; atividades representa fluxos com decisões e concorrência.
+- Atividades, sequência e casos de uso.|Atividades não é a notação mais direta para mensagens temporais entre linhas de vida; sequência não é voltada à multiplicidade estrutural.
+- Classes, casos de uso e sequência.|Classes modela estrutura, não ordem de mensagens; casos de uso não detalha multiplicidades de domínio.
+- Casos de uso, atividades e classes.|Os objetivos externos não substituem interação temporal; a estrutura de classes não mostra diretamente junção de atividades.
+# Engenharia de Software|Oficina: Histórias de usuário, critérios de aceite e testes|EDITAL TI 4.1
+**Transforme necessidade em algo verificável.** Requisito funcional descreve comportamento do sistema. Requisito de qualidade descreve atributo mensurável sob condições definidas. Critério de aceite fixa um resultado verificável; teste executa um cenário para coletar evidência. Uma frase como "deve ser rápido" não fornece condição nem limiar para avaliar sucesso.
+
+**Exemplo resolvido:** história: "Como servidor, quero localizar um protocolo por número para informar seu andamento". Critério: dado um número existente e autorização válida, quando pesquisar, então o sistema apresenta a última tramitação. Requisito de desempenho: 95% das consultas devem completar em até 2 s sob carga de 100 usuários simultâneos em ambiente especificado. Teste de carga mede esse percentil; teste funcional verifica retorno correto e autorização.
+? Em um serviço, I. "Consultar solicitação pelo número" descreve comportamento funcional. II. "95% das consultas retornam em até 1,5 s sob 80 usuários simultâneos no ambiente especificado" define requisito mensurável de desempenho. III. Uma única consulta que respondeu em 1 s comprova o critério de II. Quais afirmações são corretas?
++ I e II.|I é função; II especifica qualidade mensurável. Uma amostra isolada não evidencia percentil sob a carga prevista.
+- I e III.|III exige mensuração distribuída sob carga; II realmente explicita critério não funcional.
+- II e III.|II é requisito de desempenho, mas III não o comprova e I descreve funcionalidade.
+- I, II e III.|Uma execução rápida não comprova percentil 95 nem condições de concorrência.
+# Redes de Computadores|Subnetting IPv4, CIDR e VLSM (aprofundamento)|EDITAL TI 3.2
+**Faça o desenho dos blocos e preserve o alinhamento.** Em subnetting IPv4 convencional, prefixo /26 deixa seis bits para host: 64 endereços e geralmente 62 utilizáveis. /27 deixa cinco: 32 e geralmente 30. Para dimensionar por VLSM, aloque maiores necessidades primeiro e inicie em fronteiras do tamanho do bloco; /31 em enlaces ponto a ponto e /32 têm regras especiais.
+
+**Exemplo resolvido:** dentro de 192.0.2.0/24, uma rede precisa de 50 hosts e outra de 25. Reserve 192.0.2.0/26 (0–63, hosts 1–62) e 192.0.2.64/27 (64–95, hosts 65–94). O próximo bloco livre /27 pode iniciar em .96. Para roteamento, entre rotas aplicáveis, prefixo mais longo tem maior especificidade antes dos critérios entre rotas de mesmo prefixo.
+? Na rede 198.51.100.0/24, reserve primeiro 100 hosts e depois 50 hosts, sem sobreposição e a partir do menor endereço disponível. Quais sub-redes convencionais atendem com os menores blocos possíveis?
++ 198.51.100.0/25 e 198.51.100.128/26.|/25 oferece 126 hosts; /26, 62. A segunda começa em .128 após o intervalo 0–127.
+- 198.51.100.0/26 e 198.51.100.64/27.|Essas capacidades são 62 e 30 hosts, ambas insuficientes.
+- 198.51.100.0/25 e 198.51.100.64/26.|O segundo bloco está dentro do intervalo 0–127 do primeiro, violando a separação.
+- 198.51.100.0/24 e 198.51.100.128/26.|O primeiro consome o /24 inteiro e engloba a segunda rede; também não é o menor bloco necessário.
+# Segurança da Informação|ACCESS 2027: TI · Firewalls, IDS, IPS, logs e proteção de endpoints|UNI Q48
+**Separe função, posição e evidência.** Firewall controla fluxos conforme política; IDS identifica eventos suspeitos e alerta; IPS pode atuar sobre tráfego para prevenir eventos detectados, por exemplo bloqueando pacotes quando configurado em linha. VPN protege comunicação no túnel, mas não substitui autorização dos recursos. Endpoint protection atua no dispositivo. Logs permitem investigar, mas não provam por si sós que o ataque foi impedido.
+
+**Exemplo resolvido:** um servidor recebe conexão permitida no firewall; IDS gera alerta por padrão suspeito, mas o fluxo prossegue. O alerta não significa bloqueio. Um IPS em linha pode interromper o fluxo correspondente; o serviço ainda deve autenticar e autorizar o usuário. Combine defesa em profundidade e valide alertas, falsos positivos e disponibilidade.
+? Em uma rede com acesso remoto criptografado e firewall, avalie V ou F: I. Autenticar o usuário não define todas as permissões sobre arquivos. II. Firewall pode aplicar regras por serviço. III. Um IDS passivo bloqueia obrigatoriamente o pacote que causa alerta. IV. Um IPS em linha pode descartar tráfego conforme política. V. A VPN dispensa autorização por recurso. Qual é a sequência?
++ V, V, F, V, F.|I e II descrevem identidades e filtragem; III confunde detecção passiva com bloqueio; IV é compatível com IPS em linha; V é falsa, pois túnel não concede autorização.
+- V, V, V, V, F.|III é falsa: o IDS passivo pode alertar sem estar na trajetória de encaminhamento do pacote.
+- V, F, F, V, F.|II é verdadeira: regras de firewall podem considerar portas e serviços, conforme o tipo de firewall.
+- F, V, F, V, V.|I é verdadeira, pois identidade e permissões são distintas. V é falsa, porque VPN não substitui autorização de cada recurso.
+# Sistemas Operacionais e Virtualização|Active Directory, LDAP e Kerberos|UNI Q49
+**Distinga localizar, autenticar e autorizar.** Em um domínio Active Directory, DNS ajuda clientes a localizar controladores e serviços; Kerberos é um protocolo de autenticação baseado em tickets usado em cenários de domínio; LDAP permite consultar e modificar diretórios conforme permissões. Grupos de segurança e ACLs determinam acesso a recursos; autenticação bem-sucedida não concede todas as permissões.
+
+**Exemplo resolvido:** uma estação ingressada no domínio consegue resolver nomes e localizar o controlador. O usuário autentica e obtém tickets, mas o compartilhamento de finanças retorna acesso negado. Isso pode indicar autorização insuficiente, não necessariamente falha de DNS ou senha. Verifique grupos, token e ACL efetiva; alterações de grupos podem exigir nova sessão.
+? Em um domínio, um usuário autenticado não consegue ler a pasta de finanças. Julgue V ou F: I. DNS pode auxiliar a descoberta de controladores de domínio. II. LDAP e Kerberos são nomes do mesmo protocolo. III. Autenticação bem-sucedida não garante autorização à pasta. IV. Um grupo de segurança pode receber permissão sobre um recurso. V. Ingressar no domínio concede leitura de toda pasta compartilhada. Qual é a sequência?
++ V, F, V, V, F.|DNS auxilia localização; LDAP e Kerberos têm funções distintas; a autenticação não implica acesso; ACLs podem usar grupos, e ingresso no domínio não concede acesso irrestrito.
+- V, V, V, V, F.|II é falsa: LDAP é protocolo de acesso a diretórios e Kerberos realiza autenticação por tickets.
+- V, F, F, V, F.|III é verdadeira: o acesso ao compartilhamento precisa de permissões efetivas, mesmo após autenticação.
+- F, F, V, V, V.|I é verdadeira no AD; V é falsa porque o compartilhamento continua sujeito a ACLs e grupos.
+# Sistemas Operacionais e Virtualização|Armazenamento · RAID, hot spare, rebuild e backup|UNI Q40
+**Calcule capacidade e depois avalie falhas.** Com N discos iguais de tamanho D, RAID 0 usa ND sem redundância; RAID 1 de dois discos usa D; RAID 5 usa (N−1)D e tolera uma falha de membro no modelo típico; RAID 6 usa (N−2)D e tolera duas. RAID 10 combina espelhamento e distribuição, com tolerância dependente dos pares afetados. Esses cálculos não incluem overhead, hot spare, filesystem ou controladora.
+
+**Exemplo resolvido:** quatro discos de 2 TB em RAID 5 oferecem cerca de 6 TB brutos utilizáveis, tolerando a falha de um disco membro; em RAID 6, cerca de 4 TB e duas falhas. Se o RAID 5 ficar degradado, o rebuild recupera redundância quando bem-sucedido. Não recupera arquivos removidos por engano nem substitui cópias independentes testadas.
+? Seis discos de 4 TB participam de RAID 6 e um sétimo disco igual atua apenas como hot spare. Desconsiderando overhead, qual capacidade e tolerância inicial descrevem o arranjo saudável?
++ 16 TB e duas falhas de discos membros.|(6−2)×4=16 TB; o spare não acrescenta capacidade e duas perdas de membros são toleradas pelo RAID 6 típico.
+- 20 TB e uma falha.|Corresponde à capacidade e tolerância de RAID 5 de seis membros, não RAID 6.
+- 20 TB e duas falhas.|Conta indevidamente o spare como membro de armazenamento.
+- 24 TB e três falhas.|Ignora paridade dupla e atribui ao spare tolerância imediata extra que não é garantida.
+# Sistemas Operacionais e Virtualização|Processos · Processos, threads e escalonamento|UNI Q37
+**Separe unidade de execução e estado.** Processo possui espaço de endereçamento e recursos; threads de um processo compartilham recursos como espaço de memória, mas cada uma tem pilha e contexto de execução próprios. Escalonamento escolhe a entidade executável apta a receber CPU; uma thread bloqueada aguardando E/S geralmente não concorre como pronta. Concorrência não implica execução simultânea; paralelismo depende de recursos capazes de executar simultaneamente.
+
+**Exemplo resolvido:** em CPU de um núcleo com Round Robin de quantum 3 ms, dois processos A e B prontos em t=0 demandam 5 e 4 ms de CPU. A executa 0–3, B 3–6, A 6–8, B 8–9. A termina em 8, B em 9, sem custo de troca ou E/S. Apesar da alternância, não houve execução simultânea.
+? Em um único núcleo, A e B chegam em t=0, nessa ordem, com demandas de CPU de 7 ms e 4 ms. Round Robin usa quantum 3 ms, sem E/S ou custo de troca. Em quais instantes A e B terminam, respectivamente?
++ 11 ms e 10 ms.|A 0–3, B 3–6, A 6–9, B 9–10 (termina), A 10–11 (termina).
+- 7 ms e 11 ms.|Essa ordem corresponde à execução de A até terminar antes de B, não à alternância do Round Robin.
+- 9 ms e 10 ms.|A ainda precisa executar 1 ms após os dois primeiros quanta; portanto não termina em 9.
+- 10 ms e 11 ms.|Após 9 ms, B precisa de 1 ms e executa antes de A, que termina em 11.
+# Governança e Gestão de TI|Oficina: SLA, SLI e SLO em gestão de serviços|EDITAL TI 1.3
+**Separe medição, meta e compromisso.** SLI é indicador medido (por exemplo, proporção de requisições bem-sucedidas); SLO é objetivo para esse indicador; SLA é acordo de nível de serviço com condições e eventuais consequências. Compare janela de medição, critérios de inclusão e denominador. Disponibilidade por tempo não equivale automaticamente ao percentual de requisições bem-sucedidas.
+
+**Exemplo resolvido:** em janela de 30 dias de operação contínua há 43.200 minutos. Para disponibilidade temporal de 99,9%, o orçamento de indisponibilidade é 43,2 minutos quando toda indisponibilidade conta. Se a interrupção foi 60 minutos, disponibilidade = 1−60/43.200 ≈ 99,8611%. A meta foi descumprida sob esse critério. Eventual penalidade exige consultar os termos do acordo, sem presumir sua existência.
+? Um serviço opera 24×7 por 20 dias, sem exclusões contratuais. O objetivo é disponibilidade temporal de 99,5%. Houve 150 minutos indisponíveis. Qual avaliação é correta?
++ O orçamento era 144 minutos; o resultado não cumpriu o SLO.|20×24×60=28.800; 0,5% desse total é 144. A indisponibilidade observada excede em 6 minutos.
+- O orçamento era 144 minutos; o objetivo foi cumprido.|150 é superior a 144, portanto o limite foi ultrapassado.
+- O orçamento era 288 minutos; o objetivo foi cumprido.|288 representa 1% da janela inteira, não 0,5%.
+- O orçamento era 150 minutos; aplica-se automaticamente penalidade financeira.|150 é a indisponibilidade observada; eventual consequência depende de condições acordadas.

@@ -1,0 +1,108 @@
+# Língua Portuguesa|ACCESS 2027: Português · Concordância nominal|CRM Q5
+**Antes de decorar, identifique o que cada palavra modifica.** Adjetivos e particípios ligados a substantivos ajustam-se em gênero e número. Palavras como "meio" podem ser advérbio invariável (meio preocupadas) ou numeral variável (meia hora). "Anexo", quando adjetivo, concorda; a locução "em anexo" não varia.
+
+**Exemplo resolvido:** "Seguem anexas as planilhas; as responsáveis ficaram meio surpresas e aguardaram meia hora." Anexas qualifica planilhas; meio modifica surpresas (intensidade); meia quantifica hora. A posição antes do sujeito não muda a concordância. Separe as três funções antes de avaliar a frase.
+? Um relatório contém três períodos: I. "As cópias seguem anexas." II. "As técnicas estavam meias cansadas." III. "Os arquivos foram enviados em anexo." Quais obedecem à norma-padrão?
++ I e III, apenas.|Anexas concorda com cópias; em anexo é locução invariável. Em II, meio significa um pouco e deve permanecer invariável.
+- I e II, apenas.|II não está correta: o modificador de cansadas é advérbio; em III não há erro.
+- II e III, apenas.|I está correta, pois anexas qualifica cópias; II confunde intensidade com numeral.
+- I, II e III.|A flexão de meio em II não segue a função adverbial do termo.
+# Língua Portuguesa|Compreensão textual · Inferência, pressuposição e subentendido|EDITAL P1
+**Três camadas de leitura.** A informação explícita está enunciada. Uma inferência exige evidência textual suficiente. Um pressuposto é uma informação tomada como pano de fundo, muitas vezes acionada por verbos aspectuais (voltar, deixar de, continuar). Não transforme uma hipótese em certeza.
+
+**Exemplo resolvido:** "Depois do treinamento, a equipe voltou a registrar os chamados por escrito. Ainda não se sabe se o tempo de atendimento diminuirá." O retorno pressupõe registro anterior; o treinamento antecedeu a retomada, mas não prova causalidade exclusiva. A segunda frase impede concluir que o prazo já diminuiu. Leia alternativas procurando modais e quantificadores: "pode" não equivale a "certamente", e "alguns" não equivale a "todos".
+? Leia: "A biblioteca deixou de exigir comprovante impresso. A direção espera ampliar o acesso, embora ainda não disponha de números sobre novos cadastros." Avalie I. A exigência existia anteriormente. II. O número de novos cadastros aumentou. III. A ampliação do acesso é uma expectativa. Quais conclusões o texto sustenta?
++ I e III.|Deixou de pressupõe prática anterior, e espera expressa expectativa. Não há informação quantitativa para afirmar II.
+- Somente II.|O texto declara ausência de dados, enquanto a mudança e a expectativa sustentam I e III.
+- I e II.|I é justificável, mas II confunde objetivo anunciado com efeito comprovado.
+- II e III.|III é explícita; II extrapola o texto e I é sustentada por deixou de.
+# Língua Portuguesa|Crase e regência: condições de ocorrência|EDITAL P1
+**Método em duas perguntas.** O termo anterior exige preposição a? O seguinte admite artigo feminino a/as ou demonstrativo que começa com a? Somente a combinação pertinente produz acento grave. Examine a regência pelo sentido do verbo, não pela presença de palavra feminina.
+
+**Exemplo resolvido:** "O técnico assistiu à sessão e explicou o procedimento a uma colega." Assistir no sentido de presenciar rege a; sessão recebe artigo a, formando à. Explicar algo a alguém rege a, mas uma já é artigo indefinido, por isso não há crase. Em "começou a revisar" o termo seguinte é infinitivo. Teste no masculino: assistir ao debate corresponde a assistir à sessão.
+? Complete conforme a norma-padrão: "O servidor referiu-se ___ norma, dirigiu-se ___ unidade definida e começou ___ elaborar o parecer." 
++ à / à / a.|Referir-se a e dirigir-se a exigem preposição. Norma e unidade determinada têm artigo feminino; elaborar é infinitivo, sem artigo.
+- a / à / à.|A primeira lacuna omite a fusão exigida; a última introduz crase indevida antes do infinitivo.
+- à / a / à.|A segunda omite a fusão com artigo de unidade; antes de elaborar só cabe preposição.
+- a / a / a.|Desconsidera a presença dos artigos definidos em norma e unidade.
+# Língua Portuguesa|Pontuação: orações e restrições|EDITAL P1
+**O sentido depende da extensão do grupo.** Na adjetiva restritiva, a oração delimita o referente: "Os protocolos que estavam incompletos voltaram para revisão" seleciona parte ou a totalidade conforme a condição. Em "Os protocolos, que estavam incompletos, voltaram para revisão", a incompletude é explicação sobre o conjunto referido. Vírgula não é só pausa para respirar.
+
+**Exemplo resolvido:** compare "As máquinas que falharam foram desligadas" com "As máquinas, que falharam, foram desligadas". Na primeira, não se afirma que todas falharam; na segunda, o comentário abrange o conjunto de máquinas referido. Em prova de reescrita, preserve a correção e também o alcance da informação. Uma frase gramatical pode alterar o sentido.
+? Em "Os candidatos que apresentaram recurso receberam resposta", a inserção de vírgulas antes de que e após recurso produz qual efeito?
++ A oração passa de restritiva a explicativa, alterando potencialmente o grupo a que a informação se aplica.|Sem vírgulas, receber resposta é atribuído aos candidatos que recorreram; com vírgulas, o recurso é explicado sobre todo o grupo referido.
+- Mantém necessariamente o significado e apenas marca pausas.|A pontuação distingue delimitação de comentário, portanto não conserva necessariamente o alcance.
+- Transforma a oração subordinada em sujeito simples.|O sujeito ainda é o sintagma os candidatos com sua oração adjetiva.
+- Produz erro obrigatório de separação entre sujeito e verbo.|As vírgulas isolam uma oração explicativa completa; não são uma única vírgula indevida entre sujeito e predicado.
+# Raciocínio Lógico|Lógica proposicional · Implicação, recíproca, inversa e contrapositiva|CRM Q6
+**Modele a regra e procure o caso impossível.** Se P implica Q, P é condição suficiente para Q, e Q é necessária para P. A regra não diz que Q implica P. Modus ponens: P, logo Q; modus tollens: não Q, logo não P. Afirmar o consequente e negar o antecedente não são inferências válidas em geral.
+
+**Exemplo resolvido:** Se uma solicitação é urgente, recebe prioridade (U → P). Se não recebeu prioridade, então não era urgente, supondo a regra verdadeira sem exceções. Receber prioridade, porém, não garante urgência: outras regras podem dar prioridade. Negar U → P exige U e não P, não uma nova condicional.
+? Considere verdadeiras as premissas: se um processo é sigiloso, exige credencial; se exige credencial, registra acesso. Sabe-se que o processo X não registra acesso. I. X não exige credencial. II. X não é sigiloso. III. Todo processo não sigiloso dispensa registro. O que decorre necessariamente?
++ I e II.|Por contraposição da segunda regra e depois da primeira, não registrar implica não exigir credencial e, portanto, não ser sigiloso. III é inversa não autorizada.
+- Somente I.|A aplicação sucessiva de modus tollens também estabelece II.
+- II e III.|II decorre, mas III é inválida: um processo não sigiloso pode registrar acesso por outro motivo.
+- I, II e III.|A cadeia garante I e II, porém não permite generalizar a ausência de registro para todo não sigiloso.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Regra de três simples e composta|CRM Q7
+**Converta tudo em uma taxa de trabalho.** Se a produção é proporcional ao número de trabalhadores, horas e produtividade de cada trabalhador, use produção = pessoas × horas × taxa. Quando a tarefa muda de tamanho, não basta comparar o número de pessoas. Se houver pausas ou rendimento diferente, ajuste o tempo útil ou a taxa.
+
+**Exemplo resolvido:** quatro máquinas produzem 720 unidades em seis horas. Cada máquina-hora gera 720 ÷ 24 = 30 unidades. Para entregar 900 em cinco horas, são necessárias 900 ÷ (5 × 30) = 6 máquinas iguais. Verifique multiplicando: 6 × 5 × 30 = 900. Esse raciocínio evita inverter a coluna errada em uma tabela.
+? Seis servidores digitalizam 540 fichas em 5 horas efetivas, com produtividade constante e igual. Quantas horas efetivas oito servidores precisarão para digitalizar 864 fichas, mantendo a mesma taxa?
++ 6 horas.|Taxa por servidor-hora é 540/(6×5)=18. Tempo = 864/(8×18)=6.
+- 4 horas.|Reduzir o tempo apenas pela equipe ignora que a quantidade de fichas aumentou; 8×4×18=576.
+- 8 horas.|Mantendo 6 servidores seriam 864/(6×18)=8; a nova equipe tem oito servidores.
+- 10,67 horas.|Inverte o efeito do aumento da equipe; com produtividade igual, mais pessoas reduzem o tempo para a mesma quantidade.
+# Raciocínio Lógico|Porcentagem · Razões, taxas e percentuais sucessivos|CRM Q10
+**A base muda a cada etapa.** Variação percentual relativa é diferença dividida pelo valor inicial; pontos percentuais são diferença entre duas taxas. Crescimento de 20% seguido de recuo de 20% gera fator 1,20 × 0,80 = 0,96, isto é, perda de 4%, não zero.
+
+**Exemplo resolvido:** 750 atendimentos aumentam 12%, tornando-se 840. Depois caem 15%, chegando a 714. A variação total é (714−750)/750 = −4,8%. Para voltar de 714 a 750, o aumento necessário é 36/714, aproximadamente 5,04%, não 4,8%. Sempre declare a base de comparação.
+? Uma taxa de resolução passa de 60% para 75% e, no mês seguinte, diminui 20% em relação à nova taxa. Qual par expressa o aumento inicial em pontos percentuais e a taxa final?
++ 15 pontos percentuais e 60%.|Diferença inicial 75−60=15 p.p.; taxa final = 75%×0,8=60%.
+- 25 pontos percentuais e 55%.|25% é aumento relativo, não pontos percentuais; a redução relativa não é subtração de 20 p.p.
+- 15 pontos percentuais e 55%.|O aumento está certo, mas a queda deve usar 75% como base e vale 15 p.p.
+- 20 pontos percentuais e 60%.|A taxa final está correta; o salto inicial tem 15 pontos percentuais, não 20.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Probabilidade|EDITAL M5
+**Conte as possibilidades respeitando as condições.** Se uma amostra é escolhida sem reposição, o denominador diminui na segunda retirada. Para "pelo menos uma", o complemento "nenhuma" evita somar caminhos sobrepostos. Para "exatamente uma", some os caminhos distintos em que ela pode ocorrer.
+
+**Exemplo resolvido:** cinco chamados são sorteados, sendo três técnicos e dois administrativos. Em duas retiradas uniformes sem reposição, P(ambos administrativos) = 2/5 × 1/4 = 1/10. Logo P(pelo menos um técnico) = 9/10. Já P(exatamente um técnico) = 3/5 × 2/4 + 2/5 × 3/4 = 3/5. Não some probabilidades marginais sem verificar compatibilidade.
+? De oito solicitações, três são prioritárias. Duas são selecionadas aleatoriamente sem reposição. Qual a probabilidade de selecionar exatamente uma prioritária?
++ 15/28.|Há 3×5=15 pares favoráveis em C(8,2)=28 pares possíveis; equivale à soma das duas ordens.
+- 15/56.|Conta somente prioritária seguida de não prioritária, esquecendo a ordem inversa.
+- 25/64.|Trata as duas retiradas como independentes e calcula ambas não prioritárias com reposição.
+- 13/28.|É o complemento de selecionar exatamente uma prioritária, somando casos de zero ou duas.
+# Raciocínio Lógico|ACCESS 2027: Matemática · Princípio da Regressão ou Reversão|EDITAL M6
+**Desfaça em ordem inversa.** Para reconstituir o valor inicial, a última transformação é a primeira a ser desfeita. Adição e subtração são inversas; multiplicar por fator não nulo e dividir pelo mesmo fator também. Para percentual, desfaça multiplicando pelo inverso do fator, não subtraindo a porcentagem do resultado.
+
+**Exemplo resolvido:** um valor foi reduzido em 25%, acrescido de 90 e depois duplicado, terminando em 780. Desfaça: 780/2=390; 390−90=300; 300/0,75=400. Confira: 400×0,75+90=390; 390×2=780. A verificação direta detecta inversões incorretas.
+? Um estoque sofreu acréscimo de 20%, depois foram retiradas 48 unidades e restaram 240. Qual era a quantidade antes das duas operações?
++ 240 unidades.|Some 48 ao resultado: 288. Divida por 1,20: 240. A operação direta produz 288−48=240.
+- 230,4 unidades.|Aplica desconto de 20% sobre o valor intermediário 288 em vez de dividir pelo fator 1,20.
+- 200 unidades.|Desfaz apenas o acréscimo usando 240/1,20 e ignora a retirada de 48.
+- 288 unidades.|Desfaz a retirada, mas ainda falta inverter o acréscimo relativo.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Birigui: economia regional e trabalho|EDITAL G1
+**Diferencie vocação econômica de indicador recente.** O diagnóstico municipal registra a tradição calçadista de Birigui, com destaque para calçados infantis. Isso identifica uma especialização econômica, não demonstra que todos os empregos atuais estejam nela. Compare fontes com ano e universo: Censo, estimativa populacional, registros de emprego formal ou produção industrial não são a mesma medida.
+
+**Exemplo resolvido (dados hipotéticos):** uma tabela de 2024 registra 7.500 vínculos formais industriais e outra de 2025 registra 8.000. A diferença é 500 vínculos, ou 6,67% tomando 2024 como base. Não se pode concluir que a população tenha crescido no mesmo percentual, nem que cada vínculo seja pessoa distinta. Em questões sobre Birigui, separe história local, indicador datado e opinião.
+? Um candidato encontra uma página histórica da Prefeitura que destaca o polo calçadista e uma tabela de empregos formais com data anterior. Qual conclusão é metodologicamente correta?
++ A especialização histórica pode ser estudada; a situação atual dos empregos exige série recente, data e universo comparáveis.|A fonte histórica fundamenta a vocação econômica, mas não mede automaticamente a estrutura ocupacional atual.
+- Todos os moradores trabalham atualmente na fabricação de calçados.|A vocação setorial não implica exclusividade de ocupação da população.
+- O total de vínculos formais equivale necessariamente ao total de residentes ocupados.|Uma pessoa pode ter mais de um vínculo e trabalhadores podem residir em outro município.
+- Números antigos podem ser apresentados como atuais se a página oficial continuar disponível.|A confiabilidade institucional não elimina a necessidade de informar a data de referência.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Energia: matriz elétrica e matriz energética|EDITAL G1
+**Identifique o denominador do indicador.** Matriz energética descreve o conjunto de fontes usadas para suprir energia, incluindo combustíveis em transporte e calor. Matriz elétrica é o recorte da produção/oferta de eletricidade. Uma alta participação renovável na eletricidade não significa a mesma participação no total energético.
+
+**Exemplo resolvido (valores fictícios):** de 100 unidades de eletricidade, 80 são renováveis: 80%. Em um balanço energético de outra abrangência, 150 de 300 unidades são renováveis: 50%. Não há contradição. Compare mesma fronteira, ano e unidade. Potência em kW indica ritmo; energia em kWh acumula consumo durante o tempo.
+? Um relatório hipotético informa que 90 de 120 unidades elétricas são renováveis e que 140 de 280 unidades da matriz energética total provêm de renováveis. Quais percentuais correspondem aos indicadores, respectivamente?
++ 75% e 50%.|90/120=0,75; 140/280=0,50. Cada participação usa o total da sua própria matriz.
+- 32,14% e 50%.|O primeiro valor divide a eletricidade renovável por um total energético de abrangência diferente.
+- 75% e 100%.|O primeiro está certo; o segundo confunde quantidade renovável com total.
+- 50% e 75%.|Inverte os resultados: a matriz elétrica apresenta 75%, e a matriz energética total, 50%.
+# Conhecimentos Gerais|ACCESS 2027: Atualidades · Sociedade: educação e indicadores sociais|EDITAL G1
+**Um indicador responde apenas à pergunta que mede.** O Ideb combina desempenho em avaliações e fluxo escolar, com indicador de aprovação. Matrícula, frequência, permanência e aprendizagem são dimensões relacionadas, mas não idênticas. Para comparar escolas ou municípios, confira etapa de ensino, edição do indicador e disponibilidade dos dados.
+
+**Exemplo resolvido (valores ilustrativos):** uma escola tem indicador padronizado de desempenho N=6 e de rendimento P=0,8; produto 4,8. Se N continuar 6 e P subir a 0,9, o indicador sobe para 5,4. Isso não prova aumento de proficiência. A avaliação de política pública precisa conhecer os componentes, além do número agregado.
+? Uma rede mantém o componente de desempenho do Ideb constante, mas melhora o componente de aprovação. Assumindo os demais critérios de cálculo inalterados, qual interpretação é correta?
++ O Ideb pode aumentar sem aumento da proficiência medida, pois combina fluxo e desempenho.|O aumento de um fator positivo eleva o produto, mesmo quando o outro permanece constante.
+- O Ideb necessariamente fica igual porque mede exclusivamente desempenho em prova.|O indicador incorpora também o componente de rendimento escolar.
+- Toda escola dessa rede necessariamente melhorou o desempenho.|Um resultado agregado e um componente constante não permitem essa conclusão individual.
+- A melhora do fluxo prova por si só que todos os estudantes aprenderam mais.|Aprovação e aprendizagem medida são dimensões distintas; a informação fornecida não comprova causalidade.

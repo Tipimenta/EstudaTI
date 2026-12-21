@@ -37,7 +37,7 @@ def test_access_fontes_v81():
         audit = audit_items(db, rid)
         assert audit["published_lessons"] == 317
         assert audit["source_checked_lessons"] == 317
-        assert audit["fully_reasoned_questions"] == 2360
+        assert audit["fully_reasoned_questions"] >= 2360  # piso histórico; novas questões são aditivas
         assert len(rows) == len({(r["subject"],r["title"]) for r in rows}) == 317
         assert all(review_for(r["title"]) is not None for r in rows)
         assert not [r for r in audit["inventory"] if r["questions"] < 5]
