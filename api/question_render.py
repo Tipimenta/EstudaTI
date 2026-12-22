@@ -19,7 +19,7 @@ import requests
 _CACHE = Path(tempfile.gettempdir()) / "estuda_official_papers"
 _LOCK = threading.Lock()
 _MAX_PDF_BYTES = 40 * 1024 * 1024
-_LINE_NUMBER = re.compile(r"^\\s*(?:QUEST(?:Ã|A)O\\s+)?(\\d{1,3})(?:\\s*[.)º°:\\-–]|\\s+)", re.I)
+_LINE_NUMBER = re.compile(r"^\s*(?:QUEST(?:Ã|A)O\s+)?(\d{1,3})(?:\s*[.)º°:\-–]|\s+)", re.I)
 
 
 class QuestionRenderError(RuntimeError):
