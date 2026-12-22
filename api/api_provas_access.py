@@ -121,7 +121,9 @@ def official_question_image(slug: str, number: int):
         raise ApiError(404, "Número de questão fora do caderno.")
     try:
         image, view = render_question_png(
-            p, number, full_page=request.args.get("view") == "page"
+            p, number, full_page=request.args.get("view") == "page",
+            previous_page=request.args.get("view") == "previous",
+            next_page=request.args.get("view") == "next"
         )
     except QuestionRenderError as exc:
         raise ApiError(503, str(exc)) from exc

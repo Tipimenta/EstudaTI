@@ -6,6 +6,10 @@ questão. O recorte preserva figuras, fórmulas, tabelas e diagramação da banc
 """
 from __future__ import annotations
 
+from collections import Counter
+from dataclasses import dataclass
+from functools import lru_cache
+
 import hashlib
 import os
 import re
@@ -13,13 +17,14 @@ import tempfile
 import threading
 from pathlib import Path
 
-import fitz
+import pymupdf as fitz
 import requests
 
 _CACHE = Path(tempfile.gettempdir()) / "estuda_official_papers"
 _LOCK = threading.Lock()
 _MAX_PDF_BYTES = 40 * 1024 * 1024
-_LINE_NUMBER = re.compile(r"^\s*(?:QUEST(?:Ã|A)O\s+)?(\d{1,3})(?:\s*[.)º°:\-–]|\s+)", re.I)
+_ACCESS_NUMBER = re.compile(r"^\s*Quest(?:ã|a)o\s*(\d{1,3})\b", re.I)
+_ITEM_NUMBER = re.compile(r"^\s*(\d{1,3})(?:\s|[.)]|$)")
 
 
 class QuestionRenderError(RuntimeError):
@@ -72,114 +77,145 @@ def _download_pdf(url: str) -> Path:
     return path
 
 
+@dataclass(frozen=True)
+class Marker:
+    number: int
+    page: int
+    box: fitz.Rect
+    font: str
+
+
 def _lines(page):
-    found = []
-    data = page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT)
-    for block in data.get("blocks", []):
+    for block in page.get_text("dict", flags=fitz.TEXTFLAGS_TEXT).get("blocks", []):
         if block.get("type") != 0:
             continue
         for line in block.get("lines", []):
             spans = line.get("spans", [])
-            text = "".join(span.get("text", "") for span in spans).strip()
-            if not text or not spans:
-                continue
-            box = fitz.Rect(line["bbox"])
-            found.append((text, box))
-    return found
+            if spans:
+                text = " ".join(span.get("text", "") for span in spans).strip()
+                if text:
+                    yield text, fitz.Rect(line["bbox"]), spans[0].get("font", "")
 
 
-def _candidates(document, valid_numbers: set[int]):
-    hits = []
+def build_question_index(document, first_number, last_number, paper_format="auto"):
+    """Só aceita uma sequência integral e inequívoca de cabeçalhos do caderno."""
+    if paper_format == "auto":
+        paper_format = "access" if any(
+            _ACCESS_NUMBER.match(text)
+            for page in document for text, _, _ in _lines(page)
+        ) else "generic"
+    markers = []
     for page_number, page in enumerate(document):
-        for text, box in _lines(page):
-            match = _LINE_NUMBER.match(text)
-            if not match:
+        candidates = []
+        for text, box, font in _lines(page):
+            match = (_ACCESS_NUMBER if paper_format == "access" else _ITEM_NUMBER).match(text)
+            if not match or not first_number <= int(match.group(1)) <= last_number:
                 continue
-            number = int(match.group(1))
-            if number not in valid_numbers:
+            if box.y0 < 25 or box.y0 > page.rect.height - 35:
                 continue
-            # Cabeçalhos, sumários e números no rodapé não são enunciados.
-            if box.y0 < 35 or box.y0 > page.rect.height - 35:
-                continue
-            hits.append((number, page_number, box, text))
-    return hits
+            if paper_format == "cebraspe":
+                # Os números dos itens ficam na margem de cada coluna.
+                x = box.x0 * 595 / page.rect.width
+                if min(abs(x - 28), abs(x - 303)) >= 3:
+                    continue
+            candidates.append(Marker(int(match.group(1)), page_number, box, font))
+        if paper_format == "cebraspe" and candidates:
+            # Números no texto de matemática podem começar na mesma margem.
+            # A fonte dos marcadores, distinta da fonte do enunciado, é dominante.
+            counts = Counter(marker.font for marker in candidates)
+            dominant = counts.most_common(1)[0][0]
+            candidates = [marker for marker in candidates if marker.font == dominant]
+        markers.extend(candidates)
+    columns = paper_format == "cebraspe" or (
+        paper_format == "access" and any(
+            marker.box.x0 >= document[marker.page].rect.width / 2 for marker in markers
+        )
+    )
+    markers.sort(key=lambda marker: (marker.page,
+        int(columns and marker.box.x0 >= document[marker.page].rect.width / 2),
+        marker.box.y0))
+    if [marker.number for marker in markers] != list(range(first_number, last_number + 1)):
+        raise QuestionRenderError(
+            "Não foi possível identificar com segurança a sequência de questões deste caderno."
+        )
+    return tuple(markers), columns
 
 
-def _select_hit(document, display_number: int, valid_numbers: set[int]):
-    hits = _candidates(document, valid_numbers)
-    matching = [hit for hit in hits if hit[0] == display_number]
-    if not matching:
-        return None, hits
-    # Em provas diagramadas em colunas, o número do item começa perto da
-    # margem da respectiva coluna. Referências numéricas dentro do texto
-    # tendem a começar mais à direita e recebem prioridade menor.
-    matching.sort(key=lambda h: (h[1], h[2].x0 % (document[h[1]].rect.width / 2), h[2].y0))
-    return matching[0], hits
+@lru_cache(maxsize=24)
+def _cached_index(path, modified_ns, first_number, last_number, paper_format):
+    with fitz.open(path) as document:
+        return build_question_index(document, first_number, last_number, paper_format)
+
+
+def _question_clip(page, marker, next_marker, columns):
+    midpoint = page.rect.width / 2
+    right_column = columns and marker.box.x0 >= midpoint
+    if columns:
+        left, right = (midpoint + 1, page.rect.width - 12) if right_column else (12, midpoint - 1)
+    else:
+        left, right = 12, page.rect.width - 12
+    top = max(0, marker.box.y0 - 3)
+    same_column = next_marker is not None and next_marker.page == marker.page and (
+        not columns or (next_marker.box.x0 >= midpoint) == right_column
+    )
+    if same_column:
+        bottom = max(marker.box.y1 + 1, next_marker.box.y0 - 1)
+    else:
+        # O último item da coluna pode conter figuras ou alternativas até o rodapé.
+        bottom = max(marker.box.y1 + 2, page.rect.height - 18)
+    return fitz.Rect(left, top, right, min(page.rect.height, bottom))
 
 
 def render_document_question(document, display_number: int, first_number: int,
                              last_number: int, two_columns: bool = False,
-                             full_page: bool = False) -> tuple[bytes, str]:
-    """Renderiza uma questão; função separada para testes com PDF sintético."""
-    valid = set(range(first_number, last_number + 1))
-    hit, hits = _select_hit(document, display_number, valid)
-    if hit is None:
-        # Fallback conservador: mostra uma página completa estimada. Nunca
-        # inventa nem omite silenciosamente o conteúdo.
-        ratio = (display_number - first_number) / max(1, last_number - first_number + 1)
-        page_number = min(len(document) - 1, max(0, int(ratio * len(document))))
-        page = document[page_number]
-        clip = page.rect
-        view = "estimated-page"
+                             full_page: bool = False, previous_page: bool = False,
+                             next_page: bool = False, paper_format: str = "auto", index=None) -> tuple[bytes, str]:
+    """Renderiza o item identificado, nunca uma página estimada pela posição."""
+    if not first_number <= display_number <= last_number:
+        raise QuestionRenderError("Questão fora do caderno.")
+    markers, inferred_columns = index or build_question_index(
+        document, first_number, last_number, paper_format
+    )
+    columns = two_columns or inferred_columns
+    position = display_number - first_number
+    marker = markers[position]
+    page = document[marker.page]
+    if previous_page:
+        page = document[max(0, marker.page - 1)]
+        clip, view = page.rect, "previous-page" if marker.page > 0 else "full-page"
+    elif next_page:
+        page = document[min(len(document) - 1, marker.page + 1)]
+        clip, view = page.rect, "next-page" if marker.page + 1 < len(document) else "full-page"
+    elif full_page:
+        clip, view = page.rect, "full-page"
     else:
-        _, page_number, box, _ = hit
-        page = document[page_number]
-        if full_page:
-            clip = page.rect
-            view = "full-page"
-        else:
-            if two_columns:
-                midpoint = page.rect.width / 2
-                left = midpoint if box.x0 >= midpoint else 0
-                right = page.rect.width if left else midpoint
-            else:
-                left, right = 0, page.rect.width
-            next_hits = [
-                candidate for candidate in hits
-                if candidate[1] == page_number
-                and candidate[0] == display_number + 1
-                and (not two_columns or (candidate[2].x0 >= page.rect.width / 2) == (box.x0 >= page.rect.width / 2))
-                and candidate[2].y0 > box.y0
-            ]
-            bottom = min((candidate[2].y0 for candidate in next_hits), default=page.rect.height - 28)
-            top = max(32, box.y0 - 12)
-            if bottom <= top + 45:
-                bottom = min(page.rect.height - 28, top + 260)
-            clip = fitz.Rect(left + 18, top, right - 12, bottom - 5)
-            view = "question"
-    matrix = fitz.Matrix(2.0, 2.0)
-    pixmap = page.get_pixmap(matrix=matrix, clip=clip, alpha=False)
+        next_marker = markers[position + 1] if position + 1 < len(markers) else None
+        # Alguns cadernos mudam para uma coluna na última página.
+        page_markers = [m for m in markers if m.page == marker.page]
+        midpoint = page.rect.width / 2
+        has_right = any(m.box.x0 >= midpoint for m in page_markers)
+        spans_page = any(m.box.x0 < midpoint and m.box.x1 > midpoint + 5 for m in page_markers)
+        page_columns = columns and (has_right or not spans_page)
+        clip, view = _question_clip(page, marker, next_marker, page_columns), "question"
+    pixmap = page.get_pixmap(matrix=fitz.Matrix(2, 2), clip=clip, alpha=False)
     return pixmap.tobytes("png"), view
 
 
-def render_question_png(paper: dict, local_number: int, full_page: bool = False) -> tuple[bytes, str]:
+def render_question_png(paper: dict, local_number: int, full_page: bool = False,
+                        previous_page: bool = False, next_page: bool = False) -> tuple[bytes, str]:
     total = len(paper["answer_key"])
-    if local_number < 1 or local_number > total:
+    if not 1 <= local_number <= total:
         raise QuestionRenderError("Questão fora do caderno.")
     offset = int(paper.get("item_offset", 0))
-    display_number = local_number + offset
     path = _download_pdf(paper["exam"])
+    paper_format = "cebraspe" if paper.get("scoring") == "cebraspe" else "access"
     try:
+        index = _cached_index(str(path), path.stat().st_mtime_ns, offset + 1, offset + total, paper_format)
         with fitz.open(path) as document:
-            if document.page_count < 1:
-                raise QuestionRenderError("O caderno oficial não possui páginas.")
             return render_document_question(
-                document,
-                display_number,
-                offset + 1,
-                offset + total,
-                two_columns=paper.get("scoring") == "cebraspe",
-                full_page=full_page,
+                document, local_number + offset, offset + 1, offset + total,
+                full_page=full_page, previous_page=previous_page, next_page=next_page,
+                paper_format=paper_format, index=index,
             )
     except (fitz.FileDataError, ValueError) as exc:
         path.unlink(missing_ok=True)

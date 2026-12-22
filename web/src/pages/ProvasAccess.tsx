@@ -115,10 +115,10 @@ export function ProvasAccessPage() {
 
 
 function OfficialQuestion({ paper, number }: { paper: Paper; number: number }) {
-  const [page, setPage] = useState(false)
+  const [view, setView] = useState<"question" | "page" | "previous" | "next">("question")
   const [failed, setFailed] = useState(false)
-  useEffect(() => { setPage(false); setFailed(false) }, [paper.slug, number])
-  const src = `/api/provas-access/${encodeURIComponent(paper.slug)}/questions/${number}/image?view=${page ? 'page' : 'question'}`
+  useEffect(() => { setView("question"); setFailed(false) }, [paper.slug, number])
+  const src = `/api/provas-access/${encodeURIComponent(paper.slug)}/questions/${number}/image?view=${view}&v=90`
   return <section className="panel pad stack official-question">
     <div className="row wrap spread" style={{ gap: 8 }}>
       <div>
@@ -126,21 +126,25 @@ function OfficialQuestion({ paper, number }: { paper: Paper; number: number }) {
         <p className="small muted">Recorte fiel do caderno oficial, preservando textos, imagens, tabelas e fórmulas.</p>
       </div>
       <div className="row wrap" style={{ gap: 8 }}>
-        <button type="button" className="btn btn-sm" onClick={() => { setPage(v => !v); setFailed(false) }}>
-          {page ? 'Mostrar só a questão' : 'Ver página completa'}
-        </button>
+        {([
+          ["question", "Só a questão"], ["page", "Página completa"], ["previous", "Página anterior"], ["next", "Próxima página"]
+        ] as const).map(([mode, label]) =>
+          <button key={mode} type="button" className="btn btn-sm"
+            aria-pressed={view === mode} disabled={view === mode}
+            onClick={() => { setView(mode); setFailed(false) }}>{label}</button>
+        )}
         <a className="btn btn-sm" href={paper.exam} target="_blank" rel="noopener noreferrer">PDF original</a>
       </div>
     </div>
     {!failed
       ? <div className="official-question-frame">
           <img src={src} onError={() => setFailed(true)}
-            alt={`Questão ${number + (paper.item_offset || 0)} do caderno oficial ${paper.title}`} />
+            alt={`${view === "previous" ? "Página anterior à questão" : view === "next" ? "Página posterior à questão" : view === "page" ? "Página da questão" : "Questão"} ${number + (paper.item_offset || 0)} do caderno oficial ${paper.title}`} />
         </div>
       : <div className="notice">
-          Não foi possível preparar o recorte agora. <a href={paper.exam} target="_blank" rel="noopener noreferrer">Abrir o PDF oficial</a>
+          Não foi possível identificar ou carregar o recorte com segurança. <a href={paper.exam} target="_blank" rel="noopener noreferrer">Abrir o PDF oficial</a>
         </div>}
-    <p className="tiny muted">Se o enunciado mencionar um texto anterior, use “Ver página completa”.</p>
+    <p className="tiny muted">Se a questão mencionar um texto-base, figura ou continuação, consulte as páginas completas ou vizinhas sem sair da prova.</p>
   </section>
 }
 
