@@ -5,7 +5,7 @@ import { ErrorBox, Meter, PageLoading, useToast } from '../components/ui'
 type Block = [string, number, number]
 type Paper = {
   slug: string; title: string; year: number; options: number; choices?: string[]; scoring?: string; duration_min: number
-  total: number; exam: string; official: string; correction?: string
+  total: number; exam: string; official: string; correction?: string; item_offset?: number
   sections: Block[]; annulled_count: number; note: string
   explanations?: { commented: number; total: number; status: string; scope: string }
 }
@@ -222,6 +222,7 @@ export function ProvaAccessRun({ id }: { id: number }) {
   if (error || !data) return <div className="page"><ErrorBox message={error || 'Prova indisponível'} onRetry={reload} /></div>
   const paper = data.paper
   const options = choicesFor(paper)
+  const displayNumber = (n: number) => n + (paper.item_offset || 0)
 
   return <div className="page stack-lg">
     <div className="page-head">
@@ -275,26 +276,26 @@ export function ProvaAccessRun({ id }: { id: number }) {
       <section className="panel pad-lg stack access-card">
         <div>
           <h2>Cartão-resposta digital</h2>
-          <p className="small muted">Questão {current} de {paper.total} · {currentBlock?.[0]}</p>
+          <p className="small muted">Questão {displayNumber(current)} · posição {current} de {paper.total} · {currentBlock?.[0]}</p>
         </div>
         {finished && detail.some(d => !d.correct && !d.annulled) && <button className="btn btn-sm" onClick={jumpToError}>Revisar próximo erro</button>}
         <div className="access-numbers">
           {Array.from({ length: paper.total }, (_, i) => {
             const n = i + 1, result = detailByNum[n]
             return <button type="button" key={n}
-              aria-label={`Questão ${n}`}
+              aria-label={`Questão ${displayNumber(n)}`}
               aria-current={current === n ? 'true' : undefined}
               className={'access-num ' +
                 (current === n ? 'selected ' : '') +
                 (answers[String(n)] ? 'answered ' : '') +
                 (flagged.includes(n) ? 'flagged ' : '') +
                 (finished && result ? (result.annulled ? 'annulled ' : result.correct ? 'correct ' : 'wrong ') : '')}
-              onClick={() => setCurrent(n)}>{n}</button>
+              onClick={() => setCurrent(n)}>{displayNumber(n)}</button>
           })}
         </div>
         <div className="stack" style={{ gap: 10 }}>
           <div className="row spread">
-            <strong>{finished ? `Resposta da questão ${current}` : `Marque a resposta da questão ${current}`}</strong>
+            <strong>{finished ? `Resposta da questão ${displayNumber(current)}` : `Marque a resposta da questão ${displayNumber(current)}`}</strong>
             {!finished && <button className="btn btn-sm" onClick={flag}>
               {flagged.includes(current) ? 'Remover marcação' : 'Marcar para revisar'}
             </button>}
@@ -334,7 +335,7 @@ export function ProvaAccessRun({ id }: { id: number }) {
           </div>}
           {explanation?.available && <div className="explanation-content stack-lg">
             <div className="stack">
-              <span className="small muted">Questão {current} · {explanation.annulled ? 'ANULADA' : 'Gabarito ' + explanation.answer}</span>
+              <span className="small muted">Questão {displayNumber(current)} · {explanation.annulled ? 'ANULADA' : 'Gabarito ' + explanation.answer}</span>
               <h3>{explanation.topic}</h3>
               <p>{explanation.theory}</p>
               {explanation.caution && <div className="notice">{explanation.caution}</div>}

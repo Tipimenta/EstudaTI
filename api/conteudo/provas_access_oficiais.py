@@ -266,3 +266,68 @@ PAPERS.append({
   ],
   "answer_key": "CEEECEECCCCEECEEEEECCEEEEECCCEECXXCEECCE"
 })
+
+
+# Petrobras PSP RH 2023.1 — conhecimentos básicos comuns a todos os cargos técnicos.
+# Aplicação em 30/04/2023; item 28 anulado no gabarito definitivo.
+PAPERS.append({
+  "slug": "petrobras-2023-1-conhecimentos-basicos",
+  "title": "Petrobras 2023.1 — Conhecimentos básicos — Nível técnico",
+  "year": 2023,
+  "kind": "Petrobras PSP RH 2023.1 — prova objetiva",
+  "options": 2,
+  "choices": ["C", "E"],
+  "scoring": "cebraspe",
+  "duration_min": 80,
+  "exam": "https://cdn.cebraspe.org.br/concursos/petrobras_23_nm/arquivos/822_PETROBRAS_23_CB1_01.PDF",
+  "key_url": "https://cdn.cebraspe.org.br/concursos/petrobras_23_nm/arquivos/GAB_DEFINITIVO_822_PETROBRAS_23_CB1_01.PDF",
+  "official": "https://www.cebraspe.org.br/concursos/petrobras_23_nm",
+  "sections": [
+    ["Língua Portuguesa", 1, 20],
+    ["Matemática", 21, 40]
+  ],
+  "answer_key": "EECCECCECCCEEECCCEEECCEECEEXCEEEECECCCCE"
+})
+
+# Petrobras PSP RH 2021 — bloco comum da prova de nível superior, aplicado em 20/02/2022.
+# Integra o conjunto da Ênfase 5 (TI/Infraestrutura); itens 20, 43 e 47 anulados.
+PAPERS.append({
+  "slug": "petrobras-2021-conhecimentos-basicos",
+  "title": "Petrobras 2021 — Conhecimentos básicos — Nível superior",
+  "year": 2022,
+  "kind": "Petrobras PSP RH 2021 — bloco comum da Ênfase 5",
+  "options": 2,
+  "choices": ["C", "E"],
+  "scoring": "cebraspe",
+  "duration_min": 100,
+  "exam": "https://cdn.cebraspe.org.br/concursos/petrobras_21_ns/arquivos/658_PETROBRAS_CB1_01.PDF",
+  "key_url": "https://cdn.cebraspe.org.br/concursos/petrobras_21_ns/arquivos/GAB_DEFINITIVO_658_PETROBRAS_CB1_01.PDF",
+  "official": "https://www.cebraspe.org.br/concursos/petrobras_21_ns",
+  "sections": [
+    ["Língua Portuguesa", 1, 20],
+    ["Língua Inglesa", 21, 50]
+  ],
+  "answer_key": "ECECCECECEECCECECEEXCECCEECCEECCEEEEECCEECXCEECXEE"
+})
+
+# Petrobras PSP RH 2021 — itens específicos 51–120 da Ênfase 5.
+# O cartão usa posições internas 1–70, mas exibe a numeração original por item_offset=50.
+# Itens oficiais 59 e 78 anulados.
+PAPERS.append({
+  "slug": "petrobras-2021-ti-infraestrutura",
+  "title": "Petrobras 2021 — TI/Infraestrutura — Conhecimentos específicos",
+  "year": 2022,
+  "kind": "Petrobras PSP RH 2021 — Ênfase 5",
+  "options": 2,
+  "choices": ["C", "E"],
+  "scoring": "cebraspe",
+  "item_offset": 50,
+  "duration_min": 140,
+  "exam": "https://cdn.cebraspe.org.br/concursos/petrobras_21_ns/arquivos/658_PETROBRAS_005_01.PDF",
+  "key_url": "https://cdn.cebraspe.org.br/concursos/petrobras_21_ns/arquivos/GAB_DEFINITIVO_658_PETROBRAS_005_01.PDF",
+  "official": "https://www.cebraspe.org.br/concursos/petrobras_21_ns",
+  "sections": [
+    ["Conhecimentos específicos de TI — itens 51 a 120", 1, 70]
+  ],
+  "answer_key": "EEEEEE CEXCCCCEEEECCECECECCEXECCEEECCCCECEECCCEEECEECCECCECECECCEECCEEC".replace(" ", "")
+})

@@ -42,7 +42,7 @@ _validate_catalog()
 
 def _metadata(p: dict) -> dict:
     keys = ("slug", "title", "year", "kind", "options", "choices", "scoring", "duration_min",
-            "exam", "official", "sections", "correction")
+            "exam", "official", "sections", "correction", "item_offset")
     r = {key: p[key] for key in keys if key in p}
     r["total"] = len(p["answer_key"])
     r["annulled_count"] = p["answer_key"].count("X")
