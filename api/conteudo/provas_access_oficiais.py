@@ -244,3 +244,25 @@ PAPERS.append({
   ],
   "answer_key": "BCEACCDDEEDDDBEDXCCBBDEACECACBCBECDEABADCEDCAECDABDBABE"
 })
+
+
+# Petrobras PSP RH 2023.2 — caderno básico e gabarito definitivo Cebraspe.
+# Aplicação em 24/03/2024. Itens 33 e 34 anulados no gabarito definitivo.
+PAPERS.append({
+  "slug": "petrobras-2023-2-conhecimentos-basicos",
+  "title": "Petrobras 2023.2 — Conhecimentos básicos — Nível técnico",
+  "year": 2024,
+  "kind": "Petrobras PSP RH 2023.2 — prova objetiva",
+  "options": 2,
+  "choices": ["C", "E"],
+  "scoring": "cebraspe",
+  "duration_min": 80,
+  "exam": "https://cdn.cebraspe.org.br/concursos/petrobras_23_ntj/arquivos/950_PETROBRAS_23_CB1_01.PDF",
+  "key_url": "https://cdn.cebraspe.org.br/concursos/petrobras_23_ntj/arquivos/GAB_DEFINITIVO_950_PETROBRAS_23_CB1_01.PDF",
+  "official": "https://www.cebraspe.org.br/concursos/petrobras_23_ntj",
+  "sections": [
+    ["Língua Portuguesa", 1, 20],
+    ["Matemática", 21, 40]
+  ],
+  "answer_key": "CEEECEECCCCEECEEEEECCEEEEECCCEECXXCEECCE"
+})

@@ -4,7 +4,7 @@ import { ErrorBox, Meter, PageLoading, useToast } from '../components/ui'
 
 type Block = [string, number, number]
 type Paper = {
-  slug: string; title: string; year: number; options: number; duration_min: number
+  slug: string; title: string; year: number; options: number; choices?: string[]; scoring?: string; duration_min: number
   total: number; exam: string; official: string; correction?: string
   sections: Block[]; annulled_count: number; note: string
   explanations?: { commented: number; total: number; status: string; scope: string }
@@ -33,6 +33,7 @@ type Explanation = {
   suggested_lessons?: { id: number; name: string; subject: string }[]; suggestion_note?: string
 }
 const ALL = ['A', 'B', 'C', 'D', 'E']
+const choicesFor = (paper: Paper) => paper.choices || ALL.slice(0, paper.options)
 
 function fmtTime(seconds: number) {
   const m = Math.max(0, Math.floor(seconds / 60))
@@ -59,16 +60,15 @@ export function ProvasAccessPage() {
   return <div className="page stack-lg">
     <div className="page-head">
       <div>
-        <div className="small muted">Preparação Birigui · provas reais da mesma banca</div>
-        <h1>Provas anteriores ACCESS — interativas</h1>
+        <div className="small muted">Cadernos oficiais · cartão-resposta digital</div>
+        <h1>Provas anteriores interativas</h1>
         <p>Caderno oficial com alternativas clicáveis no cartão-resposta, cronômetro e correção pelo gabarito definitivo.</p>
       </div>
-      <a className="btn" href="#/birigui">Voltar a Birigui</a>
+      <a className="btn" href="#/simulados">Voltar aos simulados</a>
     </div>
     <div className="notice">
-      <strong>Sem confusão com provas inéditas:</strong> estas são provas publicadas pela banca para outros órgãos.
-      O enunciado permanece no PDF oficial; você assinala A–D ou A–E dentro do Estuda.
-      Questões anuladas recebem ponto no resultado de treinamento.
+      <strong>Provas oficiais:</strong> o enunciado permanece no PDF original da banca e o Estuda digitaliza apenas o cartão-resposta.
+      Cadernos ACCESS usam alternativas; Petrobras/Cebraspe usa Certo ou Errado e nota líquida.
     </div>
     <a className="btn btn-primary" href="#/questoes-access">Praticar questões oficiais avulsas</a>
     <div className="stack-lg">
@@ -80,7 +80,7 @@ export function ProvasAccessPage() {
           <div className="row spread wrap" style={{ gap: 12 }}>
             <div className="stack" style={{ gap: 6 }}>
               <h2>{p.title}</h2>
-              <span className="small muted">{p.total} questões · {p.options} alternativas · {p.duration_min} minutos · {p.annulled_count} anulada(s)</span>
+              <span className="small muted">{p.total} questões · {p.scoring === 'cebraspe' ? 'Certo ou Errado (+1/−1)' : p.options + ' alternativas'} · {p.duration_min} minutos · {p.annulled_count} anulada(s)</span>
               <span className="small muted">Comentários completos: <strong>{p.explanations?.commented || 0}/{p.total}</strong>
                 {p.explanations?.commented ? ' questões revisadas' : ' aguardando análise individual do caderno'}
               </span>
@@ -221,12 +221,12 @@ export function ProvaAccessRun({ id }: { id: number }) {
   if (loading && !data) return <PageLoading />
   if (error || !data) return <div className="page"><ErrorBox message={error || 'Prova indisponível'} onRetry={reload} /></div>
   const paper = data.paper
-  const options = ALL.slice(0, paper.options)
+  const options = choicesFor(paper)
 
   return <div className="page stack-lg">
     <div className="page-head">
       <div>
-        <div className="small muted">Instituto ACCESS · Prova anterior oficial</div>
+        <div className="small muted">{paper.scoring === 'cebraspe' ? 'Petrobras · Cebraspe · Prova anterior oficial' : 'Instituto ACCESS · Prova anterior oficial'}</div>
         <h1>{paper.title}</h1>
         <p>Leia a questão no PDF e marque a alternativa correspondente no cartão digital.</p>
       </div>
@@ -237,7 +237,7 @@ export function ProvaAccessRun({ id }: { id: number }) {
         <div>
           <h2>Resultado conferido pelo gabarito</h2>
           <p><strong style={{ fontSize: '1.6rem' }}>{data.result.points}/{data.result.total}</strong>
-            {' '}pontos · {data.result.percentage}%</p>
+            {' '}pontos líquidos · {data.result.percentage}% do máximo positivo</p>
         </div>
         <a className="btn" target="_blank" rel="noopener noreferrer" href={data.key_url}>Conferir gabarito original</a>
       </div>
@@ -253,7 +253,7 @@ export function ProvaAccessRun({ id }: { id: number }) {
           <Meter value={b.total ? b.points / b.total : 0} />
         </div>)}
       </div>
-      <p className="tiny muted">Essa nota é de treinamento com prova de outro órgão e não é previsão de classificação em Birigui.</p>
+      <p className="tiny muted">{data.result.method}. Resultado de treinamento; não é previsão de classificação.</p>
     </section> : <section className="panel pad stack">
       <div className="row spread wrap">
         <strong>{marked}/{paper.total} questões marcadas</strong>

@@ -22,9 +22,12 @@ if len(CATALOG) != len(PAPERS):
 def _validate_catalog() -> None:
     for p in PAPERS:
         count = p["sections"][-1][2]
-        if len(p["answer_key"]) != count or p["options"] not in (4, 5):
+        if len(p["answer_key"]) != count or p["options"] not in (2, 4, 5):
             raise ValueError(f"Gabarito sem correspondência ao caderno: {p['slug']}")
-        permitted = "ABCDE"[:p["options"]] + "X"
+        choices = p.get("choices", list("ABCDE"[:p["options"]]))
+        if len(choices) != p["options"] or len(set(choices)) != len(choices):
+            raise ValueError(f"Alternativas inválidas: {p['slug']}")
+        permitted = "".join(choices) + "X"
         if any(letter not in permitted for letter in p["answer_key"]):
             raise ValueError(f"Gabarito possui alternativa incompatível com caderno: {p['slug']}")
         next_num = 1
@@ -38,15 +41,19 @@ _validate_catalog()
 
 
 def _metadata(p: dict) -> dict:
-    keys = ("slug", "title", "year", "kind", "options", "duration_min",
+    keys = ("slug", "title", "year", "kind", "options", "choices", "scoring", "duration_min",
             "exam", "official", "sections", "correction")
     r = {key: p[key] for key in keys if key in p}
     r["total"] = len(p["answer_key"])
     r["annulled_count"] = p["answer_key"].count("X")
     r["explanations"] = coverage(p["slug"])
-    r["note"] = ("Caderno original publicado pelo Instituto ACCESS. "
-                 "O aluno marca alternativas aqui, mas lê o enunciado no PDF. "
-                 "A banca é a mesma; o cargo e o edital são de outro concurso.")
+    if p.get("scoring") == "cebraspe":
+        r["note"] = ("Caderno original da Petrobras publicado pelo Cebraspe. "
+                     "O enunciado permanece no PDF oficial; o Estuda digitaliza o cartão-resposta.")
+    else:
+        r["note"] = ("Caderno original publicado pelo Instituto ACCESS. "
+                     "O aluno marca alternativas aqui, mas lê o enunciado no PDF. "
+                     "A banca é a mesma; o cargo e o edital são de outro concurso.")
     return r
 
 
@@ -98,9 +105,9 @@ def list_papers():
         for row in rows if row["paper_slug"] in CATALOG
     ]
     return {"papers": [_metadata(p) for p in PAPERS], "attempts": attempts,
-            "notice": "Provas reais de outros órgãos organizadas pela ACCESS. "
-                      "A plataforma digitaliza o cartão-resposta, não transcreve o PDF. "
-                      "A pontuação é de treinamento e considera anuladas como ponto."}
+            "notice": "Cadernos e gabaritos oficiais das respectivas bancas. "
+                      "A plataforma digitaliza o cartão-resposta, sem transcrever o PDF. "
+                      "A regra de pontuação é informada em cada prova."}
 
 
 @bp.post("/provas-access/<slug>/start")
@@ -145,7 +152,8 @@ def save_paper_attempt(aid: int):
         for number, choice in response_data.items():
             if not isinstance(number, str) or not number.isdecimal() or not 1 <= int(number) <= len(p["answer_key"]):
                 raise ApiError(400, "Número de questão fora do caderno.")
-            if type(choice) is not str or len(choice) != 1 or choice not in "ABCDE"[:p["options"]]:
+            choices = p.get("choices", list("ABCDE"[:p["options"]]))
+            if type(choice) is not str or len(choice) != 1 or choice not in choices:
                 raise ApiError(400, "Alternativa inválida para esse tipo de prova.")
             clean[str(int(number))] = choice
         if len(flags) > len(p["answer_key"]) or any(
@@ -176,17 +184,29 @@ def _grade(p: dict, choices: dict[str, str]) -> dict:
             "answered": sum(bool(q["chosen"]) for q in group),
             "annulled": sum(q["annulled"] for q in group),
         })
-    points = sum(x["correct"] for x in detail)
     valid = [x for x in detail if not x["annulled"]]
     correct_valid = sum(x["correct"] for x in valid)
+    wrong_valid = sum(bool(x["chosen"]) and not x["correct"] for x in valid)
+    annulled = len(detail)-len(valid)
+    cebraspe = p.get("scoring") == "cebraspe"
+    points = correct_valid - wrong_valid + annulled if cebraspe else correct_valid + annulled
+    if cebraspe:
+        for block, section in zip(blocks, p["sections"]):
+            _, start, end = section
+            group = detail[start-1:end]
+            block["points"] = (sum(x["correct"] for x in group if not x["annulled"])
+                               - sum(bool(x["chosen"]) and not x["correct"] for x in group if not x["annulled"])
+                               + sum(x["annulled"] for x in group))
     return {
-        "total": len(detail), "points": points, "percentage": round(100*points/len(detail), 2),
-        "annulled": len(detail)-len(valid), "answered": sum(bool(x["chosen"]) for x in detail),
-        "correct_valid": correct_valid, "wrong_valid": sum(bool(x["chosen"]) and not x["correct"] for x in valid),
+        "total": len(detail), "points": points,
+        "percentage": round(100*max(0, points)/len(detail), 2),
+        "annulled": annulled, "answered": sum(bool(x["chosen"]) for x in detail),
+        "correct_valid": correct_valid, "wrong_valid": wrong_valid,
         "blank_valid": sum(not x["chosen"] for x in valid),
         "precision_valid": round(100*correct_valid/len(valid), 2) if valid else 100,
         "blocks": blocks, "detail": detail,
-        "method": "treino: anuladas contam ponto independentemente da marcação",
+        "method": ("Cebraspe: +1 certa, -1 errada, 0 em branco; anuladas valem +1"
+                   if cebraspe else "treino: anuladas contam ponto independentemente da marcação"),
     }
 
 
@@ -434,7 +454,7 @@ def access_practice_catalog():
         _require_birigui_practice(db,uid)
         answered={_practice_identity(r["paper_slug"],r["number"]):r["correct"] for r in db.q("SELECT paper_slug,number,correct FROM access_practice WHERE user_id=? ORDER BY answered_at,paper_slug",(uid,))}
     out=[]
-    for p in PAPERS:
+    for p in (paper for paper in PAPERS if paper.get("scoring") != "cebraspe"):
         sections=[]
         for name,first,last in p["sections"]:
             numbers=[n for n in range(first,last+1) if p["answer_key"][n-1]!="X" and _practice_identity(p["slug"],n)==(p["slug"],n)]
@@ -451,6 +471,8 @@ def access_practice_catalog():
 def access_practice_answer(slug,number):
     uid=g.user["id"]
     p=_get_paper(slug)
+    if p.get("scoring") == "cebraspe":
+        raise ApiError(404,"Use o modo prova para este caderno Cebraspe.")
     b=request.get_json(silent=True) or {}
     chosen=b.get("chosen")
     if not isinstance(chosen,str) or chosen not in list("ABCDE"[:p["options"]]):
