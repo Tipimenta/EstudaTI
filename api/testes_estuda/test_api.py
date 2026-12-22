@@ -1149,6 +1149,7 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
         ("crm-pa-2026-analista-ti-tipo1", 50, 4),
         ("apiai-2024-assistente-ti", 50, 4),
         ("ufj-2023-analista-ti-redes", 55, 5),
+        ("petrobras-2023-2-conhecimentos-basicos", 40, 2),
     ]
     assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0, 1]
     assert PAPERS[4]["answer_key"] == "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
@@ -1230,7 +1231,12 @@ def test_provas_access_gabarito_anulado_e_historico_por_aluno():
         full = {str(i): "A" for i in range(1, len(paper["answer_key"])+1)}
         result = _grade(paper, full)
         assert result["annulled"] == paper["answer_key"].count("X")
-        assert result["points"] == paper["answer_key"].count("A") + result["annulled"]
+        expected = (paper["answer_key"].count("A") + result["annulled"])
+        if paper.get("scoring") == "cebraspe":
+            # O teste marca A, alternativa inexistente no cartão C/E; equivale a erro
+            # em todos os itens válidos, além do ponto dos anulados.
+            expected = result["annulled"] - (len(paper["answer_key"]) - result["annulled"])
+        assert result["points"] == expected
         assert result["total"] == len(paper["answer_key"])
     other = auth("outra-prova-access@teste.local", "Aluno prova")
     catalog = c.get("/api/provas-access", headers=other).get_json()
