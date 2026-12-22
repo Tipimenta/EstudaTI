@@ -661,3 +661,27 @@ h2 { font-size:1.35rem; } h3 { font-size:1.09rem; }
   .course-quick-link { padding:10px; gap:8px; }
   .course-quick-link > svg:last-child { display:none; }
 }
+
+
+/* Questões oficiais exibidas sem obrigar o aluno a navegar pelo PDF. */
+.official-question { min-width: 0; }
+.official-question-frame {
+  min-height: 260px;
+  max-height: 72vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: #fff;
+  padding: 12px;
+}
+.official-question-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-width: 420px;
+  margin: 0 auto;
+}
+@media (max-width: 720px) {
+  .official-question-frame { min-height: 190px; max-height: 65vh; padding: 6px; }
+  .official-question-frame img { min-width: 620px; }
+}

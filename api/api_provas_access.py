@@ -6,12 +6,13 @@ O gabarito é mantido no servidor até a entrega, com tratamento de anuladas.
 from __future__ import annotations
 
 from datetime import datetime, timezone
-from flask import Blueprint, g, request
+from flask import Blueprint, Response, g, request
 
 from auth import ApiError, login_required
 from db import dumps, loads, now, tx
 from conteudo.provas_access_oficiais import PAPERS
 from conteudo.comentarios_access import coverage, get_explanation
+from question_render import QuestionRenderError, render_question_png
 
 bp = Blueprint("provas_access", __name__, url_prefix="/api")
 CATALOG = {p["slug"]: p for p in PAPERS}
@@ -45,6 +46,7 @@ def _metadata(p: dict) -> dict:
             "exam", "official", "sections", "correction", "item_offset")
     r = {key: p[key] for key in keys if key in p}
     r["total"] = len(p["answer_key"])
+    r["inline_questions"] = True
     r["annulled_count"] = p["answer_key"].count("X")
     r["explanations"] = coverage(p["slug"])
     if p.get("scoring") == "cebraspe":
@@ -109,6 +111,25 @@ def list_papers():
                       "A plataforma digitaliza o cartão-resposta, sem transcrever o PDF. "
                       "A regra de pontuação é informada em cada prova."}
 
+
+
+@bp.get("/provas-access/<slug>/questions/<int:number>/image")
+def official_question_image(slug: str, number: int):
+    """Imagem pública de uma fonte já pública; URL externa nunca vem do usuário."""
+    p = _get_paper(slug)
+    if number < 1 or number > len(p["answer_key"]):
+        raise ApiError(404, "Número de questão fora do caderno.")
+    try:
+        image, view = render_question_png(
+            p, number, full_page=request.args.get("view") == "page"
+        )
+    except QuestionRenderError as exc:
+        raise ApiError(503, str(exc)) from exc
+    response = Response(image, mimetype="image/png")
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    response.headers["X-Estuda-Question-View"] = view
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
 
 @bp.post("/provas-access/<slug>/start")
 @login_required

@@ -6,7 +6,7 @@ type Block = [string, number, number]
 type Paper = {
   slug: string; title: string; year: number; options: number; choices?: string[]; scoring?: string; duration_min: number
   total: number; exam: string; official: string; correction?: string; item_offset?: number
-  sections: Block[]; annulled_count: number; note: string
+  sections: Block[]; annulled_count: number; note: string; inline_questions?: boolean
   explanations?: { commented: number; total: number; status: string; scope: string }
 }
 type Summary = {
@@ -111,6 +111,37 @@ export function ProvasAccessPage() {
     </div>
     <p className="small muted">{data.notice}</p>
   </div>
+}
+
+
+function OfficialQuestion({ paper, number }: { paper: Paper; number: number }) {
+  const [page, setPage] = useState(false)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => { setPage(false); setFailed(false) }, [paper.slug, number])
+  const src = `/api/provas-access/${encodeURIComponent(paper.slug)}/questions/${number}/image?view=${page ? 'page' : 'question'}`
+  return <section className="panel pad stack official-question">
+    <div className="row wrap spread" style={{ gap: 8 }}>
+      <div>
+        <h2>Questão na tela</h2>
+        <p className="small muted">Recorte fiel do caderno oficial, preservando textos, imagens, tabelas e fórmulas.</p>
+      </div>
+      <div className="row wrap" style={{ gap: 8 }}>
+        <button type="button" className="btn btn-sm" onClick={() => { setPage(v => !v); setFailed(false) }}>
+          {page ? 'Mostrar só a questão' : 'Ver página completa'}
+        </button>
+        <a className="btn btn-sm" href={paper.exam} target="_blank" rel="noopener noreferrer">PDF original</a>
+      </div>
+    </div>
+    {!failed
+      ? <div className="official-question-frame">
+          <img src={src} onError={() => setFailed(true)}
+            alt={`Questão ${number + (paper.item_offset || 0)} do caderno oficial ${paper.title}`} />
+        </div>
+      : <div className="notice">
+          Não foi possível preparar o recorte agora. <a href={paper.exam} target="_blank" rel="noopener noreferrer">Abrir o PDF oficial</a>
+        </div>}
+    <p className="tiny muted">Se o enunciado mencionar um texto anterior, use “Ver página completa”.</p>
+  </section>
 }
 
 export function ProvaAccessRun({ id }: { id: number }) {
@@ -229,7 +260,7 @@ export function ProvaAccessRun({ id }: { id: number }) {
       <div>
         <div className="small muted">{paper.scoring === 'cebraspe' ? 'Petrobras · Cebraspe · Prova anterior oficial' : 'Instituto ACCESS · Prova anterior oficial'}</div>
         <h1>{paper.title}</h1>
-        <p>Leia a questão no PDF e marque a alternativa correspondente no cartão digital.</p>
+        <p>Leia a questão diretamente na tela e marque a resposta no cartão digital.</p>
       </div>
       <a className="btn" href="#/provas-access">Todas as provas</a>
     </div>
@@ -265,14 +296,7 @@ export function ProvaAccessRun({ id }: { id: number }) {
       {time === 0 && <p className="notice">Tempo recomendado encerrado. Entregue a prova para consultar a correção.</p>}
     </section>}
     <div className="access-layout">
-      <section className="panel pad stack">
-        <div className="row wrap spread">
-          <h2>Caderno oficial (PDF)</h2>
-          <a className="btn btn-sm" href={paper.exam} target="_blank" rel="noopener noreferrer">Abrir em nova aba</a>
-        </div>
-        <p className="small muted">Se o PDF não carregar no quadro abaixo, abra em outra aba. No celular, usar duas abas pode ser mais confortável.</p>
-        <iframe className="access-pdf" src={paper.exam} title={`Caderno oficial ${paper.title}`} loading="lazy" />
-      </section>
+      <OfficialQuestion paper={paper} number={current} />
       <section className="panel pad-lg stack access-card">
         <div>
           <h2>Cartão-resposta digital</h2>
@@ -385,12 +409,12 @@ export function AccessPracticePage(){
  if(run)return <AccessPracticeRun key={run.paper.slug+run.section} {...run} onExit={()=>{setRun(null);void reload()}}/>
  if(!paper||!section)return <div className="page">Nenhum caderno disponível.</div>
  const numbers=section.numbers.filter(n=>!onlyNew||!section.answered.includes(n))
- return <div className="page narrow stack-lg"><h1>Questões oficiais avulsas</h1><p>{data.total} questões válidas nos cadernos, excluídas as anuladas. Nem todo assunto de outros concursos está no edital de Birigui.</p><section className="panel pad-lg stack"><label className="field"><span>Caderno</span><select className="select" value={paper.slug} onChange={e=>{setSlug(e.target.value);setBlock(0)}}>{data.papers.map(p=><option key={p.slug} value={p.slug}>{p.title}</option>)}</select></label><label className="field"><span>Bloco</span><select className="select" value={block} onChange={e=>setBlock(Number(e.target.value))}>{paper.practice_sections.map((s,i)=><option key={i} value={i}>{s.name}</option>)}</select></label><p>{section.numbers.length} válidas · {section.answered.length} respondidas · {section.correct.length} corretas na última tentativa</p><label><input type="checkbox" checked={onlyNew} onChange={e=>setOnlyNew(e.target.checked)}/> Apenas inéditas nesta modalidade</label><button className="btn btn-primary" disabled={!numbers.length} onClick={()=>setRun({paper,numbers,section:section.name})}>Começar · {numbers.length} questões</button><p className="small muted">Leitura no PDF oficial, sem cronômetro ou obrigação de terminar. As respostas ficam separadas dos simulados e da pontuação da trilha.</p></section></div>
+ return <div className="page narrow stack-lg"><h1>Questões oficiais avulsas</h1><p>{data.total} questões válidas nos cadernos, excluídas as anuladas. Nem todo assunto de outros concursos está no edital de Birigui.</p><section className="panel pad-lg stack"><label className="field"><span>Caderno</span><select className="select" value={paper.slug} onChange={e=>{setSlug(e.target.value);setBlock(0)}}>{data.papers.map(p=><option key={p.slug} value={p.slug}>{p.title}</option>)}</select></label><label className="field"><span>Bloco</span><select className="select" value={block} onChange={e=>setBlock(Number(e.target.value))}>{paper.practice_sections.map((s,i)=><option key={i} value={i}>{s.name}</option>)}</select></label><p>{section.numbers.length} válidas · {section.answered.length} respondidas · {section.correct.length} corretas na última tentativa</p><label><input type="checkbox" checked={onlyNew} onChange={e=>setOnlyNew(e.target.checked)}/> Apenas inéditas nesta modalidade</label><button className="btn btn-primary" disabled={!numbers.length} onClick={()=>setRun({paper,numbers,section:section.name})}>Começar · {numbers.length} questões</button><p className="small muted">Questão exibida na tela, sem cronômetro ou obrigação de terminar. As respostas ficam separadas dos simulados e da pontuação da trilha.</p></section></div>
 }
 function AccessPracticeRun({paper,numbers,section,onExit}:{paper:AccessPracticePaper;numbers:number[];section:string;onExit:()=>void}){
  const [i,setI]=useState(0),[chosen,setChosen]=useState(''),[result,setResult]=useState<AccessPracticeResult|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const number=numbers[i]
  async function check(){if(!chosen||busy)return;setBusy(true);setError('');try{setResult(await api<AccessPracticeResult>('/provas-access/practice/'+paper.slug+'/'+number+'/answer',{body:{chosen}}))}catch(e){setError((e as Error).message)}finally{setBusy(false)}}
  function next(){if(i+1>=numbers.length){onExit();return}setI(i+1);setResult(null);setChosen('');setError('')}
- return <div className="page stack"><div className="row spread wrap"><div><h1>Questão {number}</h1><p className="small muted">{paper.title} · {section} · {i+1}/{numbers.length}</p></div><button className="btn btn-sm" onClick={onExit}>Voltar</button></div><section className="panel pad stack"><p>Localize a questão {number} no caderno original. Os enunciados continuam no PDF da banca.</p><a href={paper.exam} target="_blank" rel="noopener noreferrer">Abrir caderno em outra aba</a><iframe className="access-pdf" src={paper.exam} title={'Caderno oficial '+paper.title} loading="lazy"/></section><section className="panel pad stack"><h2>Qual alternativa?</h2><div className="row wrap">{ALL.slice(0,paper.options).map(v=><button key={v} className="btn" disabled={busy||!!result} aria-pressed={chosen===v} onClick={()=>setChosen(v)}>{v}</button>)}</div>{!result?<button className="btn btn-primary" disabled={!chosen||busy} onClick={check}>Conferir resposta</button>:<><h3>{result.correct?'Correto!':'Resposta incorreta'} · Gabarito {result.answer}</h3>{result.comment?<><strong>{result.comment.topic}</strong><p>{result.comment.theory}</p>{result.comment.alternatives?.map(a=><p className="small" key={a.letter}><strong>{a.letter}{a.officially_correct?' ✓':''}</strong> — {a.reason}</p>)}</>:<p className="small muted">Gabarito oficial disponível. Comentário por alternativa ainda não revisado.</p>}<a className="small" href={result.key_url} target="_blank" rel="noopener noreferrer">Conferir gabarito definitivo da banca</a><p className="small muted">{result.notice}</p><button className="btn btn-primary" onClick={next}>{i+1===numbers.length?'Concluir sessão':'Próxima questão'}</button></>}{error&&<p role="alert">{error}</p>}</section></div>
+ return <div className="page stack"><div className="row spread wrap"><div><h1>Questão {number}</h1><p className="small muted">{paper.title} · {section} · {i+1}/{numbers.length}</p></div><button className="btn btn-sm" onClick={onExit}>Voltar</button></div><OfficialQuestion paper={paper} number={number}/><section className="panel pad stack"><h2>Qual alternativa?</h2><div className="row wrap">{ALL.slice(0,paper.options).map(v=><button key={v} className="btn" disabled={busy||!!result} aria-pressed={chosen===v} onClick={()=>setChosen(v)}>{v}</button>)}</div>{!result?<button className="btn btn-primary" disabled={!chosen||busy} onClick={check}>Conferir resposta</button>:<><h3>{result.correct?'Correto!':'Resposta incorreta'} · Gabarito {result.answer}</h3>{result.comment?<><strong>{result.comment.topic}</strong><p>{result.comment.theory}</p>{result.comment.alternatives?.map(a=><p className="small" key={a.letter}><strong>{a.letter}{a.officially_correct?' ✓':''}</strong> — {a.reason}</p>)}</>:<p className="small muted">Gabarito oficial disponível. Comentário por alternativa ainda não revisado.</p>}<a className="small" href={result.key_url} target="_blank" rel="noopener noreferrer">Conferir gabarito definitivo da banca</a><p className="small muted">{result.notice}</p><button className="btn btn-primary" onClick={next}>{i+1===numbers.length?'Concluir sessão':'Próxima questão'}</button></>}{error&&<p role="alert">{error}</p>}</section></div>
 }
