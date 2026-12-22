@@ -1154,7 +1154,7 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
         ("petrobras-2021-conhecimentos-basicos", 50, 2),
         ("petrobras-2021-ti-infraestrutura", 70, 2),
     ]
-    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0, 1, 2]
+    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0, 1, 2, 1, 3, 2]
     assert PAPERS[4]["answer_key"] == "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
     assert PAPERS[0]["answer_key"][0] == "D"
     assert PAPERS[0]["answer_key"][2] == "X"
