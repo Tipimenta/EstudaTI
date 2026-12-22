@@ -1160,13 +1160,13 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
     assert PAPERS[2]["answer_key"][31] == "X"
     assert PAPERS[2]["answer_key"][39] == "E"
     assert PAPERS[2]["answer_key"][42] == "D"
-    assert all(x["exam"].startswith(("https://anexos", "https://www.apiai.sp.leg.br/arquivo/")) and
-               x["key_url"].startswith(("https://anexos", "https://www.apiai.sp.leg.br/arquivo/")) for x in PAPERS)
+    assert all(x["exam"].startswith(("https://anexos", "https://www.apiai.sp.leg.br/arquivo/", "https://cdn.cebraspe.org.br/")) and
+               x["key_url"].startswith(("https://anexos", "https://www.apiai.sp.leg.br/arquivo/", "https://cdn.cebraspe.org.br/")) for x in PAPERS)
     assert c.get("/api/provas-access").status_code == 401
     data = c.get("/api/provas-access", headers=ALUNO).get_json()
-    assert len(data["papers"]) == 6
+    assert len(data["papers"]) == 7
     assert all("answer_key" not in p and "key_url" not in p for p in data["papers"])
-    assert all(p["total"] in (50, 55, 60) for p in data["papers"])
+    assert all(p["total"] in (40, 50, 55, 60) for p in data["papers"])
 
 
 def test_prova_access_persistencia_revisao_tempo_e_isolamento():
