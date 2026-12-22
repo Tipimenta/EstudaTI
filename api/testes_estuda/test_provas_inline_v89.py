@@ -17,7 +17,7 @@ def test_recorte_da_questao_preserva_imagem_e_limites():
     from question_render import render_document_question
     doc = _sample_pdf()
     image, view = render_document_question(doc, 1, 1, 2)
-    assert image.startswith(b"\\x89PNG") and len(image) > 1000
+    assert image.startswith(bytes((137,)) + b"PNG") and len(image) > 1000
     assert view == "question"
 
 
@@ -26,7 +26,7 @@ def test_fallback_exibe_pagina_sem_inventar_conteudo():
     doc = fitz.open()
     doc.new_page(width=600, height=800)
     image, view = render_document_question(doc, 7, 1, 10)
-    assert image.startswith(b"\\x89PNG")
+    assert image.startswith(bytes((137,)) + b"PNG")
     assert view == "estimated-page"
 
 
