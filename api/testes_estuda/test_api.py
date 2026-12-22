@@ -1151,7 +1151,7 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
         ("ufj-2023-analista-ti-redes", 55, 5),
         ("petrobras-2023-2-conhecimentos-basicos", 40, 2),
     ]
-    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0, 1]
+    assert [p["answer_key"].count("X") for p in PAPERS] == [2, 5, 2, 5, 0, 1, 2]
     assert PAPERS[4]["answer_key"] == "CBACABCAADCCCDDDACBDABADBACCABCBBCBCACDCBCCACAACCD"
     assert PAPERS[0]["answer_key"][0] == "D"
     assert PAPERS[0]["answer_key"][2] == "X"
