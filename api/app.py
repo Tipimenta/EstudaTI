@@ -298,6 +298,10 @@ def create_app() -> Flask:
         petrobras=seed_petrobras_base_once()
         if petrobras["installed"]:
             print(f"Petrobras base comum provisória: {petrobras}",flush=True)
+        from conteudo.petrobras_ti_integrado import seed_petrobras_ti_integrado_once
+        ti_integrado=seed_petrobras_ti_integrado_once()
+        if ti_integrado["installed"]:
+            print(f"TI integrada Birigui/Petrobras V91: {ti_integrado}",flush=True)
 
     close_cached()  # com --preload, o processo principal não deve repassar a conexão aos workers
 

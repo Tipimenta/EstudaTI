@@ -440,7 +440,9 @@ def filters():
         bancas = [r["banca"] for r in db.q("SELECT DISTINCT banca FROM questions WHERE banca<>'' AND status='publicada' ORDER BY banca")]
     from conteudo.birigui_access_sim import is_birigui_role
     with tx() as db:
-        access_practice=bool(e and is_birigui_role(db,e["role_id"]))
+        from conteudo.petrobras_ti_integrado import INTEGRATED_ROLE, PETROBRAS_ROLE
+        role = db.one("SELECT name FROM roles WHERE id=?", (e["role_id"],)) if e else None
+        access_practice=bool(e and (is_birigui_role(db,e["role_id"]) or (role and role["name"] in (INTEGRATED_ROLE, PETROBRAS_ROLE))))
     return {"subjects": subjects, "bancas": bancas,"access_practice":access_practice}
 
 
@@ -948,6 +950,14 @@ def start_simulado():
                 n = max(5, min(120, int(b.get("n") or 40)))
                 subjects = db.q("SELECT subject_id, weight, questions FROM role_subjects WHERE role_id=?", (e["role_id"],))
                 role = db.one("SELECT r.name, r.question_style FROM roles r WHERE r.id=?", (e["role_id"],))
+                from conteudo.petrobras_ti_integrado import INTEGRATED_ROLE
+                # Na trilha combinada, o aluno escolhe uma banca por tentativa.
+                # Não misturamos as duas regras de correção no mesmo simulado.
+                selected_style = role["question_style"]
+                if role["name"] == INTEGRATED_ROLE and b.get("question_style") is not None:
+                    if b["question_style"] not in ("multipla", "certo_errado"):
+                        raise ApiError(400, "Escolha múltipla escolha ou certo/errado.")
+                    selected_style = b["question_style"]
                 answered = {r["question_id"] for r in db.q("SELECT DISTINCT question_id FROM answers WHERE user_id=?", (uid,))}
                 # cota por matéria: nº de questões do edital ou peso
                 shares = {s["subject_id"]: (s["questions"] or s["weight"] or 1) for s in subjects}
@@ -955,13 +965,13 @@ def start_simulado():
                 adaptive = b.get("adaptive") is True
                 if adaptive:
                     from adaptive_exam import adaptive_for_role
-                    ids = adaptive_for_role(db, uid, e["role_id"], role["question_style"], shares, n)
+                    ids = adaptive_for_role(db, uid, e["role_id"], selected_style, shares, n)
                 else:
                     ids = []
                     pools = {}
                     for sid in shares:
                         pool = [r["id"] for r in db.q("SELECT q.id FROM questions q JOIN role_topics rt ON rt.topic_id=q.topic_id WHERE rt.role_id=? AND q.subject_id=? AND q.status='publicada' AND q.kind=?",
-                                                      (e["role_id"], sid, role["question_style"]))]
+                                                      (e["role_id"], sid, selected_style))]
                         random.shuffle(pool)
                         pool.sort(key=lambda i: i in answered)
                         pools[sid] = pool
@@ -977,7 +987,7 @@ def start_simulado():
                     raise ApiError(409, "Ainda não há questões suficientes para um simulado deste cargo. "
                                         "Gere questões nos tópicos ou importe provas anteriores.")
                 title = f"Simulado {'adaptativo' if adaptive else 'personalizado'} — {role['name']}"
-                style = role["question_style"]
+                style = selected_style
                 minutes = int(b.get("minutes") or round(len(ids) * (2 if style == "certo_errado" else 3)))
                 prior = None
         aid = db.insert("attempts", {"user_id": uid, "role_id": e["role_id"] if e else None, "prior_exam_id": prior,

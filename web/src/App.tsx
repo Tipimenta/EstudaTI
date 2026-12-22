@@ -41,7 +41,7 @@ function Hub({ study, me }: { study: boolean; me: Me }) {
   ] : [
     ['/diagnostico', 'Diagnóstico por matéria', 'Descubra seu nível com uma amostra de questões.', 'questoes'],
     ['/questoes', 'Resolver questões', 'Treine por assunto, prioridade ou erros.', 'questoes'],
-    ...(me.active?.banca.toLowerCase().includes('access') ? [['/provas-access', 'Provas anteriores ACCESS', 'Cadernos reais, prática avulsa, cartão-resposta e comentários.', 'simulados']] : []),
+    ...((me.active?.banca.toLowerCase().includes('access') || me.active?.org.toLowerCase().includes('petrobras')) ? [['/provas-access', 'Provas anteriores oficiais', 'Cadernos reais, prática avulsa, cartão-resposta e comentários.', 'simulados']] : []),
     ['/simulados', 'Simulados', 'Treine com tempo e acompanhe a pontuação.', 'timer'],
     ['/discursivas', 'Discursivas', 'Pratique respostas escritas e receba avaliação.', 'discursivas'],
   ]

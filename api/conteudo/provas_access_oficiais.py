@@ -170,7 +170,7 @@ PAPERS.append({
   "kind": "Câmara Municipal de Apiaí — prova objetiva",
   "options": 4,
   "duration_min": 240,
-  "exam": "https://www.apiai.sp.leg.br/arquivo/67fe43411ad4d.pdf",
+  "exam": "https://anexos.cdn.selecao.net.br/uploads/422/concursos/120/anexos/quCTFT4Pt5IkSJljOI076JMUGjYFlHcmadnd24JZ.pdf",
   "key_url": "https://www.apiai.sp.leg.br/arquivo/67fe43fa30848.pdf",
   "official": "https://access.selecao.net.br/informacoes/120/",
   "sections": [

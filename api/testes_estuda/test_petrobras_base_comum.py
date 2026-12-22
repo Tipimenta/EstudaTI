@@ -1,7 +1,8 @@
 """A trilha Petrobras reutiliza IDs e progresso, sem se apresentar como edital."""
 def test_petrobras_base_comum():
     import test_api
-    from conteudo.petrobras_base_comum import KEY, ORG, ROLE, LACUNAS, seed_petrobras_base_once
+    from conteudo.petrobras_base_comum import KEY, ORG, LACUNAS, seed_petrobras_base_once
+    from conteudo.petrobras_ti_integrado import PETROBRAS_ROLE as ROLE
     from conteudo.birigui_access_spec import ROLE as BIRIGUI_ROLE
     from db import now, tx
 

@@ -67,7 +67,7 @@ export function ProvasAccessPage() {
       <a className="btn" href="#/simulados">Voltar aos simulados</a>
     </div>
     <div className="notice">
-      <strong>Provas oficiais:</strong> o enunciado permanece no PDF original da banca e o Estuda digitaliza apenas o cartão-resposta.
+      <strong>Provas oficiais:</strong> o enunciado é exibido na tela a partir do PDF original. O cartão-resposta é digital.
       Cadernos ACCESS usam alternativas; Petrobras/Cebraspe usa Certo ou Errado e nota líquida.
     </div>
     <a className="btn btn-primary" href="#/questoes-access">Praticar questões oficiais avulsas</a>
