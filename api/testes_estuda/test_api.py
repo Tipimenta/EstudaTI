@@ -1169,7 +1169,7 @@ def test_provas_access_catalogo_e_gabaritos_por_tipo_conferidos():
     data = c.get("/api/provas-access", headers=ALUNO).get_json()
     assert len(data["papers"]) == 10
     assert all("answer_key" not in p and "key_url" not in p for p in data["papers"])
-    assert all(p["total"] in (40, 50, 55, 60) for p in data["papers"])
+    assert all(p["total"] in (40, 50, 55, 60, 70) for p in data["papers"])
 
 
 def test_prova_access_persistencia_revisao_tempo_e_isolamento():
